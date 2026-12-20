@@ -44,6 +44,8 @@ header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
 .pin{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .pin i{width:22px;height:22px;border-radius:11px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 11px Inter,sans-serif;font-style:normal}
 #map.lo .pin span{display:none}
+.pin.sel i{transform:scale(1.35);box-shadow:0 0 0 5px rgba(14,110,120,.45)}
+#map .pin.sel span{display:inline;font-weight:700}
 .pin.pool i{border-radius:6px;border-color:#1f6fa8}
 .tp{display:inline-block;font-size:11px;font-weight:700;color:#0f4f75;background:#CBEFF2;padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:1px}
 .pin span{font:600 11px Inter,sans-serif;background:rgba(255,255,255,.94);padding:2px 6px;border-radius:8px;color:var(--ink)}
@@ -292,8 +294,10 @@ function render(){
     return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+r.why+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
   if(location.hash.length>2)openBeach(location.hash.slice(2),true);
 }
+function focusPin(bi,fly){markers.forEach((m,i)=>{const e=m.getElement();if(e)e.querySelector('.pin').classList.toggle('sel',i===bi);m.setZIndexOffset(i===bi?1000:0)});if(fly&&bi>=0){const b=BEACHES[bi];map.flyTo([b.lat,b.lon],Math.max(map.getZoom(),14),{duration:.8})}}
 function openBeach(id,fromHash){
   const bi=BEACHES.findIndex(b=>b.id===id);if(bi<0)return;
+  const fly=S.sel!==id;S.sel=id;focusPin(bi,fly);
   const b=BEACHES[bi],x=S.data.b[bi],i=idx(S.day,S.hour),r=rate(bi,i),c=COL[r.k];
   const hrs=[];for(let h=8;h<=18;h++)hrs.push({h,...rate(bi,idx(S.day,h))});
   const ks=hrs.map(h=>h.k);
@@ -333,7 +337,7 @@ function openBeach(id,fromHash){
     if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')}};
   $('back').focus();
 }
-function closeBeach(){$('sheet').classList.remove('open');document.body.style.overflow=''}
+function closeBeach(){S.sel=null;focusPin(-1,false);$('sheet').classList.remove('open');document.body.style.overflow=''}
 window.addEventListener('popstate',()=>{if(location.hash.length>2&&S.data)openBeach(location.hash.slice(2),true);else closeBeach()});
 $('days').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.day=+t.dataset.d;render()}});
 $('hour').addEventListener('input',e=>{S.hour=+e.target.value;render()});
