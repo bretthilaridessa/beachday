@@ -85,6 +85,18 @@ footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
 .btns a,.btns button{flex:1;min-height:48px;border-radius:24px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .btns .p{background:#C9452F;color:#fff;border:0}.btns .s{background:#fff;border:2px solid var(--teal);color:var(--teal)}
 .note{margin:0 20px 24px;font-size:12px;color:var(--muted)}
+@media (min-width:900px){
+.app{max-width:none;display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start}
+.app>*{grid-column:1}
+#map{grid-column:2;grid-row:1 / span 9;height:100vh;position:sticky;top:0;margin:0;align-self:start}
+header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
+.pick,.list,.chips{padding-left:24px;padding-right:24px}.wind{margin:12px 24px 0}.legend{margin-top:12px}
+.days button b{font-size:15px}.days button span{font-size:12px}.days button{min-height:56px}
+.wind b{font-size:17px}.wind small{font-size:14px}
+.list h2{font-size:22px}.row b{font-size:16px}.row small{font-size:13px}.row .kmh{font-size:13px}
+.pin i{width:26px;height:26px;border-radius:13px;font-size:12px}.pin.pool i{border-radius:7px}.pin span{font-size:12px}
+.sheet{right:auto;width:460px;box-shadow:4px 0 24px rgba(0,0,0,.18)}.sheet .in{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -212,6 +224,7 @@ function initMap(){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const zc=()=>document.getElementById('map').classList.toggle('lo',map.getZoom()<12);map.on('zoomend',zc);zc();
   L.control.zoom({position:'bottomright'}).addTo(map);
+  addEventListener('resize',()=>map.invalidateSize());
 }
 function renderDays(){
   const base=new Date(S.data.times[0].slice(0,10)+'T00:00');
@@ -233,7 +246,7 @@ function render(){
   const R=BEACHES.map((b,bi)=>({b,bi,...rate(bi,i)}));
   markers.forEach(m=>m.remove());
   markers=R.map(r=>{const c=COL[r.k];
-    const icon=L.divIcon({className:'',iconSize:null,iconAnchor:[11,11],html:'<div class="pin'+(r.b.t==='pool'?' pool':'')+'"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
+    const icon=L.divIcon({className:'',iconSize:null,iconAnchor:innerWidth>=900?[13,13]:[11,11],html:'<div class="pin'+(r.b.t==='pool'?' pool':'')+'"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
     return L.marker([r.b.lat,r.b.lon],{icon,title:r.b.name+': '+c[2],keyboard:true}).on('click',()=>openBeach(r.b.id)).addTo(map)});
   $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
   const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>a.eff-b.eff);
