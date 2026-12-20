@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>beachday · Which Cape Town beach is calm today?</title>
-<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 24 beaches from Bloubergstrand to Gordon’s Bay, with water temperature, UV and waves.">
+<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 25 beaches from Bloubergstrand to Gordon’s Bay, with water temperature, UV and waves.">
 <meta name="theme-color" content="#0E6E78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -127,6 +127,7 @@ const BEACHES = [
  {id:'oudekraal',r:'Atlantic',name:'Oudekraal',lat:-33.982,lon:18.353,f:[.45,.6,.9],why:['Granite coves break the wind','Granite coves break the wind','Exposed to it']},
  {id:'cosy-bay',r:'Atlantic',name:'Cosy Bay',lat:-33.991,lon:18.351,f:[.4,.7,.9],why:['Small cove below the mountain, partly sheltered','Partly sheltered cove','Exposed to it']},
  {id:'llandudno',r:'Atlantic',name:'Llandudno',lat:-34.0075,lon:18.3405,f:[.35,.8,.9],why:['Tucked into a cove below the mountain','Open to the Atlantic','Exposed cove']},
+ {id:'sandy-bay',r:'Atlantic',name:'Sandy Bay',lat:-34.0285,lon:18.3395,f:[.45,.8,.9],why:['The Sentinel and Karbonkelberg block much of it (20-minute walk from Llandudno)','Open to the Atlantic (20-minute walk from Llandudno)','Exposed to it (20-minute walk from Llandudno)']},
  {id:'hout-bay',r:'Atlantic',name:'Hout Bay',lat:-34.048,lon:18.3545,f:[1,.7,.55],why:['Wind funnels down the valley','Partly sheltered by the Sentinel','Mountains shield the beach']},
  {id:'noordhoek',r:'Atlantic',name:'Noordhoek',lat:-34.108,lon:18.362,f:[.9,1,.85],why:['Long open beach, little shelter','Long open beach, little shelter','Long open beach, little shelter']},
  {id:'long-beach',r:'Atlantic',name:'Long Beach, Kommetjie',lat:-34.13,lon:18.327,f:[.9,1,.8],why:['Exposed beach, little shelter','Faces straight into it','Some shelter from the point']},
@@ -151,7 +152,7 @@ const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','S
 const windName=d=>WNAME[Math.round(d/45)%8];
 
 async function load(){
-  const key='bd-cache-v2';
+  const key='bd-cache-v3';
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
