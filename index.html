@@ -105,8 +105,7 @@ header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
 <body>
 <div class="app">
 <header class="top">
-<img src="icon.svg" width="32" height="32" alt="">
-<h1>beachday</h1>
+<a href="./" id="home" aria-label="beachday: back to the start" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="icon.svg" width="32" height="32" alt=""><h1>beachday</h1></a>
 <span class="tag">Cape Town</span>
 </header>
 <section class="pick">
@@ -343,10 +342,11 @@ $('days').addEventListener('click',e=>{const t=e.target.closest('button');if(t){
 $('hour').addEventListener('input',e=>{S.hour=+e.target.value;render()});
 $('chips').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.region=t.dataset.r;render();const f=BEACHES.filter(b=>S.region==='All'?b.r!=='Overberg':S.region==='Tidal pools'?b.t==='pool':b.r===S.region);if(f.length)map.flyToBounds(L.latLngBounds(f.map(b=>[b.lat,b.lon])),{padding:[30,30],maxZoom:13,duration:.8})}});
 $('list').addEventListener('click',e=>{const t=e.target.closest('.row');if(t)openBeach(t.dataset.b)});
+function setNow(){const now=new Date();let h=now.getHours()+(now.getMinutes()>30?1:0);S.day=0;if(h>18){S.day=1;S.hour=10}else S.hour=Math.max(8,h)}
+$('home').addEventListener('click',e=>{e.preventDefault();setNow();S.region='All';if(location.hash.length>1)history.replaceState(null,'',location.pathname);closeBeach();if(S.data)render();map.flyToBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20],duration:.8});scrollTo({top:0,behavior:'smooth'})});
 (async()=>{
   initMap();
-  const now=new Date();let h=now.getHours()+(now.getMinutes()>30?1:0);
-  if(h>18){S.day=1;S.hour=10}else S.hour=Math.max(8,h);
+  setNow();
   try{S.data=await load();render()}catch(e){$('windT').textContent='Forecast unavailable';$('list').innerHTML='<div class="msg">Could not load the forecast. Check your connection and try again.</div>'}
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
