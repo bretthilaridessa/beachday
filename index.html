@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>beachday · Which Cape Town beach is calm today?</title>
-<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 60 beaches and 13 tidal pools from Melkbosstrand to Gordon’s Bay, with water temperature, UV and waves.">
+<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 70 beaches and 18 tidal pools from Melkbosstrand to Gansbaai, with water temperature, UV and waves.">
 <meta name="theme-color" content="#0E6E78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -203,7 +203,22 @@ const BEACHES = [
  {id:'gordons-bay-main',r:'False Bay',name:'Gordon\u2019s Bay Main Beach',lat:-34.1578,lon:18.8655,f:[.4,.7,.6],why:['The mountain shelters it from the south-easter','Partly sheltered','Partly sheltered']},
  {id:'harmony-park-pool',t:'pool',r:'False Bay',name:'Harmony Park tidal pool',lat:-34.1396,lon:18.8458,f:[.9,.8,.5],why:['The south-easter blows hard here','Partly sheltered','Blows offshore, so the pool is calmer']},
  {id:'sparks-bay-pool',t:'pool',r:'False Bay',name:'Spark\u2019s Bay tidal pool',lat:-34.2478,lon:18.8542,f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
- {id:'dappat-se-gat',r:'False Bay',name:'Dappat se Gat',lat:-34.2262,lon:18.8405,f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']}
+ {id:'dappat-se-gat',r:'False Bay',name:'Dappat se Gat',lat:-34.2262,lon:18.8405,f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
+ {id:'pringle-bay',r:'Overberg',name:'Pringle Bay',lat:-34.3426,lon:18.8288,f:[.6,1,.6],why:['Hangklip gives some shelter','Faces straight into it','Partly sheltered']},
+ {id:'bettys-bay',r:'Overberg',name:'Silversands, Betty\u2019s Bay',lat:-34.3709,lon:18.8665,f:[.9,.9,.6],why:['Open beach, little shelter','Open to the swell','Partly sheltered']},
+ {id:'kleinmond',r:'Overberg',name:'Kleinmond Beach',lat:-34.3462,lon:19.025,f:[.9,.8,.6],why:['Open beach, little shelter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'onrus',r:'Overberg',name:'Onrus Beach',lat:-34.4191,lon:19.1805,f:[.8,.8,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'jan-rabie-pool',t:'pool',r:'Overberg',name:'Jan Rabie tidal pool, Sandbaai',lat:-34.4189,lon:19.1631,f:[.8,.8,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'marine-pool',t:'pool',r:'Overberg',name:'Marine tidal pool, Hermanus',lat:-34.418,lon:19.2463,f:[.8,.8,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'millionaires-pool',t:'pool',r:'Overberg',name:'Millionaires\u2019 tidal pool, Hermanus',lat:-34.4144,lon:19.2504,f:[.8,.8,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'langbaai',r:'Overberg',name:'Langbaai (Kammabaai), Hermanus',lat:-34.4107,lon:19.279,f:[.7,.8,.5],why:['Cliffs give some shelter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'voelklip',r:'Overberg',name:'Vo\u00eblklip Beach, Hermanus',lat:-34.4112,lon:19.2812,f:[.7,.8,.5],why:['Rocks give some shelter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'grotto',r:'Overberg',name:'Grotto Beach, Hermanus',lat:-34.4151,lon:19.2893,f:[.9,.8,.5],why:['Long open beach, little shelter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'klipgat',r:'Overberg',name:'Klipgat se Plaat, De Kelders',lat:-34.5454,lon:19.378,f:[.7,.9,.5],why:['Cliffs give some shelter','Open to the swell','Blows offshore, so it is calmer']},
+ {id:'gansbaai-pool',t:'pool',r:'Overberg',name:'Gansbaai tidal pool',lat:-34.5745,lon:19.3463,f:[.8,.9,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'romansbaai',r:'Overberg',name:'Romansbaai',lat:-34.6071,lon:19.3294,f:[.8,.9,.6],why:['Little shelter','Open to the swell','Partly sheltered']},
+ {id:'kleinbaai-pool',t:'pool',r:'Overberg',name:'Kleinbaai tidal pool',lat:-34.6183,lon:19.3527,f:[.8,.9,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
+ {id:'pearly-beach',r:'Overberg',name:'Pearly Beach',lat:-34.6617,lon:19.4745,f:[.9,.9,.6],why:['Long open beach, little shelter','Open to the swell','Partly sheltered']}
 ];
 const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!']};
 const RANK={g:0,a:1,r:2};
@@ -215,7 +230,7 @@ const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','S
 const windName=d=>WNAME[Math.round(d/45)%8];
 
 async function load(){
-  const key='bd-cache-v6';
+  const key='bd-cache-v7';
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
@@ -242,7 +257,7 @@ function rate(bi,i){
 }
 let map,markers=[];
 function initMap(){
-  map=L.map('map',{zoomControl:false,attributionControl:true,scrollWheelZoom:matchMedia('(hover:hover) and (pointer:fine)').matches,wheelPxPerZoomLevel:90}).fitBounds(L.latLngBounds(BEACHES.map(b=>[b.lat,b.lon])),{padding:[20,20]});
+  map=L.map('map',{zoomControl:false,attributionControl:true,scrollWheelZoom:matchMedia('(hover:hover) and (pointer:fine)').matches,wheelPxPerZoomLevel:90}).fitBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20]});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const zc=()=>document.getElementById('map').classList.toggle('lo',map.getZoom()<12);map.on('zoomend',zc);zc();
   L.control.zoom({position:'bottomright'}).addTo(map);
@@ -270,7 +285,7 @@ function render(){
   markers=R.map(r=>{const c=COL[r.k];
     const icon=L.divIcon({className:'',iconSize:null,iconAnchor:innerWidth>=900?[13,13]:[11,11],html:'<div class="pin'+(r.b.t==='pool'?' pool':'')+'"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
     return L.marker([r.b.lat,r.b.lon],{icon,title:r.b.name+': '+c[2],keyboard:true}).on('click',()=>openBeach(r.b.id)).addTo(map)});
-  $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
+  $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Overberg','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
   const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>a.eff-b.eff);
   const when=(S.day===0?'today':S.day===1?'tomorrow':'')+' at '+hourName(S.hour);
   $('list').innerHTML='<h2>Best beaches '+when+'</h2>'+sorted.map((r,n)=>{const c=COL[r.k];
@@ -322,7 +337,7 @@ function closeBeach(){$('sheet').classList.remove('open');document.body.style.ov
 window.addEventListener('popstate',()=>{if(location.hash.length>2&&S.data)openBeach(location.hash.slice(2),true);else closeBeach()});
 $('days').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.day=+t.dataset.d;render()}});
 $('hour').addEventListener('input',e=>{S.hour=+e.target.value;render()});
-$('chips').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.region=t.dataset.r;render()}});
+$('chips').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.region=t.dataset.r;render();const f=BEACHES.filter(b=>S.region==='All'?b.r!=='Overberg':S.region==='Tidal pools'?b.t==='pool':b.r===S.region);if(f.length)map.flyToBounds(L.latLngBounds(f.map(b=>[b.lat,b.lon])),{padding:[30,30],maxZoom:13,duration:.8})}});
 $('list').addEventListener('click',e=>{const t=e.target.closest('.row');if(t)openBeach(t.dataset.b)});
 (async()=>{
   initMap();
