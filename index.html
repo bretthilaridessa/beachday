@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>beachday · Which Cape Town beach is calm today?</title>
-<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 25 beaches from Bloubergstrand to Gordon’s Bay, with water temperature, UV and waves.">
+<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 41 beaches and 10 tidal pools from Melkbosstrand to Gordon’s Bay, with water temperature, UV and waves.">
 <meta name="theme-color" content="#0E6E78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -44,6 +44,8 @@ header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
 .pin{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .pin i{width:22px;height:22px;border-radius:11px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 11px Inter,sans-serif;font-style:normal}
 #map.lo .pin span{display:none}
+.pin.pool i{border-radius:6px;border-color:#1f6fa8}
+.tp{display:inline-block;font-size:11px;font-weight:700;color:#0f4f75;background:#CBEFF2;padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:1px}
 .pin span{font:600 11px Inter,sans-serif;background:rgba(255,255,255,.94);padding:2px 6px;border-radius:8px;color:var(--ink)}
 .legend{display:flex;gap:14px;justify-content:center;padding:8px;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid var(--line)}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:5px}
@@ -102,7 +104,7 @@ footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
 </section>
 <div class="wind" id="wind"><div class="ic"><svg id="arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b id="windT">Loading the forecast…</b><small id="windN">&nbsp;</small></div></div>
 <div id="map" aria-label="Map of Cape Town beaches"></div>
-<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span></div>
+<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
 <div class="chips" id="chips" role="group" aria-label="Coast"></div>
 <section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
 <footer>
@@ -140,7 +142,34 @@ const BEACHES = [
  {id:'seaforth',r:'False Bay',name:'Seaforth',lat:-34.193,lon:18.449,f:[.4,.5,.6],why:['Boulders break the wind','Boulders break the wind','Partly sheltered']},
  {id:'boulders',r:'False Bay',name:'Boulders',lat:-34.197,lon:18.451,f:[.35,.5,.6],why:['Granite boulders break the wind','Granite boulders break the wind','Partly sheltered by the boulders']},
  {id:'strand',r:'False Bay',name:'Strand',lat:-34.115,lon:18.825,f:[1,.8,.5],why:['The south-easter blows hard here','Open beach','Blows offshore, so the beach is calmer']},
- {id:'bikini-beach',r:'False Bay',name:'Bikini Beach, Gordon\u2019s Bay',lat:-34.158,lon:18.866,f:[.4,.7,.6],why:['The mountain shelters it from the south-easter','Partly sheltered by the harbour wall','Partly sheltered']}
+ {id:'bikini-beach',r:'False Bay',name:'Bikini Beach, Gordon\u2019s Bay',lat:-34.158,lon:18.866,f:[.4,.7,.6],why:['The mountain shelters it from the south-easter','Partly sheltered by the harbour wall','Partly sheltered']},
+ {id:'clifton-1st',r:'Atlantic',name:'Clifton 1st',lat:-33.9358,lon:18.3778,f:[.3,.6,1],why:['Lion\u2019s Head blocks most of it','Some shelter from the boulders','Faces straight into it']},
+ {id:'clifton-2nd',r:'Atlantic',name:'Clifton 2nd',lat:-33.9367,lon:18.3768,f:[.3,.6,1],why:['Lion\u2019s Head blocks most of it','Some shelter from the boulders','Faces straight into it']},
+ {id:'clifton-3rd',r:'Atlantic',name:'Clifton 3rd',lat:-33.9375,lon:18.3762,f:[.3,.6,1],why:['Lion\u2019s Head blocks most of it','Some shelter from the boulders','Faces straight into it']},
+ {id:'beta-beach',r:'Atlantic',name:'Beta Beach, Bakoven',lat:-33.9635,lon:18.3742,f:[.5,.7,1],why:['Tiny cove, boulders break the wind','Boulders give some shelter','Faces straight into it']},
+ {id:'inner-kom',r:'Atlantic',name:'Inner Kom, Kommetjie',lat:-34.141,lon:18.322,f:[.8,.8,.7],why:['Some shelter inside the Kom','Rocks break the swell, little wind shelter','Some shelter from the village']},
+ {id:'misty-cliffs',r:'Atlantic',name:'Misty Cliffs',lat:-34.182,lon:18.362,f:[.9,1,.8],why:['Exposed, little shelter','Faces straight into it','Some shelter from the hills']},
+ {id:'olifantsbos',r:'Atlantic',name:'Olifantsbos, Cape Point',lat:-34.265,lon:18.383,f:[.8,1,.7],why:['Wild and open, little shelter','Faces straight into it','Some shelter from the hills']},
+ {id:'diaz-beach',r:'Atlantic',name:'Diaz Beach, Cape Point',lat:-34.352,lon:18.474,f:[.6,1,.8],why:['Cliffs give some shelter (steep stairway down)','Faces straight into it','Some shelter from the cliffs']},
+ {id:'melkbosstrand',r:'Table Bay',name:'Melkbosstrand',lat:-33.726,lon:18.437,f:[.9,.8,1],why:['Open beach, little shelter','Open beach','Faces straight into it']},
+ {id:'mnandi',r:'False Bay',name:'Mnandi',lat:-34.077,lon:18.556,f:[1,.7,.5],why:['Faces straight into the south-easter','Partly sheltered by the dunes','Blows offshore, so the beach is calmer']},
+ {id:'strandfontein',r:'False Bay',name:'Strandfontein',lat:-34.087,lon:18.572,f:[1,.7,.5],why:['Faces straight into the south-easter','Partly sheltered by the dunes','Blows offshore, so the beach is calmer']},
+ {id:'monwabisi',r:'False Bay',name:'Monwabisi',lat:-34.0595,lon:18.6935,f:[1,.7,.5],why:['Faces straight into the south-easter','Partly sheltered','Blows offshore, so the beach is calmer']},
+ {id:'long-beach-simons-town',r:'False Bay',name:'Long Beach, Simon\u2019s Town',lat:-34.186,lon:18.4345,f:[.9,.6,.4],why:['Open to the south-easter','Partly sheltered','Sheltered by the mountain behind']},
+ {id:'windmill-beach',r:'False Bay',name:'Windmill Beach',lat:-34.2025,lon:18.4565,f:[.3,.5,.6],why:['Granite boulders wrap around the cove','Granite boulders break the wind','Partly sheltered']},
+ {id:'smitswinkel-bay',r:'False Bay',name:'Smitswinkel Bay',lat:-34.268,lon:18.466,f:[.5,.6,.5],why:['Cliffs give shelter (steep walk down)','Cliffs give shelter','Cliffs give shelter']},
+ {id:'buffels-bay',r:'False Bay',name:'Buffels Bay, Cape Point',lat:-34.318,lon:18.462,f:[.7,.6,.4],why:['Partly sheltered by the point','Sheltered bay','Sheltered bay']},
+ {id:'kogel-bay',r:'False Bay',name:'Kogel Bay',lat:-34.235,lon:18.856,f:[.7,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
+ {id:'milton-pool',t:'pool',r:'Atlantic',name:'Milton\u2019s Pool, Sea Point',lat:-33.917,lon:18.384,f:[.45,.7,1],why:['Signal Hill blocks much of it','Partly sheltered','Faces straight into it']},
+ {id:'maidens-cove',t:'pool',r:'Atlantic',name:'Maiden\u2019s Cove',lat:-33.9445,lon:18.3768,f:[.3,.6,1],why:['Lion\u2019s Head blocks most of it','Rocks give some shelter','Faces straight into it']},
+ {id:'camps-bay-pool',t:'pool',r:'Atlantic',name:'Camps Bay tidal pool',lat:-33.957,lon:18.377,f:[.6,.7,1],why:['Mostly sheltered, but gusts drop off the Twelve Apostles','Rocks give some shelter','Faces straight into it']},
+ {id:'st-james-pool',t:'pool',r:'False Bay',name:'St James tidal pool',lat:-34.1195,lon:18.4595,f:[1,.5,.3],why:['Exposed to the south-easter','Mountain gives some shelter','Sheltered by the mountain behind']},
+ {id:'dalebrook-pool',t:'pool',r:'False Bay',name:'Dalebrook tidal pool',lat:-34.1245,lon:18.452,f:[1,.5,.3],why:['Exposed to the south-easter','Mountain gives some shelter','Sheltered by the mountain behind']},
+ {id:'wooleys-pool',t:'pool',r:'False Bay',name:'Wooley\u2019s Pool, Kalk Bay',lat:-34.135,lon:18.446,f:[.9,.5,.3],why:['Exposed to the south-easter','Mountain gives some shelter','Sheltered by the mountain behind']},
+ {id:'glencairn-pool',t:'pool',r:'False Bay',name:'Glencairn tidal pool',lat:-34.1635,lon:18.4335,f:[.9,.6,.4],why:['Open to the south-easter','Valley gives some shelter','Sheltered by the hills behind']},
+ {id:'millers-point-pool',t:'pool',r:'False Bay',name:'Miller\u2019s Point tidal pool',lat:-34.229,lon:18.474,f:[.5,.5,.5],why:['Rocks give some shelter','Rocks give some shelter','Rocks give some shelter']},
+ {id:'buffels-bay-pool',t:'pool',r:'False Bay',name:'Buffels Bay tidal pool',lat:-34.3185,lon:18.4625,f:[.7,.6,.4],why:['Partly sheltered by the point','Sheltered bay','Sheltered bay']},
+ {id:'bordjiesdrif-pool',t:'pool',r:'False Bay',name:'Bordjiesdrif tidal pool',lat:-34.322,lon:18.459,f:[.7,.6,.4],why:['Partly sheltered by the point','Sheltered bay','Sheltered bay']}
 ];
 const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!']};
 const RANK={g:0,a:1,r:2};
@@ -152,7 +181,7 @@ const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','S
 const windName=d=>WNAME[Math.round(d/45)%8];
 
 async function load(){
-  const key='bd-cache-v3';
+  const key='bd-cache-v4';
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
@@ -204,13 +233,13 @@ function render(){
   const R=BEACHES.map((b,bi)=>({b,bi,...rate(bi,i)}));
   markers.forEach(m=>m.remove());
   markers=R.map(r=>{const c=COL[r.k];
-    const icon=L.divIcon({className:'',iconSize:null,iconAnchor:[11,11],html:'<div class="pin"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
+    const icon=L.divIcon({className:'',iconSize:null,iconAnchor:[11,11],html:'<div class="pin'+(r.b.t==='pool'?' pool':'')+'"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
     return L.marker([r.b.lat,r.b.lon],{icon,title:r.b.name+': '+c[2],keyboard:true}).on('click',()=>openBeach(r.b.id)).addTo(map)});
-  $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
-  const sorted=R.filter(r=>S.region==='All'||r.b.r===S.region).sort((a,b)=>a.eff-b.eff);
+  $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
+  const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>a.eff-b.eff);
   const when=(S.day===0?'today':S.day===1?'tomorrow':'')+' at '+hourName(S.hour);
   $('list').innerHTML='<h2>Best beaches '+when+'</h2>'+sorted.map((r,n)=>{const c=COL[r.k];
-    return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+'</b><small>'+r.why+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
+    return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+r.why+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
   if(location.hash.length>2)openBeach(location.hash.slice(2),true);
 }
 function openBeach(id,fromHash){
@@ -231,7 +260,8 @@ function openBeach(id,fromHash){
   if(uvMax>=8){let last=18;for(let h=18;h>=8;h--){if(x.uv_index[idx(S.day,h)]>=8){last=h+1;break}}heads.push(['#FF8F82','<b>'+(uvMax>=11?'Extreme':'Very high')+' UV</b> · stay in the shade until '+hourName(Math.min(last,18))])}
   if(r.gu>=40)heads.push(['#FFC85C','<b>Strong gusts</b> · up to '+r.gu+' km/h']);
   const fb=hrs.find(h=>h.h>S.hour&&RANK[h.k]>RANK[r.k]);if(fb)heads.push(['#FFC85C','<b>Wind picks up</b> · from about '+hourName(fb.h)]);
-  if(wave!=null&&wave>=2)heads.push(['#FFC85C','<b>Big waves</b> · around '+wave.toFixed(1)+' m']);
+  if(b.t==='pool'&&wave!=null&&wave>=1.5)heads.push(['#FFC85C','<b>Waves may wash over the pool wall</b> · swell around '+wave.toFixed(1)+' m']);
+  else if(wave!=null&&wave>=2)heads.push(['#FFC85C','<b>Big waves</b> · around '+wave.toFixed(1)+' m']);
   if(!heads.length)heads.push(['#7DD8C0','<b>Nothing to flag</b> · enjoy the beach']);
   let tide='';
   if(mar){let lo=1e9,lh=null;for(let h=6;h<=20;h++){const j=idx(S.day,h);const v=mar.sea_level_height_msl[j];if(v!=null&&v<lo){lo=v;lh=h}}if(lh!=null)tide='<span>Low tide <b>~'+String(lh).padStart(2,'0')+':00</b></span>'}
@@ -239,7 +269,7 @@ function openBeach(id,fromHash){
   const dayW=S.day===0?'today':S.day===1?'tomorrow':'on '+new Date(new Date(S.data.times[0].slice(0,10)+'T00:00').getTime()+S.day*864e5).toLocaleDateString('en-ZA',{weekday:'long'});
   $('sheetIn').innerHTML=
    '<div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><button class="back" id="back"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</button>'+
-   '<h2 id="dName">'+b.name+'</h2><span class="pill" style="color:'+c[1]+'">'+verdict+'</span><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+r.why.charAt(0).toLowerCase()+r.why.slice(1)+'</p></div>'+
+   '<h2 id="dName">'+b.name+'</h2>'+(b.t==='pool'?'<span class="tp" style="margin:0;align-self:flex-start">Tidal pool</span>':'')+'<span class="pill" style="color:'+c[1]+'">'+verdict+'</span><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+r.why.charAt(0).toLowerCase()+r.why.slice(1)+'</p></div>'+
    '<div class="strip"><span class="lbl">Wind here '+dayW+' (km/h)</span><div class="hours">'+hrs.map(h=>{const cc=COL[h.k];return '<div class="'+(h.h===S.hour?'on':'')+'"><em style="background:'+cc[0]+';color:'+cc[1]+'">'+Math.round(h.eff)+'</em><span>'+(h.h>12?h.h-12:h.h)+'</span></div>'}).join('')+'</div></div>'+
    '<div class="stats"><div style="background:#FDE3B8"><b style="color:#7a3a0c">'+air+'°</b><span>Air</span></div><div style="background:#CBEFF2"><b style="color:#0f4f75">'+(sst!=null?Math.round(sst)+'°':'–')+'</b><span>Water</span></div><div style="background:#FFD6CF"><b style="color:#8a1f14">'+uv+'</b><span>UV</span></div><div style="background:#DDF3EC"><b style="color:#0b4a3d">'+(wave!=null?wave.toFixed(1)+'m':'–')+'</b><span>Waves</span></div></div>'+
    '<div class="heads"><span class="lbl">Heads up</span>'+heads.map(h=>'<div class="hrow"><i style="background:'+h[0]+'"></i><span>'+h[1]+'</span></div>').join('')+'</div>'+
