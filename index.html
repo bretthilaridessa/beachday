@@ -43,6 +43,7 @@ header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
 #map{height:360px;margin-top:10px;background:#A9DDE6}
 .pin{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .pin i{width:22px;height:22px;border-radius:11px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 11px Inter,sans-serif;font-style:normal}
+#map.lo .pin span{display:none}
 .pin span{font:600 11px Inter,sans-serif;background:rgba(255,255,255,.94);padding:2px 6px;border-radius:8px;color:var(--ink)}
 .legend{display:flex;gap:14px;justify-content:center;padding:8px;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid var(--line)}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:5px}
@@ -106,7 +107,7 @@ footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
 <section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
 <footer>
 Ratings combine the forecast wind with how sheltered each beach is from that wind direction. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach.<br>
-Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions" rel="noopener">CARTO</a>.
+Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.
 </footer>
 </div>
 
@@ -178,7 +179,8 @@ function rate(bi,i){
 let map,markers=[];
 function initMap(){
   map=L.map('map',{zoomControl:false,attributionControl:true,scrollWheelZoom:false}).fitBounds(L.latLngBounds(BEACHES.map(b=>[b.lat,b.lon])),{padding:[20,20]});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:16,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  const zc=()=>document.getElementById('map').classList.toggle('lo',map.getZoom()<12);map.on('zoomend',zc);zc();
   L.control.zoom({position:'bottomright'}).addTo(map);
 }
 function renderDays(){
