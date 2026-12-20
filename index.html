@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root{--teal:#0E6E78;--ink:#0f1c26;--muted:#4a5a66;--bg:#FBF5EC;--g:#7DD8C0;--gi:#0b4a3d;--a:#FFCF5C;--ai:#4a3300;--r:#FF8A78;--ri:#5c140b;--card:#fff;--line:#eee6da}
+:root{--teal:#0E6E78;--ink:#0f1c26;--muted:#4a5a66;--bg:#FBF5EC;--g:#7DD8C0;--gi:#0b4a3d;--a:#FFCF5C;--ai:#4a3300;--r:#FF8A78;--ri:#5c140b;--w:#B7CDE6;--wi:#17365c;--card:#fff;--line:#eee6da}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--teal)}
@@ -124,11 +124,11 @@ header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
 </section>
 <div class="wind" id="wind"><div class="ic"><svg id="arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b id="windT">Loading the forecast…</b><small id="windN">&nbsp;</small></div></div>
 <div id="map" aria-label="Map of Cape Town beaches"></div>
-<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
+<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:var(--w)"></i>Rain</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
 <div class="chips" id="chips" role="group" aria-label="Coast"></div>
 <section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
 <footer>
-Ratings combine the forecast wind with how sheltered each beach is from that wind direction. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach.<br>
+Ratings combine the forecast wind with how sheltered each beach is from that wind direction. Beaches where rain is likely are marked and listed last. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach.<br>
 Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.
 </footer>
 </div>
@@ -227,8 +227,8 @@ const BEACHES = [
  {id:'kleinbaai-pool',t:'pool',r:'Overberg',name:'Kleinbaai tidal pool',lat:-34.6183,lon:19.3527,f:[.8,.9,.5],why:['Faces into the south-easter','Partly sheltered','Blows offshore, so it is calmer']},
  {id:'pearly-beach',r:'Overberg',name:'Pearly Beach',lat:-34.6617,lon:19.4745,f:[.9,.9,.6],why:['Long open beach, little shelter','Open to the swell','Partly sheltered']}
 ];
-const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!']};
-const RANK={g:0,a:1,r:2};
+const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!'],w:['var(--w)','var(--wi)','Rain','<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8 8 5 11.500 5 15.500a7 7 0 0 0 14 0C19 11.500 16 8 12 2z" fill="currentColor"/></svg>']};
+const RANK={g:0,a:1,r:2,w:3};
 const S={day:0,hour:15,data:null,region:'All'};
 const $=id=>document.getElementById(id);
 const hourName=h=>h===12?'12pm':h>12?(h-12)+'pm':h+'am';
@@ -237,12 +237,12 @@ const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','S
 const windName=d=>WNAME[Math.round(d/45)%8];
 
 async function load(){
-  const key='bd-cache-v7';
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3){return c.d}}catch(e){}
+  const key='bd-cache-v8';
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&new Date(c.t).toDateString()===new Date().toDateString()){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
   const [f,m]=await Promise.all([
-    fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index&daily=sunset'+tz).then(r=>r.json()),
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability&daily=sunset'+tz).then(r=>r.json()),
     fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&hourly=wave_height,sea_surface_temperature,sea_level_height_msl'+tz).then(r=>r.json()).catch(()=>null)
   ]);
   const fa=Array.isArray(f)?f:[f],ma=Array.isArray(m)?m:(m?[m]:[]);
@@ -259,8 +259,11 @@ function rate(bi,i){
   const x=S.data.b[bi],b=BEACHES[bi];
   const sp=x.wind_speed_10m[i],gu=x.wind_gusts_10m[i],dir=x.wind_direction_10m[i];
   const s=sector(dir),eff=Math.max(sp,gu*.7)*b.f[s];
-  const k=(sp<8||eff<14)?'g':eff<26?'a':'r';
-  return {k,sp:Math.round(sp),gu:Math.round(gu),dir,s,why:b.why[s],eff};
+  // Rain is reported for the hour before each timestamp, so the hour starting at i is at i+1
+  const at=a=>a?(a[i+1]??a[i]??0):0,mm=at(x.precipitation),pp=at(x.precipitation_probability);
+  const wet=mm>=.2||pp>=60;
+  const k=wet?'w':(sp<8||eff<14)?'g':eff<26?'a':'r';
+  return {k,pp,sp:Math.round(sp),gu:Math.round(gu),dir,s,why:b.why[s],eff};
 }
 let map,markers=[];
 function initMap(){
@@ -270,6 +273,7 @@ function initMap(){
   L.control.zoom({position:'bottomright'}).addTo(map);
   addEventListener('resize',()=>map.invalidateSize());
 }
+function dayWord(){return S.day===0?'today':S.day===1?'tomorrow':'on '+new Date(new Date(S.data.times[0].slice(0,10)+'T00:00').getTime()+S.day*864e5).toLocaleDateString('en-ZA',{weekday:'long'})}
 function renderDays(){
   const base=new Date(S.data.times[0].slice(0,10)+'T00:00');
   $('days').innerHTML=[0,1,2,3].map(i=>{const d=new Date(base.getTime()+i*864e5);
@@ -293,10 +297,10 @@ function render(){
     const icon=L.divIcon({className:'',iconSize:null,iconAnchor:innerWidth>=900?[13,13]:[11,11],html:'<div class="pin'+(r.b.t==='pool'?' pool':'')+'"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
     return L.marker([r.b.lat,r.b.lon],{icon,title:r.b.name+': '+c[2],keyboard:true}).on('click',()=>openBeach(r.b.id)).addTo(map)});
   $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Overberg','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
-  const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>a.eff-b.eff);
-  const when=(S.day===0?'today':S.day===1?'tomorrow':'')+' at '+hourName(S.hour);
+  const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>(a.k==='w')-(b.k==='w')||a.eff-b.eff);
+  const when=dayWord()+' at '+hourName(S.hour);
   $('list').innerHTML='<h2>Best beaches '+when+'</h2>'+sorted.map((r,n)=>{const c=COL[r.k];
-    return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+r.why+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
+    return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+(r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.why)+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
   if(location.hash.length>2)openBeach(location.hash.slice(2),true);
 }
 function focusPin(bi,fly){markers.forEach((m,i)=>{const e=m.getElement();if(e)e.querySelector('.pin').classList.toggle('sel',i===bi);m.setZIndexOffset(i===bi?1000:0)});if(fly&&bi>=0){const b=BEACHES[bi];map.flyTo([b.lat,b.lon],Math.max(map.getZoom(),14),{duration:.8})}}
@@ -305,27 +309,31 @@ function openBeach(id,fromHash){
   const fly=S.sel!==id;S.sel=id;focusPin(bi,fly);
   const b=BEACHES[bi],x=S.data.b[bi],i=idx(S.day,S.hour),r=rate(bi,i),c=COL[r.k];
   const hrs=[];for(let h=8;h<=18;h++)hrs.push({h,...rate(bi,idx(S.day,h))});
-  const ks=hrs.map(h=>h.k);
+  // Only advise on hours that are still to come
+  const nowH=S.day===0?new Date().getHours():0,left=hrs.filter(h=>h.h>=nowH),rem=left.length?left:hrs;
+  const span=rem.length<hrs.length?'for the rest of the day':'all day',all=k=>rem.every(h=>h.k===k);
   let verdict;
-  if(ks.every(k=>k==='g'))verdict='Go: calm all day';
-  else if(ks.every(k=>k==='r'))verdict='Windy all day';
-  else{const firstBad=hrs.find(h=>h.k!=='g');const firstGood=hrs.find(h=>h.k==='g');
-    verdict=r.k==='g'?(firstBad&&firstBad.h>S.hour?'Calm until '+hourName(firstBad.h):'Calm at '+hourName(S.hour)):(firstGood?'Calmer at '+hourName(firstGood.h):c[2]+' at '+hourName(S.hour))}
+  if(all('g'))verdict='Go: calm '+span;
+  else if(all('r'))verdict='Windy '+span;
+  else if(all('w'))verdict='Rain '+span;
+  else if(r.k==='g'){const bad=hrs.find(h=>h.h>S.hour&&h.k!=='g');verdict=bad?(bad.k==='w'?'Calm and dry until ':'Calm until ')+hourName(bad.h):'Calm at '+hourName(S.hour)}
+  else{const good=rem.find(h=>h.h>S.hour&&h.k==='g')||rem.find(h=>h.k==='g');verdict=good?(r.k==='w'?'Dry and calm at ':'Calmer at ')+hourName(good.h):c[2]+' at '+hourName(S.hour)}
   const mar=x.marine,sst=mar&&mar.sea_surface_temperature[i],wave=mar&&mar.wave_height[i];
   const air=Math.round(x.temperature_2m[i]),uv=Math.round(x.uv_index[i]);
   const heads=[];
   if(sst!=null&&sst<16)heads.push(['#7EC3F0','<b>Cold water</b> · about '+Math.round(sst)+'°C'+(r.s===0?', the south-easter brings icy upwelling':'')]);
-  const uvMax=Math.max(...hrs.map(h=>x.uv_index[idx(S.day,h.h)]));
+  const uvMax=Math.max(...rem.map(h=>x.uv_index[idx(S.day,h.h)]));
   if(uvMax>=8){let last=18;for(let h=18;h>=8;h--){if(x.uv_index[idx(S.day,h)]>=8){last=h+1;break}}heads.push(['#FF8F82','<b>'+(uvMax>=11?'Extreme':'Very high')+' UV</b> · stay in the shade until '+hourName(Math.min(last,18))])}
   if(r.gu>=40)heads.push(['#FFC85C','<b>Strong gusts</b> · up to '+r.gu+' km/h']);
-  const fb=hrs.find(h=>h.h>S.hour&&RANK[h.k]>RANK[r.k]);if(fb)heads.push(['#FFC85C','<b>Wind picks up</b> · from about '+hourName(fb.h)]);
+  const wetH=rem.find(h=>h.k==='w');if(wetH)heads.push(['#7EA6D3','<b>Rain likely</b> · '+(wetH===rem[0]&&S.day===0?'now':'from about '+hourName(wetH.h))]);
+  const fb=hrs.find(h=>h.h>S.hour&&h.k!=='w'&&RANK[h.k]>RANK[r.k]);if(fb)heads.push(['#FFC85C','<b>Wind picks up</b> · from about '+hourName(fb.h)]);
   if(b.t==='pool'&&wave!=null&&wave>=1.5)heads.push(['#FFC85C','<b>Waves may wash over the pool wall</b> · swell around '+wave.toFixed(1)+' m']);
   else if(wave!=null&&wave>=2)heads.push(['#FFC85C','<b>Big waves</b> · around '+wave.toFixed(1)+' m']);
   if(!heads.length)heads.push(['#7DD8C0','<b>Nothing to flag</b> · enjoy the beach']);
   let tide='';
   if(mar){let lo=1e9,lh=null;for(let h=6;h<=20;h++){const j=idx(S.day,h);const v=mar.sea_level_height_msl[j];if(v!=null&&v<lo){lo=v;lh=h}}if(lh!=null)tide='<span>Low tide <b>~'+String(lh).padStart(2,'0')+':00</b></span>'}
   const ss=S.data.sunset[S.day]?S.data.sunset[S.day].slice(11):'';
-  const dayW=S.day===0?'today':S.day===1?'tomorrow':'on '+new Date(new Date(S.data.times[0].slice(0,10)+'T00:00').getTime()+S.day*864e5).toLocaleDateString('en-ZA',{weekday:'long'});
+  const dayW=dayWord();
   $('sheetIn').innerHTML=
    '<div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><button class="back" id="back"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</button>'+
    '<h2 id="dName">'+b.name+'</h2>'+(b.t==='pool'?'<span class="tp" style="margin:0;align-self:flex-start">Tidal pool</span>':'')+'<span class="pill" style="color:'+c[1]+'">'+verdict+'</span><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+r.why.charAt(0).toLowerCase()+r.why.slice(1)+'</p></div>'+
