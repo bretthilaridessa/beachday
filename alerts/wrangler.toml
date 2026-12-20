@@ -16,7 +16,7 @@ crons = ["0 16 * * *", "20 16 * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "beachday-alerts"
-database_id = ""                             # filled in once the database exists
+database_id = "0fccb14f-f41b-40d5-8ffb-a04ad2ad6143"
 
 [[ratelimits]]
 name = "LIMIT"
