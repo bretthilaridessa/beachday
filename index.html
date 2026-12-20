@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>beachday · Which Cape Town beach is calm today?</title>
-<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 42 beaches and 10 tidal pools from Melkbosstrand to Gordon’s Bay, with water temperature, UV and waves.">
+<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 43 beaches and 10 tidal pools from Melkbosstrand to Gordon’s Bay, with water temperature, UV and waves.">
 <meta name="theme-color" content="#0E6E78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -134,6 +134,7 @@ const BEACHES = [
  {id:'big-bay',r:'Table Bay',name:'Big Bay',lat:-33.7929,lon:18.4555,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
  {id:'bloubergstrand',r:'Table Bay',name:'Bloubergstrand',lat:-33.8038,lon:18.4615,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
  {id:'milnerton',r:'Table Bay',name:'Milnerton',lat:-33.8791,lon:18.4862,f:[.85,.85,1],why:['Open beach, little shelter','Open beach, little shelter','Faces straight into it']},
+ {id:'mouille-point',r:'Atlantic',name:'Mouille Point Beach',lat:-33.8995,lon:18.4057,f:[.8,.75,1],why:['Little shelter, the south-easter gusts across the point','Open to the sea breeze','Faces straight into it']},
  {id:'saunders-rocks',r:'Atlantic',name:'Saunders Rocks',lat:-33.9237,lon:18.3776,f:[.45,.7,1],why:['Signal Hill and the rocks block much of it','Rocks give some shelter','Faces straight into it']},
  {id:'clifton-4th',r:'Atlantic',name:'Clifton 4th',lat:-33.9403,lon:18.3751,f:[.25,.6,1],why:['Lion\u2019s Head and the boulders block it','Some shelter from the boulders','Faces straight into it']},
  {id:'glen-beach',r:'Atlantic',name:'Glen Beach',lat:-33.947,lon:18.3778,f:[.25,.6,1],why:['Tucked in under Lion\u2019s Head','Boulders give some shelter','Faces straight into it']},
@@ -194,7 +195,7 @@ const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','S
 const windName=d=>WNAME[Math.round(d/45)%8];
 
 async function load(){
-  const key='bd-cache-v4';
+  const key='bd-cache-v5';
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
