@@ -1,0 +1,26 @@
+name = "beachday-alerts"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE = "https://beachday.co.za"
+BASE_URL = ""                                # this service's own address, filled in after the first deploy
+FROM = "beachday <alerts@beachday.co.za>"
+
+# Secrets, set in the Cloudflare dashboard and never in this file: RESEND_KEY, LINK_SECRET
+
+# 18:00 in Cape Town, with a second run at 18:20 for anything the first one couldn't send
+[triggers]
+crons = ["0 16 * * *", "20 16 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "beachday-alerts"
+database_id = ""                             # filled in once the database exists
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60

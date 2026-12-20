@@ -1,0 +1,175 @@
+// beachday alerts: sign-ups, confirmations and the evening email.
+import '../beaches.js';
+const {BEACHES,rateHour}=globalThis.BD;
+const MAX=3,MIN_HOURS=3,FIRST=8,LAST=18;
+const RESEND_AFTER=5*60e3,LINK_LIFE=48*36e5,PENDING_LIFE=7*864e5;
+const byId=new Map(BEACHES.map(b=>[b.id,b]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hour=h=>h===12?'12pm':h>12?(h-12)+'pm':h+'am';
+const names=ids=>ids.map(i=>byId.get(i).name);
+const cleanBeaches=a=>Array.isArray(a)?[...new Set(a)].filter(i=>byId.has(i)):[];
+
+// Links carry a signature, so nobody can guess or alter one
+async function sign(env,text){
+  if(!env.LINK_SECRET)throw new Error('LINK_SECRET is not set');
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.LINK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const manageToken=async(env,id)=>id+'.'+await sign(env,'manage:'+id);
+const confirmToken=async(env,id,at)=>id+'.'+at+'.'+await sign(env,'confirm:'+id+':'+at);
+function same(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return !d}
+
+const setup=env=>env.DB.prepare('CREATE TABLE IF NOT EXISTS subscribers(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,beaches TEXT,pending TEXT,pending_at INTEGER,created_at INTEGER NOT NULL,confirmed_at INTEGER,last_alert TEXT)').run();
+
+async function sendBatch(env,mails,key){
+  const r=await fetch('https://api.resend.com/emails/batch',{method:'POST',headers:{authorization:'Bearer '+env.RESEND_KEY,'content-type':'application/json','idempotency-key':key},body:JSON.stringify(mails)});
+  if(!r.ok)throw new Error('Email service answered '+r.status+': '+(await r.text()).slice(0,200));
+}
+const button=(href,text)=>`<p style="margin:24px 0"><a href="${esc(href)}" style="background:#C9452F;color:#fff;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:24px;display:inline-block">${esc(text)}</a></p>`;
+const mailHtml=(title,body,foot)=>`<!doctype html><html lang="en"><body style="margin:0;background:#FBF5EC;font-family:Arial,sans-serif;color:#0f1c26"><div style="max-width:520px;margin:0 auto;padding:24px"><p style="font-weight:700;color:#0E6E78;margin:0 0 16px">beachday</p><div style="background:#fff;border-radius:16px;padding:24px;font-size:16px;line-height:1.5"><h1 style="font-size:22px;line-height:1.25;margin:0 0 12px">${esc(title)}</h1>${body}</div><p style="font-size:12px;line-height:1.5;color:#4a5a66;margin:16px 8px">${foot}</p></div></body></html>`;
+
+function confirmMail(env,email,ids,url){
+  const list=names(ids).join(', ');
+  return {from:env.FROM,to:[email],subject:'Confirm your beach alerts',
+    html:mailHtml('Confirm your beach alerts',`<p style="margin:0">You asked for an email the evening before these beaches look calm and dry: <b>${esc(list)}</b>.</p>${button(url,'Turn on my alerts')}`,'This link works for 48 hours. If you didn’t ask for this, ignore this email and you won’t get any alerts.'),
+    text:`You asked for an email the evening before these beaches look calm and dry: ${list}.\n\nTurn on your alerts: ${url}\n\nThis link works for 48 hours. If you didn't ask for this, ignore this email and you won't get any alerts.`};
+}
+function alertMail(env,email,good,day,tok){
+  const base=env.BASE_URL,unsub=base+'/unsubscribe?t='+tok,manage=base+'/manage?t='+tok;
+  const when=g=>hour(g.from)+' to '+hour(g.to);
+  const subject=good.length===1?`${good[0].b.name} looks calm tomorrow, ${when(good[0])}`:`${good.length} of your beaches look calm tomorrow`;
+  const line=g=>`Calm and dry ${when(g)}, up to ${g.temp}°C`,link=g=>env.SITE+'/#/'+g.b.id;
+  return {from:env.FROM,to:[email],subject,
+    headers:{'List-Unsubscribe':`<${unsub}>`,'List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},
+    html:mailHtml(good.length===1?`${good[0].b.name} looks calm tomorrow`:'Your beaches look calm tomorrow',`<p style="margin:0 0 8px;color:#4a5a66">${esc(day)}</p>`+good.map(g=>`<p style="margin:16px 0 0"><a href="${esc(link(g))}" style="color:#0E6E78;font-weight:700">${esc(g.b.name)}</a><br>${esc(line(g))}</p>`).join('')+button(env.SITE,'See the full forecast'),`This is a forecast and it can change. Check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a>`),
+    text:`${day}\n\n`+good.map(g=>`${g.b.name}: ${line(g)}\n${link(g)}`).join('\n\n')+`\n\nThis is a forecast and it can change. Check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}`};
+}
+
+function page(env,title,body,status=200){
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · beachday</title><style>body{margin:0;background:#FBF5EC;color:#0f1c26;font:16px/1.5 Inter,system-ui,sans-serif}main{max-width:440px;margin:0 auto;padding:40px 20px}.b{font-weight:700;color:#0E6E78;text-decoration:none}h1{font-size:26px;line-height:1.2;margin:20px 0 10px}select{display:block;width:100%;min-height:48px;margin:6px 0 16px;border:2px solid #8797a3;border-radius:12px;background:#fff;font:inherit;padding:0 10px}label{font-weight:600}button{width:100%;min-height:50px;border:0;border-radius:25px;background:#C9452F;color:#fff;font:600 16px Inter,system-ui,sans-serif;margin:12px 0;cursor:pointer}a{color:#0E6E78}:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}</style></head><body><main><a class="b" href="${esc(env.SITE)}">beachday</a><h1>${esc(title)}</h1>${body}</main></body></html>`,
+    {status,headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"default-src 'none';style-src 'unsafe-inline';frame-ancestors 'none';base-uri 'none'"}});
+}
+const badLink=env=>page(env,'This link doesn’t work any more',`<p>It may have expired or been replaced by a newer one. You can <a href="${esc(env.SITE)}">sign up again on beachday</a>.</p>`,400);
+
+async function signup(req,env,base){
+  const site=new URL(env.SITE),origin=req.headers.get('origin')||'';
+  const allowed=[site.origin,site.protocol+'//www.'+site.host];
+  const cors={'access-control-allow-origin':allowed.includes(origin)?origin:site.origin,vary:'Origin','access-control-allow-headers':'content-type','access-control-allow-methods':'POST'};
+  const reply=(o,status=200)=>Response.json(o,{status,headers:cors});
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  if(req.method!=='POST')return reply({error:'method'},405);
+  if(!allowed.includes(origin))return reply({error:'origin'},403);
+  if(env.LIMIT&&!(await env.LIMIT.limit({key:req.headers.get('cf-connecting-ip')||'none'})).success)return reply({error:'slow down'},429);
+  let d;try{d=JSON.parse((await req.text()).slice(0,2000))}catch{return reply({error:'json'},400)}
+  const email=String(d?.email||'').trim().toLowerCase(),ids=cleanBeaches(d?.beaches);
+  if(email.length>254||!/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]{2,}$/.test(email))return reply({error:'email'},400);
+  if(!ids.length||ids.length>MAX)return reply({error:'beaches'},400);
+  await setup(env);
+  const now=Date.now(),old=await env.DB.prepare('SELECT id,pending_at FROM subscribers WHERE email=?').bind(email).first();
+  // A repeat within a few minutes updates the choice without sending another email
+  if(old?.pending_at&&now-old.pending_at<RESEND_AFTER){await env.DB.prepare('UPDATE subscribers SET pending=? WHERE id=?').bind(JSON.stringify(ids),old.id).run();return reply({ok:true})}
+  const id=old?.id||crypto.randomUUID();
+  await sendBatch(env,[confirmMail(env,email,ids,base+'/confirm?t='+await confirmToken(env,id,now))],'confirm-'+id+'-'+now);
+  await env.DB.prepare('INSERT INTO subscribers(id,email,pending,pending_at,created_at) VALUES(?1,?2,?3,?4,?4) ON CONFLICT(email) DO UPDATE SET pending=?3,pending_at=?4').bind(id,email,JSON.stringify(ids),now).run();
+  return reply({ok:true});
+}
+
+async function confirm(req,env,url){
+  const [id='',at='',sig='']=(url.searchParams.get('t')||'').split('.');
+  if(!same(sig,await sign(env,'confirm:'+id+':'+at))||Date.now()-Number(at)>LINK_LIFE)return badLink(env);
+  await setup(env);
+  const row=await env.DB.prepare('SELECT pending,pending_at FROM subscribers WHERE id=?').bind(id).first();
+  if(!row||!row.pending||String(row.pending_at)!==at)return badLink(env);
+  const list='<ul>'+names(cleanBeaches(JSON.parse(row.pending))).map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>';
+  // Mail scanners open links by themselves, so turning alerts on takes a button press
+  if(req.method!=='POST')return page(env,'Turn on your beach alerts',`<p>We’ll email you the evening before any of these look calm and dry:</p>${list}<form method="post"><button>Turn on my alerts</button></form>`);
+  await env.DB.prepare('UPDATE subscribers SET beaches=pending,pending=NULL,pending_at=NULL,confirmed_at=? WHERE id=? AND pending_at=?').bind(Date.now(),id,Number(at)).run();
+  return page(env,'Your alerts are on',`<p>We’ll email you at about 6pm when one of these looks calm and dry the next day:</p>${list}<p>No email means nothing on your list looks good. <a href="${esc(env.SITE)}">Back to beachday</a></p>`);
+}
+
+async function owner(env,url){
+  const [id='',sig='']=(url.searchParams.get('t')||'').split('.');
+  if(!same(sig,await sign(env,'manage:'+id)))return null;
+  await setup(env);
+  return {id,row:await env.DB.prepare('SELECT beaches FROM subscribers WHERE id=?').bind(id).first()};
+}
+async function manage(req,env,url){
+  const o=await owner(env,url);if(!o||!o.row)return badLink(env);
+  let ids=cleanBeaches(JSON.parse(o.row.beaches||'[]')),note='';
+  if(req.method==='POST'){
+    const next=cleanBeaches((await req.formData()).getAll('b')).slice(0,MAX);
+    if(next.length){ids=next;await env.DB.prepare('UPDATE subscribers SET beaches=? WHERE id=?').bind(JSON.stringify(ids),o.id).run();note='<p role="status"><b>Saved.</b></p>'}
+    else note='<p role="alert"><b>Choose at least one beach, or unsubscribe below.</b></p>';
+  }
+  const opts=sel=>'<option value="">None</option>'+['Atlantic','False Bay','Table Bay','Overberg'].map(r=>`<optgroup label="${r}">`+BEACHES.filter(b=>b.r===r).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.id}"${b.id===sel?' selected':''}>${esc(b.name)}</option>`).join('')+'</optgroup>').join('');
+  return page(env,'Your beaches',note+'<form method="post">'+[...Array(MAX)].map((_,i)=>`<label for="b${i}">Beach ${i+1}</label><select id="b${i}" name="b">${opts(ids[i])}</select>`).join('')+`<button>Save</button></form><p><a href="/unsubscribe?t=${esc(url.searchParams.get('t'))}">Unsubscribe</a></p>`);
+}
+async function unsubscribe(req,env,url){
+  const o=await owner(env,url);if(!o)return badLink(env);
+  if(req.method!=='POST'&&o.row)return page(env,'Stop beach alerts?','<p>This deletes your email address and your beaches from our list.</p><form method="post"><button>Unsubscribe</button></form>');
+  await env.DB.prepare('DELETE FROM subscribers WHERE id=?').bind(o.id).run();
+  return page(env,'You’re unsubscribed','<p>We’ve deleted your email address and won’t send any more alerts.</p>');
+}
+
+// Longest calm, dry stretch of the day, or null if it's shorter than MIN_HOURS
+export function bestWindow(b,x,date){
+  let best=null,start=null;
+  for(let h=FIRST;h<=LAST;h++){
+    const i=x.time.indexOf(date+'T'+String(h).padStart(2,'0')+':00');
+    const ok=h<LAST&&i>=0&&x.wind_speed_10m[i]!=null&&rateHour(b,x,i).k==='g';
+    if(ok&&start===null)start=h;
+    if(!ok&&start!==null){if(!best||h-start>best.to-best.from)best={from:start,to:h};start=null}
+  }
+  if(!best||best.to-best.from<MIN_HOURS)return null;
+  const t0=x.time.indexOf(date+'T'+String(best.from).padStart(2,'0')+':00');
+  return {b,...best,temp:Math.round(Math.max(...x.temperature_2m.slice(t0,t0+best.to-best.from+1)))};
+}
+async function forecast(list){
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+list.map(b=>b.lat).join(',')+'&longitude='+list.map(b=>b.lon).join(',')+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,precipitation_probability&timezone=Africa%2FJohannesburg&forecast_days=3');
+  if(!r.ok)throw new Error('Forecast service answered '+r.status);
+  const j=await r.json(),a=Array.isArray(j)?j:[j];
+  if(a.length!==list.length)throw new Error('Forecast is incomplete');
+  return new Map(list.map((b,i)=>[b.id,a[i].hourly]));
+}
+async function evening(env,now){
+  if(!env.BASE_URL)throw new Error('BASE_URL is not set');
+  await setup(env);
+  await env.DB.prepare('DELETE FROM subscribers WHERE confirmed_at IS NULL AND created_at<? AND pending_at<?').bind(now-PENDING_LIFE,now-PENDING_LIFE).run();
+  const date=new Date(now+2*36e5+864e5).toISOString().slice(0,10); // tomorrow in South Africa, which is always UTC+2
+  const {results}=await env.DB.prepare('SELECT id,email,beaches FROM subscribers WHERE confirmed_at IS NOT NULL AND beaches IS NOT NULL AND (last_alert IS NULL OR last_alert<>?) ORDER BY confirmed_at,id').bind(date).all();
+  if(!results.length)return 0;
+  const subs=results.map(r=>({...r,ids:cleanBeaches(JSON.parse(r.beaches))}));
+  const wanted=[...new Set(subs.flatMap(s=>s.ids))].map(i=>byId.get(i));
+  if(!wanted.length)return 0;
+  const fc=await forecast(wanted),win=new Map(wanted.map(b=>[b.id,bestWindow(b,fc.get(b.id),date)]));
+  const day=new Date(date+'T12:00Z').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  const due=subs.map(s=>({s,good:s.ids.map(i=>win.get(i)).filter(Boolean).sort((a,b)=>(b.to-b.from)-(a.to-a.from))})).filter(x=>x.good.length);
+  let sent=0;
+  for(let i=0;i<due.length;i+=50){
+    const part=due.slice(i,i+50);
+    await sendBatch(env,await Promise.all(part.map(async x=>alertMail(env,x.s.email,x.good,day,await manageToken(env,x.s.id)))),'alert-'+date+'-'+await sign(env,part.map(x=>x.s.id).join()));
+    await env.DB.batch(part.map(x=>env.DB.prepare('UPDATE subscribers SET last_alert=? WHERE id=?').bind(date,x.s.id)));
+    sent+=part.length;
+  }
+  console.log('Sent '+sent+' alerts for '+date);
+  return sent;
+}
+
+export default {
+  async fetch(req,env){
+    const url=new URL(req.url),base=env.BASE_URL||url.origin;
+    try{
+      if(url.pathname==='/signup')return await signup(req,env,base);
+      if(!['GET','HEAD','POST'].includes(req.method))return new Response(null,{status:405});
+      if(url.pathname==='/confirm')return await confirm(req,env,url);
+      if(url.pathname==='/manage')return await manage(req,env,url);
+      if(url.pathname==='/unsubscribe')return await unsubscribe(req,env,url);
+      return Response.redirect(env.SITE,302);
+    }catch(e){
+      console.error(e);
+      if(url.pathname==='/signup')return Response.json({error:'server'},{status:500,headers:{'access-control-allow-origin':env.SITE}});
+      return page(env,'Something went wrong','<p>Please try the link again in a few minutes.</p>',500);
+    }
+  },
+  async scheduled(event,env){await evening(env,event.scheduledTime)}
+};
