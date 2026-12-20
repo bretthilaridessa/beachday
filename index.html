@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>beachday · Which Cape Town beach is calm today?</title>
-<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 43 beaches and 10 tidal pools from Melkbosstrand to Gordon’s Bay, with water temperature, UV and waves.">
+<meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 60 beaches and 13 tidal pools from Melkbosstrand to Gordon’s Bay, with water temperature, UV and waves.">
 <meta name="theme-color" content="#0E6E78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -183,7 +183,27 @@ const BEACHES = [
  {id:'glencairn-pool',t:'pool',r:'False Bay',name:'Glencairn tidal pool',lat:-34.1627,lon:18.4323,f:[.9,.6,.4],why:['Open to the south-easter','Valley gives some shelter','Sheltered by the hills behind']},
  {id:'millers-point-pool',t:'pool',r:'False Bay',name:'Miller\u2019s Point tidal pool',lat:-34.2312,lon:18.4759,f:[.5,.5,.5],why:['Rocks give some shelter','Rocks give some shelter','Rocks give some shelter']},
  {id:'buffels-bay-pool',t:'pool',r:'False Bay',name:'Buffels Bay tidal pool',lat:-34.3182,lon:18.4619,f:[.7,.6,.4],why:['Partly sheltered by the point','Sheltered bay','Sheltered bay']},
- {id:'bordjiesdrif-pool',t:'pool',r:'False Bay',name:'Bordjiesdrif tidal pool',lat:-34.3133,lon:18.462,f:[.7,.6,.4],why:['Partly sheltered by the point','Sheltered bay','Sheltered bay']}
+ {id:'bordjiesdrif-pool',t:'pool',r:'False Bay',name:'Bordjiesdrif tidal pool',lat:-34.3133,lon:18.462,f:[.7,.6,.4],why:['Partly sheltered by the point','Sheltered bay','Sheltered bay']},
+ {id:'van-riebeeckstrand',r:'Table Bay',name:'Van Riebeeckstrand',lat:-33.7011,lon:18.4395,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'holbaai',r:'Table Bay',name:'Holbaai',lat:-33.7468,lon:18.4407,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'haakgat',r:'Table Bay',name:'Haakgat',lat:-33.751,lon:18.4414,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'kelpbaai',r:'Table Bay',name:'Kelpbaai',lat:-33.7543,lon:18.4415,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'derdesteen',r:'Table Bay',name:'Derdesteen',lat:-33.7679,lon:18.4451,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'eerstesteen',r:'Table Bay',name:'Eerstesteen',lat:-33.7865,lon:18.452,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'table-view',r:'Table Bay',name:'Table View Beach',lat:-33.8155,lon:18.4719,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'dolphin-beach',r:'Table Bay',name:'Dolphin Beach',lat:-33.8327,lon:18.4813,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'shipwreck',r:'Table Bay',name:'Shipwreck, Table View',lat:-33.83,lon:18.4803,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'sunset-beach',r:'Table Bay',name:'Sunset Beach',lat:-33.8569,lon:18.4881,f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
+ {id:'lagoon-beach',r:'Table Bay',name:'Lagoon Beach',lat:-33.8944,lon:18.4816,f:[.8,.8,.9],why:['Little shelter','Open beach','Partly sheltered by the harbour']},
+ {id:'three-anchor-bay',r:'Atlantic',name:'Three Anchor Bay',lat:-33.9061,lon:18.3979,f:[.5,.7,1],why:['Signal Hill blocks much of it','Small bay, some shelter','Faces straight into it']},
+ {id:'rocklands',r:'Atlantic',name:'Rocklands Beach, Sea Point',lat:-33.9087,lon:18.3933,f:[.45,.7,1],why:['Signal Hill blocks much of it','Rocks give some shelter','Faces straight into it']},
+ {id:'soetwater-pool',t:'pool',r:'Atlantic',name:'Soetwater tidal pool',lat:-34.154,lon:18.3224,f:[.85,1,.8],why:['Exposed, little shelter','Faces straight into it','Some shelter from the point']},
+ {id:'shelly-beach',r:'False Bay',name:'Shelly Beach, Simon\u2019s Town',lat:-34.1724,lon:18.4293,f:[.7,.6,.4],why:['Partly sheltered','Sheltered bay','Sheltered by the mountain behind']},
+ {id:'maclear-beach',r:'Atlantic',name:'Maclear Beach, Cape Point',lat:-34.3541,lon:18.4726,f:[.6,1,.8],why:['Cliffs give some shelter','Faces straight into it','Some shelter from the cliffs']},
+ {id:'gordons-bay-main',r:'False Bay',name:'Gordon\u2019s Bay Main Beach',lat:-34.1578,lon:18.8655,f:[.4,.7,.6],why:['The mountain shelters it from the south-easter','Partly sheltered','Partly sheltered']},
+ {id:'harmony-park-pool',t:'pool',r:'False Bay',name:'Harmony Park tidal pool',lat:-34.1396,lon:18.8458,f:[.9,.8,.5],why:['The south-easter blows hard here','Partly sheltered','Blows offshore, so the pool is calmer']},
+ {id:'sparks-bay-pool',t:'pool',r:'False Bay',name:'Spark\u2019s Bay tidal pool',lat:-34.2478,lon:18.8542,f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
+ {id:'dappat-se-gat',r:'False Bay',name:'Dappat se Gat',lat:-34.2262,lon:18.8405,f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']}
 ];
 const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!']};
 const RANK={g:0,a:1,r:2};
@@ -195,7 +215,7 @@ const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','S
 const windName=d=>WNAME[Math.round(d/45)%8];
 
 async function load(){
-  const key='bd-cache-v5';
+  const key='bd-cache-v6';
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
