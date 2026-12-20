@@ -6,9 +6,9 @@
 <title>beachday · Which Cape Town beach is calm today?</title>
 <meta name="description" content="Find the Cape Town beach out of the wind. Hour-by-hour wind shelter ratings for 24 beaches from Bloubergstrand to Gordon’s Bay, with water temperature, UV and waves.">
 <meta name="theme-color" content="#0E6E78">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="beachday">
 <meta property="og:title" content="beachday · Which Cape Town beach is calm today?">
@@ -87,7 +87,7 @@ footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
 <body>
 <div class="app">
 <header class="top">
-<img src="/icon.svg" width="32" height="32" alt="">
+<img src="icon.svg" width="32" height="32" alt="">
 <h1>beachday</h1>
 <span class="tag">Cape Town</span>
 </header>
@@ -246,7 +246,7 @@ function openBeach(id,fromHash){
   $('sheet').classList.add('open');document.body.style.overflow='hidden';
   if(!fromHash)history.pushState('bd','','#/'+id);
   $('back').onclick=()=>{if(history.state==='bd')history.back();else{history.replaceState(null,'',location.pathname);closeBeach()}};
-  $('share').onclick=async()=>{const t=b.name+': '+verdict+' · beachday';const u=location.origin+'/#/'+id;
+  $('share').onclick=async()=>{const t=b.name+': '+verdict+' · beachday';const u=location.href.split('#')[0]+'#/'+id;
     if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')}};
   $('back').focus();
 }
@@ -262,7 +262,7 @@ $('list').addEventListener('click',e=>{const t=e.target.closest('.row');if(t)ope
   if(h>18){S.day=1;S.hour=10}else S.hour=Math.max(8,h);
   try{S.data=await load();render()}catch(e){$('windT').textContent='Forecast unavailable';$('list').innerHTML='<div class="msg">Could not load the forecast. Check your connection and try again.</div>'}
 })();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
