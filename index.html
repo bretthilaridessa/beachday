@@ -93,7 +93,30 @@ footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
 .btns a,.btns button{flex:1;min-height:48px;border-radius:24px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .btns .p{background:#C9452F;color:#fff;border:0}.btns .s{background:#fff;border:2px solid var(--teal);color:var(--teal)}
 .note{margin:0 20px 24px;font-size:12px;color:var(--muted)}
+/* alerts */
+[hidden]{display:none!important}
+.abar{margin:12px 16px;padding:12px 14px;border-radius:14px;border:0;background:#DDF3EC;color:var(--gi);display:flex;align-items:center;gap:12px;text-align:left;min-height:48px}
+.abar svg,.btns svg{flex:none}.abar b{display:block;font-size:14px}.abar small{font-size:12px}
+.btns{flex-wrap:wrap}.btns .al{flex:1 0 100%;background:var(--teal);color:#fff;border:0;gap:8px}
+dialog.al{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:22px 20px 20px;background:#fff;color:var(--ink);overflow:auto}
+dialog.al::backdrop{background:rgba(15,28,38,.55)}
+dialog.al h2{margin:0 44px 6px 0;font:700 24px/1.15 'Space Grotesk',sans-serif}
+dialog.al p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+dialog.al .x{position:absolute;right:10px;top:12px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;line-height:1}
+dialog.al label,dialog.al .fl{display:flex;justify-content:space-between;margin:18px 0 6px;font-size:14px;font-weight:600}
+dialog.al .fl span{font-weight:500;color:var(--muted)}
+dialog.al select,dialog.al input{width:100%;min-height:48px;border:2px solid #8797a3;border-radius:12px;background:#fff;color:var(--ink);font:16px Inter,sans-serif;padding:0 12px}
+dialog.al select:disabled{background:#f1f4f6;border-color:#d5dde3;color:var(--muted)}
+.picks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.picks:empty{display:none}
+.picks li{display:flex;align-items:center;justify-content:space-between;background:#DDF3EC;border-radius:12px;padding-left:14px;font-size:15px;font-weight:600}
+.picks button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1;color:var(--gi)}
+dialog.al .go{width:100%;min-height:50px;margin:18px 0 12px;border:0;border-radius:25px;background:#C9452F;color:#fff;font-weight:600;font-size:16px}
+dialog.al .go:disabled{opacity:.6}
+dialog.al .err{color:#a3261a;font-weight:600;margin-top:8px}dialog.al .err:empty{display:none}
+dialog.al .fine{font-size:12px}
+:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
 @media (min-width:900px){
+.abar{margin:12px 24px}
 .app{max-width:none;display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start}
 .app>*{grid-column:1}
 #map{grid-column:2;grid-row:1 / span 9;height:100vh;position:sticky;top:0;margin:0;align-self:start}
@@ -125,6 +148,7 @@ header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
 <div class="wind" id="wind"><div class="ic"><svg id="arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b id="windT">Loading the forecast…</b><small id="windN">&nbsp;</small></div></div>
 <div id="map" aria-label="Map of Cape Town beaches"></div>
 <div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:var(--w)"></i>Rain</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
+<button type="button" class="abar" id="abar" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
 <div class="chips" id="chips" role="group" aria-label="Coast"></div>
 <section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
 <footer>
@@ -134,6 +158,21 @@ Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com<
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="in" id="sheetIn"></div></div>
+
+<dialog class="al" id="alerts" aria-labelledby="alT"><button type="button" class="x" id="alX" aria-label="Close">×</button>
+<form id="alF" novalidate>
+<h2 id="alT">Get beach alerts</h2>
+<p>We’ll email you the evening before, when one of your beaches looks calm and dry.</p>
+<label for="alS">Your beaches <span id="alN"></span></label>
+<ul class="picks" id="alP"></ul>
+<select id="alS" aria-describedby="alE1"></select><p class="err" id="alE1" role="alert"></p>
+<label for="alM">Your email</label>
+<input id="alM" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="alE2"><p class="err" id="alE2" role="alert"></p>
+<button class="go" id="alG">Email me alerts</button>
+<p class="fine">Free. We only use your email for these alerts, and every email has an unsubscribe link.</p>
+</form>
+<div id="alOk" tabindex="-1" hidden><h2>Check your email</h2><p id="alOkT"></p><button type="button" class="go" id="alD">Done</button><p class="fine">Nothing after a few minutes? Check your spam folder.</p></div>
+</dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
@@ -228,6 +267,9 @@ const BEACHES = [
  {id:'pearly-beach',r:'Overberg',name:'Pearly Beach',lat:-34.6617,lon:19.4745,f:[.9,.9,.6],why:['Long open beach, little shelter','Open to the swell','Partly sheltered']}
 ];
 const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!'],w:['var(--w)','var(--wi)','Rain','<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8 8 5 11.500 5 15.500a7 7 0 0 0 14 0C19 11.500 16 8 12 2z" fill="currentColor"/></svg>']};
+// Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
+const ALERTS_URL='';
+const MAX_ALERTS=3;
 const RANK={g:0,a:1,r:2,w:3};
 const S={day:0,hour:15,data:null,region:'All'};
 const $=id=>document.getElementById(id);
@@ -336,18 +378,19 @@ function openBeach(id,fromHash){
   const dayW=dayWord();
   $('sheetIn').innerHTML=
    '<div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><button class="back" id="back"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</button>'+
-   '<h2 id="dName">'+b.name+'</h2>'+(b.t==='pool'?'<span class="tp" style="margin:0;align-self:flex-start">Tidal pool</span>':'')+'<span class="pill" style="color:'+c[1]+'">'+verdict+'</span><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+r.why.charAt(0).toLowerCase()+r.why.slice(1)+'</p></div>'+
+   '<h2 id="dName">'+b.name+'</h2>'+(b.t==='pool'?'<span class="tp" style="margin:0;align-self:flex-start">Tidal pool</span>':'')+'<span class="pill" style="color:'+c[1]+'">'+verdict+'</span><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+(/^(Lion|Signal|Hangklip)/.test(r.why)?r.why:r.why.charAt(0).toLowerCase()+r.why.slice(1))+'</p></div>'+
    '<div class="strip"><span class="lbl">Wind here '+dayW+' (km/h)</span><div class="hours">'+hrs.map(h=>{const cc=COL[h.k];return '<div class="'+(h.h===S.hour?'on':'')+'"><em style="background:'+cc[0]+';color:'+cc[1]+'">'+Math.round(h.eff)+'</em><span>'+(h.h>12?h.h-12:h.h)+'</span></div>'}).join('')+'</div></div>'+
    '<div class="stats"><div style="background:#FDE3B8"><b style="color:#7a3a0c">'+air+'°</b><span>Air</span></div><div style="background:#CBEFF2"><b style="color:#0f4f75">'+(sst!=null?Math.round(sst)+'°':'–')+'</b><span>Water</span></div><div style="background:#FFD6CF"><b style="color:#8a1f14">'+uv+'</b><span>UV</span></div><div style="background:#DDF3EC"><b style="color:#0b4a3d">'+(wave!=null?wave.toFixed(1)+'m':'–')+'</b><span>Waves</span></div></div>'+
    '<div class="heads"><span class="lbl">Heads up</span>'+heads.map(h=>'<div class="hrow"><i style="background:'+h[0]+'"></i><span>'+h[1]+'</span></div>').join('')+'</div>'+
    '<div class="info">'+tide+(ss?'<span>Sunset <b>'+ss+'</b></span>':'')+'</div>'+
-   '<div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lon+'" target="_blank" rel="noopener">Directions</a><button class="s" id="share">Share</button></div>'+
+   '<div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lon+'" target="_blank" rel="noopener">Directions</a><button class="s" id="share">Share</button>'+(ALERTS_URL?'<button class="al" id="alertMe">Alert me about this beach</button>':'')+'</div>'+
    '<p class="note">Wind figures are the effective wind on the beach, after shelter. Water temperature is for the sea nearby and can feel colder at the shore.</p>';
   $('sheet').classList.add('open');document.body.style.overflow='hidden';
   if(!fromHash)history.pushState('bd','','#/'+id);
   $('back').onclick=()=>{if(history.state==='bd')history.back();else{history.replaceState(null,'',location.pathname);closeBeach()}};
   $('share').onclick=async()=>{const t=b.name+': '+verdict+' · beachday';const u=location.href.split('#')[0]+'#/'+id;
     if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')}};
+  if(ALERTS_URL)$('alertMe').onclick=()=>openAlerts(id);
   $('back').focus();
 }
 function closeBeach(){S.sel=null;focusPin(-1,false);$('sheet').classList.remove('open');document.body.style.overflow=''}
@@ -356,6 +399,42 @@ $('days').addEventListener('click',e=>{const t=e.target.closest('button');if(t){
 $('hour').addEventListener('input',e=>{S.hour=+e.target.value;render()});
 $('chips').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.region=t.dataset.r;render();const f=BEACHES.filter(b=>S.region==='All'?b.r!=='Overberg':S.region==='Tidal pools'?b.t==='pool':b.r===S.region);if(f.length)map.flyToBounds(L.latLngBounds(f.map(b=>[b.lat,b.lon])),{padding:[30,30],maxZoom:13,duration:.8})}});
 $('list').addEventListener('click',e=>{const t=e.target.closest('.row');if(t)openBeach(t.dataset.b)});
+const picks=[];
+function renderPicks(){
+  const full=picks.length>=MAX_ALERTS,name=id=>BEACHES.find(b=>b.id===id).name;
+  $('alN').textContent=picks.length+' of '+MAX_ALERTS;
+  $('alP').innerHTML=picks.map(id=>'<li>'+name(id)+'<button type="button" data-x="'+id+'" aria-label="Remove '+name(id)+'">×</button></li>').join('');
+  $('alS').disabled=full;
+  $('alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
+}
+function addPick(id){if(id&&!picks.includes(id)&&picks.length<MAX_ALERTS)picks.push(id);$('alE1').textContent='';renderPicks()}
+function openAlerts(id){
+  $('alF').hidden=false;$('alOk').hidden=true;$('alE2').textContent='';
+  const full=id&&!picks.includes(id)&&picks.length>=MAX_ALERTS;addPick(id);
+  if(full)$('alE1').textContent='You already have '+MAX_ALERTS+' beaches. Remove one to add '+BEACHES.find(b=>b.id===id).name+'.';
+  $('alerts').showModal();
+}
+$('abar').hidden=!ALERTS_URL;
+$('abar').onclick=()=>openAlerts();
+$('alX').onclick=$('alD').onclick=()=>$('alerts').close();
+$('alerts').addEventListener('click',e=>{if(e.target===$('alerts')){const r=$('alerts').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('alerts').close()}});
+$('alS').onchange=e=>addPick(e.target.value);
+$('alP').onclick=e=>{const t=e.target.closest('button');if(t){picks.splice(picks.indexOf(t.dataset.x),1);$('alE1').textContent='';renderPicks();$('alS').focus()}};
+$('alF').onsubmit=async e=>{
+  e.preventDefault();const m=$('alM'),email=m.value.trim();
+  $('alE1').textContent=picks.length?'':'Choose at least one beach.';
+  $('alE2').textContent=email&&m.checkValidity()?'':'Enter a full email address, like name@example.com.';
+  if(!picks.length)return $('alS').focus();
+  if($('alE2').textContent)return m.focus();
+  const g=$('alG');g.disabled=true;g.textContent='Sending…';
+  try{
+    const r=await fetch(ALERTS_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,beaches:picks})});
+    if(!r.ok)throw 0;
+    $('alOkT').textContent='We’ve sent a link to '+email+'. Click it to switch your alerts on.';
+    $('alF').hidden=true;$('alOk').hidden=false;$('alOk').focus();
+  }catch(x){$('alE2').textContent='That didn’t go through. Check your connection and try again.'}
+  g.disabled=false;g.textContent='Email me alerts';
+};
 function setNow(){const now=new Date();let h=now.getHours()+(now.getMinutes()>30?1:0);S.day=0;if(h>18){S.day=1;S.hour=10}else S.hour=Math.max(8,h)}
 $('home').addEventListener('click',e=>{e.preventDefault();setNow();S.region='All';if(location.hash.length>1)history.replaceState(null,'',location.pathname);closeBeach();if(S.data)render();map.flyToBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20],duration:.8});scrollTo({top:0,behavior:'smooth'})});
 (async()=>{
