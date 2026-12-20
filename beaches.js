@@ -102,5 +102,7 @@ function rateHour(b,x,i){
   const k=wet?'w':(sp<8||eff<14)?'g':eff<26?'a':'r';
   return {k,pp,sp:Math.round(sp),gu:Math.round(gu),dir,s,why:b.why[s],eff};
 }
-return {BEACHES,rateHour};
+const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','South-wester','Westerly','North-wester'];
+const windName=d=>WNAME[Math.round(d/45)%8];
+return {BEACHES,rateHour,windName};
 })();

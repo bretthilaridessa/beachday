@@ -1,6 +1,6 @@
 // beachday alerts: sign-ups, confirmations and the evening email.
 import '../beaches.js';
-const {BEACHES,rateHour}=globalThis.BD;
+const {BEACHES,rateHour,windName}=globalThis.BD;
 const MAX=3,MIN_HOURS=3,FIRST=8,LAST=18;
 const RESEND_AFTER=5*60e3,LINK_LIFE=48*36e5,PENDING_LIFE=7*864e5;
 const byId=new Map(BEACHES.map(b=>[b.id,b]));
@@ -34,15 +34,48 @@ function confirmMail(env,email,ids,url){
     html:mailHtml('Confirm your beach alerts',`<p style="margin:0">You asked for an email the evening before these beaches look calm and dry: <b>${esc(list)}</b>.</p>${button(url,'Turn on my alerts')}`,'This link works for 48 hours. If you didn’t ask for this, ignore this email and you won’t get any alerts.'),
     text:`You asked for an email the evening before these beaches look calm and dry: ${list}.\n\nTurn on your alerts: ${url}\n\nThis link works for 48 hours. If you didn't ask for this, ignore this email and you won't get any alerts.`};
 }
+const TONE={g:['#7DD8C0','#0b4a3d','calm'],a:['#FFCF5C','#4a3300','breezy'],r:['#FF8A78','#5c140b','windy'],w:['#B7CDE6','#17365c','rain']};
+const range=(a,b)=>a===b?String(a):a+'–'+b;
+// The rows shown for a beach. Anything the forecast doesn't have is left out
+function metrics(g){
+  return [['Air',`up to ${g.temp}°C`],
+    g.water!=null&&['Water',`${g.water}°C`],
+    ['Wind at the best time',`${range(...g.wind)} km/h`],
+    ['Wind direction',g.dir],
+    ['Strongest gusts',`${g.gust} km/h at ${hour(g.gustAt)}`],
+    g.rain!=null&&['Chance of rain',g.rain+'%'],
+    g.uv!=null&&['Peak UV',`${g.uv} at ${hour(g.uvAt)}`],
+    g.wave!=null&&['Waves',`up to ${g.wave.toFixed(1)} m`],
+    g.low!=null&&['Low tide','about '+hour(g.low)],
+    g.high!=null&&['High tide','about '+hour(g.high)]].filter(Boolean);
+}
+function headsUp(g){
+  return [g.uv>=8&&`${g.uv>=11?'Extreme':'Very high'} UV: cover up around ${hour(g.uvAt)}.`,
+    g.water!=null&&g.water<16&&'Cold water: keep swims short.',
+    g.wave>=2&&(g.b.t==='pool'?'Big swell: waves may wash over the pool wall.':'Big waves: take care in the water.'),
+    g.gust>=40&&`Strong gusts around ${hour(g.gustAt)}.`].filter(Boolean);
+}
+function card(env,g){
+  const rows=metrics(g),cell=r=>r?`<td width="50%" valign="top" style="padding:8px 8px 8px 0;border-top:1px solid #eee6da;font-size:15px;line-height:1.35"><span style="font-size:12px;color:#4a5a66">${esc(r[0])}</span><br><b>${esc(r[1])}</b></td>`:'<td width="50%" style="border-top:1px solid #eee6da"></td>';
+  let grid='';for(let i=0;i<rows.length;i+=2)grid+=`<tr>${cell(rows[i])}${cell(rows[i+1])}</tr>`;
+  const heads=headsUp(g);
+  return `<div style="background:#fff;border-radius:16px;padding:20px;margin:0 0 14px"><h2 style="font-size:20px;line-height:1.25;margin:0"><a href="${esc(env.SITE+'/#/'+g.b.id)}" style="color:#0E6E78;text-decoration:none">${esc(g.b.name)}</a></h2>
+<p style="margin:8px 0 14px;font-size:16px;line-height:1.4"><b>Best time: ${hour(g.from)} to ${hour(g.to)}</b><br><span style="font-size:14px;color:#4a5a66">Shelter: ${esc(g.why[0].toLowerCase()===g.why[0]||/^(Lion|Signal|Hangklip)/.test(g.why)?g.why:g.why[0].toLowerCase()+g.why.slice(1))}</span></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="2" style="table-layout:fixed"><tr>${g.hours.map(h=>`<td align="center" title="${TONE[h.k][2]}" style="background:${TONE[h.k][0]};color:${TONE[h.k][1]};border-radius:5px;font-size:12px;font-weight:700;height:30px">${h.eff}</td>`).join('')}</tr><tr>${g.hours.map(h=>`<td align="center" style="font-size:11px;color:#4a5a66;padding-top:3px">${h.h>12?h.h-12:h.h}</td>`).join('')}</tr></table>
+<p style="margin:4px 0 14px;font-size:12px;color:#4a5a66">Wind on the beach in km/h, ${hour(FIRST)} to ${hour(LAST)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${grid}</table>${heads.length?`<p style="margin:10px 0 0;padding:10px 12px;background:#FDF3E4;border-radius:10px;font-size:14px;line-height:1.45">${heads.map(esc).join('<br>')}</p>`:''}</div>`;
+}
 function alertMail(env,email,good,day,tok){
   const base=env.BASE_URL,unsub=base+'/unsubscribe?t='+tok,manage=base+'/manage?t='+tok;
-  const when=g=>hour(g.from)+' to '+hour(g.to);
-  const subject=good.length===1?`${good[0].b.name} looks calm tomorrow, ${when(good[0])}`:`${good.length} of your beaches look calm tomorrow`;
-  const line=g=>`Calm and dry ${when(g)}, up to ${g.temp}°C`,link=g=>env.SITE+'/#/'+g.b.id;
+  const when=g=>hour(g.from)+' to '+hour(g.to),one=good.length===1,sun=good[0].sunset;
+  const subject=one?`${good[0].b.name} looks calm tomorrow, ${when(good[0])}`:`${good.length} of your beaches look calm tomorrow`;
+  const title=one?`${good[0].b.name} looks calm tomorrow`:`${good.length} of your beaches look calm tomorrow`;
+  const sub=day+(sun?` · Sunset ${sun}`:'');
+  const key=['g','a','r','w'].map(k=>`<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${TONE[k][0]}"></span>&nbsp;${TONE[k][2][0].toUpperCase()+TONE[k][2].slice(1)}`).join('&ensp; ');
   return {from:env.FROM,to:[email],subject,
     headers:{'List-Unsubscribe':`<${unsub}>`,'List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},
-    html:mailHtml(good.length===1?`${good[0].b.name} looks calm tomorrow`:'Your beaches look calm tomorrow',`<p style="margin:0 0 8px;color:#4a5a66">${esc(day)}</p>`+good.map(g=>`<p style="margin:16px 0 0"><a href="${esc(link(g))}" style="color:#0E6E78;font-weight:700">${esc(g.b.name)}</a><br>${esc(line(g))}</p>`).join('')+button(env.SITE,'See the full forecast'),`This is a forecast and it can change. Check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a>`),
-    text:`${day}\n\n`+good.map(g=>`${g.b.name}: ${line(g)}\n${link(g)}`).join('\n\n')+`\n\nThis is a forecast and it can change. Check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}`};
+    html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#FBF5EC;font-family:Arial,sans-serif;color:#0f1c26"><div style="max-width:520px;margin:0 auto;padding:20px 14px"><p style="font-weight:700;color:#0E6E78;margin:0 6px 10px">beachday</p><h1 style="font-size:24px;line-height:1.2;margin:0 6px 4px">${esc(title)}</h1><p style="margin:0 6px 10px;font-size:15px;color:#4a5a66">${esc(sub)}</p><p style="margin:0 6px 14px;font-size:12px;color:#4a5a66">${key}</p>${good.map(g=>card(env,g)).join('')}<div style="text-align:center">${button(env.SITE,'See the full forecast')}</div><p style="font-size:12px;line-height:1.5;color:#4a5a66;margin:16px 6px">This is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a><br>Weather data by <a href="https://open-meteo.com/" style="color:#0E6E78">Open-Meteo.com</a></p></div></body></html>`,
+    text:`${title}\n${sub}\n\n`+good.map(g=>`${g.b.name.toUpperCase()}\nBest time: ${when(g)}\nShelter: ${g.why}\n`+metrics(g).map(m=>m.join(': ')).join('\n')+'\nHour by hour: '+g.hours.map(h=>`${hour(h.h)} ${TONE[h.k][2]}`).join(', ')+headsUp(g).map(h=>'\n! '+h).join('')+'\n'+env.SITE+'/#/'+g.b.id).join('\n\n')+`\n\nThis is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}\nWeather data by Open-Meteo.com`};
 }
 
 function page(env,title,body,status=200){
@@ -121,15 +154,40 @@ export function bestWindow(b,x,date){
     if(!ok&&start!==null){if(!best||h-start>best.to-best.from)best={from:start,to:h};start=null}
   }
   if(!best||best.to-best.from<MIN_HOURS)return null;
-  const t0=x.time.indexOf(date+'T'+String(best.from).padStart(2,'0')+':00');
-  return {b,...best,temp:Math.round(Math.max(...x.temperature_2m.slice(t0,t0+best.to-best.from+1)))};
+  return {b,...best};
+}
+// Everything the email shows for one beach on one day
+export function snapshot(b,f,date){
+  const x=f.hourly,win=bestWindow(b,x,date);if(!win)return null;
+  const at=(t,h)=>t.indexOf(date+'T'+String(h).padStart(2,'0')+':00'),span=(a,z)=>[...Array(z-a+1).keys()].map(k=>k+a);
+  const hours=span(FIRST,LAST).map(h=>{const i=at(x.time,h),r=rateHour(b,x,i);return {h,i,...r,eff:Math.round(r.eff)}});
+  const during=hours.filter(h=>h.h>=win.from&&h.h<win.to),mid=during[during.length>>1];
+  const top=(list,val)=>list.map(o=>[val(o),o.h]).filter(v=>v[0]!=null).reduce((p,v)=>!p||v[0]>p[0]?v:p,null);
+  const uv=top(hours,h=>x.uv_index?.[h.i]),rain=top(hours,h=>x.precipitation_probability?.[h.i]),gust=top(hours,h=>h.gu);
+  const o={...win,hours,why:mid.why,dir:windName(mid.dir),temp:Math.round(top(hours,h=>x.temperature_2m[h.i])[0]),
+    wind:[Math.min(...during.map(h=>h.eff)),Math.max(...during.map(h=>h.eff))],gust:gust[0],gustAt:gust[1],
+    rain:rain?Math.round(rain[0]):null,uv:uv?Math.round(uv[0]):null,uvAt:uv?.[1],sunset:f.daily?.sunset?.find(t=>t.startsWith(date))?.slice(11,16)};
+  const m=f.marine;
+  if(m?.time){
+    const val=(k,h)=>m[k]?.[at(m.time,h)]??null;
+    const sst=during.map(h=>val('sea_surface_temperature',h.h)).filter(v=>v!=null);
+    if(sst.length)o.water=Math.round(sst.reduce((a,v)=>a+v,0)/sst.length);
+    o.wave=top(hours,h=>val('wave_height',h.h))?.[0]??null;
+    // Tides: the first daytime hour that is lower, or higher, than the hours on both sides
+    const turn=dir=>span(6,20).find(h=>{const [a,c,z]=[h-1,h,h+1].map(k=>val('sea_level_height_msl',k));return a!=null&&c!=null&&z!=null&&(c-a)*dir>0&&(c-z)*dir>=0});
+    o.low=turn(-1);o.high=turn(1);
+  }
+  return o;
 }
 async function forecast(list){
-  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+list.map(b=>b.lat).join(',')+'&longitude='+list.map(b=>b.lon).join(',')+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,precipitation_probability&timezone=Africa%2FJohannesburg&forecast_days=3');
-  if(!r.ok)throw new Error('Forecast service answered '+r.status);
-  const j=await r.json(),a=Array.isArray(j)?j:[j];
-  if(a.length!==list.length)throw new Error('Forecast is incomplete');
-  return new Map(list.map((b,i)=>[b.id,a[i].hourly]));
+  const where='latitude='+list.map(b=>b.lat).join(',')+'&longitude='+list.map(b=>b.lon).join(',')+'&timezone=Africa%2FJohannesburg&forecast_days=3';
+  const get=async(url,name)=>{const r=await fetch(url);if(!r.ok)throw new Error(name+' forecast answered '+r.status);const j=await r.json(),a=Array.isArray(j)?j:[j];if(a.length!==list.length)throw new Error(name+' forecast is incomplete');return a};
+  const [w,m]=await Promise.all([
+    get('https://api.open-meteo.com/v1/forecast?'+where+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability&daily=sunset','Weather'),
+    // The email still goes out without sea details if this one fails
+    get('https://marine-api.open-meteo.com/v1/marine?'+where+'&hourly=wave_height,sea_surface_temperature,sea_level_height_msl','Sea').catch(e=>{console.error(e);return []})
+  ]);
+  return new Map(list.map((b,i)=>[b.id,{hourly:w[i].hourly,daily:w[i].daily,marine:m[i]?.hourly}]));
 }
 async function evening(env,now){
   if(!env.BASE_URL)throw new Error('BASE_URL is not set');
@@ -141,7 +199,7 @@ async function evening(env,now){
   const subs=results.map(r=>({...r,ids:cleanBeaches(JSON.parse(r.beaches))}));
   const wanted=[...new Set(subs.flatMap(s=>s.ids))].map(i=>byId.get(i));
   if(!wanted.length)return 0;
-  const fc=await forecast(wanted),win=new Map(wanted.map(b=>[b.id,bestWindow(b,fc.get(b.id),date)]));
+  const fc=await forecast(wanted),win=new Map(wanted.map(b=>[b.id,snapshot(b,fc.get(b.id),date)]));
   const day=new Date(date+'T12:00Z').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
   const due=subs.map(s=>({s,good:s.ids.map(i=>win.get(i)).filter(Boolean).sort((a,b)=>(b.to-b.from)-(a.to-a.from))})).filter(x=>x.good.length);
   let sent=0;
