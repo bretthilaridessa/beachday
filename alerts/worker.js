@@ -187,7 +187,9 @@ const longDate=ms=>new Date(ms-1).toLocaleDateString('en-ZA',{day:'numeric',mont
 const PRO_PITCH='Up to 20 beaches, your own rules (days, hours, temperature, wind), an early-morning warning if a beach changes, and the best beaches anywhere for the weekend every Thursday.';
 // Upgrade buttons for a free subscriber. Each one is a form that goes straight to Payfast
 async function upgrade(env,base,id,row,t){
-  if(!payOn(env)||!row.email)return '';
+  if(!row.email)return '';
+  // Until Payfast is connected, Pro is shown as coming soon
+  if(!payOn(env))return `<h2 id="pro">beachday Pro: coming soon</h2><p>${PRO_PITCH}</p><p class="note" style="font-size:14px;color:#4a5a66">It will cost R29 a month, or R149 for a summer pass until 31 March. We’ll let you know by email when it’s ready.</p>`;
   const now=Date.now(),kinds=passEnd(now)?['month','pass']:['month'];
   const forms=await Promise.all(kinds.map(async(kind,i)=>{
     const f=await checkout(env,base,PLANS,{id,email:row.email,kind,now,returnUrl:base+'/paid?t='+t,cancelUrl:base+'/manage?t='+t});
