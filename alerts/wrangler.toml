@@ -1,10 +1,12 @@
 name = "beachday-alerts"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "alerts.beachday.co.za", custom_domain = true }]
 
 [vars]
 SITE = "https://beachday.co.za"
-BASE_URL = ""                                # this service's own address, filled in after the first deploy
+BASE_URL = "https://alerts.beachday.co.za"
 FROM = "beachday <alerts@beachday.co.za>"
 
 # Secret, set in the Cloudflare dashboard and never in this file: RESEND_KEY
