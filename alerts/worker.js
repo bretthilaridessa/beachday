@@ -1,6 +1,12 @@
 // beachday alerts: sign-ups, confirmations and the evening email.
 import '../beaches.js';
 const {BEACHES,rateHour,windName}=globalThis.BD;
+import {payOn,processUrl,passEnd,checkout,verify,cancelSub} from './pay.js';
+const PLANS={
+  month:{amount:'29.00',name:'beachday Pro, monthly',sub:true},
+  pass:{amount:'149.00',name:'beachday Pro summer pass',sub:false}
+};
+const DAYS_PAID=35*864e5; // a month plus a few days' grace in case a payment is a little late
 const MAX=3,MAX_PRO=20,MIN_HOURS=3,FIRST=8,LAST=18;
 // Default rules, which free subscribers always use. Pro subscribers can change them
 const DEF={days:[0,1,2,3,4,5,6],from:FIRST,to:LAST,min:MIN_HOURS,temp:null,wind:null,change:true,weekend:true};
@@ -40,8 +46,10 @@ async function setup(env){
   if(ready)return;
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS subscribers(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,beaches TEXT,pending TEXT,pending_at INTEGER,created_at INTEGER NOT NULL,confirmed_at INTEGER,last_alert TEXT)').run();
   // Columns added for Pro. Adding one that already exists fails harmlessly
-  for(const c of ["plan TEXT NOT NULL DEFAULT 'free'",'rules TEXT','alerted TEXT','last_change TEXT','last_weekend TEXT'])
+  for(const c of ["plan TEXT NOT NULL DEFAULT 'free'",'rules TEXT','alerted TEXT','last_change TEXT','last_weekend TEXT','pro_until INTEGER','pf_token TEXT','pf_kind TEXT'])
     await env.DB.prepare('ALTER TABLE subscribers ADD COLUMN '+c).run().catch(()=>{});
+  // One row per payment, so a repeated notice from Payfast is only counted once
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS payments(pf_payment_id TEXT PRIMARY KEY,sub_id TEXT,kind TEXT,amount TEXT,status TEXT,at INTEGER NOT NULL)').run();
   ready=true;
 }
 
@@ -103,8 +111,8 @@ function alertMail(env,email,good,day,tok){
 }
 
 function page(env,title,body,status=200){
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · beachday</title><style>body{margin:0;background:#FBF5EC;color:#0f1c26;font:16px/1.5 Inter,system-ui,sans-serif}main{max-width:440px;margin:0 auto;padding:40px 20px}.b{font-weight:700;color:#0E6E78;text-decoration:none}h1{font-size:26px;line-height:1.2;margin:20px 0 10px}select{display:block;width:100%;min-height:48px;margin:6px 0 16px;border:2px solid #8797a3;border-radius:12px;background:#fff;font:inherit;padding:0 10px}label{font-weight:600}button{width:100%;min-height:50px;border:0;border-radius:25px;background:#C9452F;color:#fff;font:600 16px Inter,system-ui,sans-serif;margin:12px 0;cursor:pointer}a{color:#0E6E78}:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}</style></head><body><main><a class="b" href="${esc(env.SITE)}">beachday</a><h1>${esc(title)}</h1>${body}</main></body></html>`,
-    {status,headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"default-src 'none';style-src 'unsafe-inline';frame-ancestors 'none';base-uri 'none'"}});
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · beachday</title><style>body{margin:0;background:#FBF5EC;color:#0f1c26;font:16px/1.5 Inter,system-ui,sans-serif}main{max-width:440px;margin:0 auto;padding:40px 20px}.b{font-weight:700;color:#0E6E78;text-decoration:none}h1{font-size:26px;line-height:1.2;margin:20px 0 10px}select{display:block;width:100%;min-height:48px;margin:6px 0 16px;border:2px solid #8797a3;border-radius:12px;background:#fff;font:inherit;padding:0 10px}label{font-weight:600}h2{font-size:20px;margin:32px 0 6px}.plans form{margin:0}.alt{background:#0E6E78}button{width:100%;min-height:50px;border:0;border-radius:25px;background:#C9452F;color:#fff;font:600 16px Inter,system-ui,sans-serif;margin:12px 0;cursor:pointer}a{color:#0E6E78}:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}</style></head><body><main><a class="b" href="${esc(env.SITE)}">beachday</a><h1>${esc(title)}</h1>${body}</main></body></html>`,
+    {status,headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"default-src 'none';style-src 'unsafe-inline';frame-ancestors 'none';base-uri 'none';form-action 'self' https://www.payfast.co.za https://sandbox.payfast.co.za"}});
 }
 const badLink=env=>page(env,'This link doesn’t work any more',`<p>It may have expired or been replaced by a newer one. You can <a href="${esc(env.SITE)}">sign up again on beachday</a>.</p>`,400);
 
@@ -148,7 +156,7 @@ async function owner(env,url){
   const [id='',sig='']=(url.searchParams.get('t')||'').split('.');
   if(!same(sig,await sign(env,'manage:'+id)))return null;
   await setup(env);
-  return {id,row:await env.DB.prepare('SELECT beaches,plan,rules FROM subscribers WHERE id=?').bind(id).first()};
+  return {id,row:await env.DB.prepare('SELECT email,beaches,plan,rules,pro_until,pf_token,pf_kind FROM subscribers WHERE id=?').bind(id).first()};
 }
 const REGIONS=['Atlantic','False Bay','Table Bay','Overberg'];
 const byRegion=r=>BEACHES.filter(b=>b.r===r).sort((a,b)=>a.name.localeCompare(b.name));
@@ -173,8 +181,26 @@ function readRules(f){
   return {days:days.length?days:DEF.days,from:num('from',[6,7,8,9,10,11,12])??DEF.from,to:num('to',[14,15,16,17,18,19,20])??DEF.to,
     min:num('min',[2,3,4,5,6])??DEF.min,temp:num('temp',[18,20,22,24,26,28]),wind:num('wind',[8,10,12]),change:f.get('change')==='1',weekend:f.get('weekend')==='1'};
 }
-async function manage(req,env,url){
+const longDate=ms=>new Date(ms-1).toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Johannesburg'});
+const PRO_PITCH='Up to 20 beaches, your own rules (days, hours, temperature, wind), an early-morning warning if a beach changes, and the best beaches anywhere for the weekend every Thursday.';
+// Upgrade buttons for a free subscriber. Each one is a form that goes straight to Payfast
+async function upgrade(env,base,id,row,t){
+  if(!payOn(env)||!row.email)return '';
+  const now=Date.now(),kinds=passEnd(now)?['month','pass']:['month'];
+  const forms=await Promise.all(kinds.map(async(kind,i)=>{
+    const f=await checkout(env,base,PLANS,{id,email:row.email,kind,now,returnUrl:base+'/paid?t='+t,cancelUrl:base+'/manage?t='+t});
+    return `<form method="post" action="${processUrl(env)}">`+f.map(([k,v])=>`<input type="hidden" name="${k}" value="${esc(v)}">`).join('')+`<button${i?' class="alt"':''}>${kind==='pass'?'Summer pass: R149 until 31 March':'Pro: R29 a month'}</button></form>`;
+  }));
+  return `<h2>Get beachday Pro</h2><p>${PRO_PITCH}</p><div class="plans">${forms.join('')}</div><p class="note" style="font-size:14px;color:#4a5a66">You pay securely on Payfast. The monthly plan renews every month until you cancel, which you can do on this page at any time. The summer pass is a single payment and doesn’t renew.</p>`;
+}
+function proStatus(row,t){
+  if(!row.pro_until)return '';
+  if(row.pf_token)return `<p class="note">Pro renews every month. <form method="post" action="/cancel-pro?t=${esc(t)}" style="display:inline"><button style="all:unset;color:#0E6E78;text-decoration:underline;cursor:pointer">Cancel Pro</button></form></p>`;
+  return `<p class="note">You have Pro until ${longDate(row.pro_until)}.</p>`;
+}
+async function manage(req,env,url,base){
   const o=await owner(env,url);if(!o||!o.row)return badLink(env);
+  const t=url.searchParams.get('t');
   const pro=o.row.plan==='pro',max=pro?MAX_PRO:MAX;
   let ids=cleanBeaches(parse(o.row.beaches)),r=rulesOf(o.row),note='';
   if(req.method==='POST'){
@@ -190,11 +216,77 @@ async function manage(req,env,url){
   }
   const opts=v=>'<option value="">None</option>'+REGIONS.map(rg=>`<optgroup label="${rg}">`+byRegion(rg).map(b=>`<option value="${b.id}"${b.id===v?' selected':''}>${esc(b.name)}</option>`).join('')+'</optgroup>').join('');
   const form=pro?proForm(ids,r):[...Array(MAX)].map((_,i)=>`<label for="b${i}">Beach ${i+1}</label><select id="b${i}" name="b">${opts(ids[i])}</select>`).join('');
-  return page(env,pro?'Your Pro settings':'Your beaches',note+'<form method="post">'+form+`<button>Save</button></form><p><a href="/unsubscribe?t=${esc(url.searchParams.get('t'))}">Unsubscribe</a></p>`);
+  return page(env,pro?'Your Pro settings':'Your beaches',note+(pro?proStatus(o.row,t):'')+'<form method="post">'+form+`<button>Save</button></form>`+(pro?'':await upgrade(env,base,o.id,o.row,t))+`<p><a href="/unsubscribe?t=${esc(t)}">Unsubscribe</a></p>`);
+}
+// Where Payfast sends people back to. The payment itself is only trusted from Payfast's notice
+async function paid(env,url){
+  const o=await owner(env,url);if(!o||!o.row)return badLink(env);
+  const t=esc(url.searchParams.get('t'));
+  if(o.row.plan==='pro')return page(env,'Welcome to beachday Pro',`<p>Pro is on. Choose up to 20 beaches and set your own rules.</p><p><a href="/manage?t=${t}">Open my Pro settings</a></p>`);
+  return page(env,'Thank you',`<p>Pro switches on as soon as Payfast confirms your payment, usually within a minute. We’ll email you when it’s on.</p><p><a href="/manage?t=${t}">Open my settings</a></p>`);
+}
+async function cancelPro(req,env,url){
+  const o=await owner(env,url);if(!o||!o.row||req.method!=='POST')return badLink(env);
+  if(o.row.pf_token){await cancelSub(env,o.row.pf_token);await env.DB.prepare('UPDATE subscribers SET pf_token=NULL WHERE id=?').bind(o.id).run()}
+  const until=o.row.pro_until?` You keep Pro until ${longDate(o.row.pro_until)}, then go back to 3 beaches.`:'';
+  return page(env,'Pro won’t renew',`<p>We’ve cancelled your monthly payment, so you won’t be charged again.${until}</p><p><a href="/manage?t=${esc(url.searchParams.get('t'))}">Back to my settings</a></p>`);
+}
+function proOnMail(env,email,kind,until,tok){
+  const manage=env.BASE_URL+'/manage?t='+tok,end=kind==='pass'?`It lasts until ${longDate(until)} and doesn’t renew.`:'It renews every month until you cancel on your settings page.';
+  return {from:env.FROM,to:[email],subject:'beachday Pro is on',
+    html:mailHtml('beachday Pro is on',`<p>Thank you! You can now choose up to 20 beaches and set your own rules. ${esc(end)}</p>${button(manage,'Choose my Pro beaches')}`,'Payfast emails your receipt separately.'),
+    text:`beachday Pro is on\n\nThank you! You can now choose up to 20 beaches and set your own rules. ${end}\n\nChoose your Pro beaches: ${manage}\n\nPayfast emails your receipt separately.`};
+}
+// Payfast's payment notices
+async function payfast(req,env){
+  if(!payOn(env))return new Response(null,{status:404});
+  if(req.method!=='POST')return new Response(null,{status:405});
+  const v=await verify(env,req,(await req.text()).slice(0,10000),PLANS);
+  if(v.bad){console.warn('Payfast notice refused: '+v.bad);return new Response('refused',{status:400})}
+  const d=v.d,ok=()=>new Response('OK');
+  await setup(env);
+  const row=await env.DB.prepare('SELECT id,email,plan,pro_until,pf_token FROM subscribers WHERE id=?').bind(d.custom_str1||'').first();
+  if(d.payment_status==='CANCELLED'){
+    if(row&&d.token)await env.DB.prepare('UPDATE subscribers SET pf_token=NULL WHERE id=? AND pf_token=?').bind(row.id,d.token).run();
+    return ok();
+  }
+  if(d.payment_status!=='COMPLETE')return ok();
+  const fresh=await env.DB.prepare('INSERT OR IGNORE INTO payments(pf_payment_id,sub_id,kind,amount,status,at) VALUES(?,?,?,?,?,?)').bind(String(d.pf_payment_id),d.custom_str1||'',d.custom_str2,d.amount_gross,row?'ok':'no subscriber',Date.now()).run();
+  if(!fresh.meta.changes)return ok();
+  if(!row){
+    // They unsubscribed while paying. Stop any future charges; the payment needs a refund by hand
+    console.error('Payment '+d.pf_payment_id+' has no subscriber: refund it in Payfast');
+    if(d.token)await cancelSub(env,d.token).catch(e=>console.error(e));
+    return ok();
+  }
+  const now=Date.now(),kind=d.custom_str2;
+  const until=Math.max(row.pro_until||0,kind==='pass'?(passEnd(now)||now+120*864e5):now+DAYS_PAID);
+  await env.DB.prepare("UPDATE subscribers SET plan='pro',pro_until=?,pf_kind=?,pf_token=COALESCE(?,pf_token) WHERE id=?").bind(until,kind,kind==='month'?d.token||null:null,row.id).run();
+  if(row.plan!=='pro')await sendBatch(env,[proOnMail(env,row.email,kind,until,await manageToken(env,row.id))],'pro-on-'+d.pf_payment_id).catch(e=>console.error(e));
+  return ok();
+}
+// Pro that has run out goes back to the free plan and its first 3 beaches
+function proEndMail(env,email,ids,tok){
+  const manage=env.BASE_URL+'/manage?t='+tok,list=names(ids).join(', ');
+  return {from:env.FROM,to:[email],subject:'Your beachday Pro has ended',
+    html:mailHtml('Your beachday Pro has ended',`<p>Thanks for being a Pro member. You’ll keep getting free alerts for ${esc(list)}.</p>${button(manage,'Get Pro again')}`,'You can change your beaches or unsubscribe on the same page.'),
+    text:`Your beachday Pro has ended\n\nThanks for being a Pro member. You'll keep getting free alerts for ${list}.\n\nGet Pro again or change your beaches: ${manage}`};
+}
+async function expire(env,now){
+  await setup(env);
+  const {results}=await env.DB.prepare("SELECT id,email,beaches FROM subscribers WHERE plan='pro' AND pro_until IS NOT NULL AND pro_until<?").bind(now).all();
+  for(const s of results){
+    const ids=cleanBeaches(parse(s.beaches)).slice(0,MAX);
+    await env.DB.prepare("UPDATE subscribers SET plan='free',beaches=?,pf_token=NULL WHERE id=?").bind(JSON.stringify(ids),s.id).run();
+    await sendBatch(env,[proEndMail(env,s.email,ids,await manageToken(env,s.id))],'pro-end-'+s.id+'-'+sastDate(now)).catch(e=>console.error(e));
+  }
+  if(results.length)console.log('Pro ended for '+results.length);
 }
 async function unsubscribe(req,env,url){
   const o=await owner(env,url);if(!o)return badLink(env);
   if(req.method!=='POST'&&o.row)return page(env,'Stop beach alerts?','<p>This deletes your email address and your beaches from our list.</p><form method="post"><button>Unsubscribe</button></form>');
+  // Stop any monthly payment before forgetting the subscriber
+  if(o.row?.pf_token)await cancelSub(env,o.row.pf_token);
   await env.DB.prepare('DELETE FROM subscribers WHERE id=?').bind(o.id).run();
   return page(env,'You’re unsubscribed','<p>We’ve deleted your email address and won’t send any more alerts.</p>');
 }
@@ -344,12 +436,16 @@ export default {
       if(url.pathname==='/signup')return await signup(req,env,base);
       if(!['GET','HEAD','POST'].includes(req.method))return new Response(null,{status:405});
       if(url.pathname==='/confirm')return await confirm(req,env,url);
-      if(url.pathname==='/manage')return await manage(req,env,url);
+      if(url.pathname==='/manage')return await manage(req,env,url,base);
+      if(url.pathname==='/payfast')return await payfast(req,env);
+      if(url.pathname==='/paid')return await paid(env,url);
+      if(url.pathname==='/cancel-pro')return await cancelPro(req,env,url);
       if(url.pathname==='/unsubscribe')return await unsubscribe(req,env,url);
       return Response.redirect(env.SITE,302);
     }catch(e){
       console.error(e);
       if(url.pathname==='/signup')return Response.json({error:'server'},{status:500,headers:{'access-control-allow-origin':env.SITE}});
+      if(url.pathname==='/payfast')return new Response('error',{status:500});
       return page(env,'Something went wrong','<p>Please try the link again in a few minutes.</p>',500);
     }
   },
@@ -358,7 +454,7 @@ export default {
     if(event.cron==='30 3 * * *')return void await morningCheck(env,t);
     // Evening runs: each job keeps track of what it has sent, so the retry run only sends what is missing
     const errors=[];
-    for(const job of [evening,weekend])await job(env,t).catch(e=>{console.error(e);errors.push(e)});
+    for(const job of [expire,evening,weekend])await job(env,t).catch(e=>{console.error(e);errors.push(e)});
     if(errors.length)throw errors[0];
   }
 };
