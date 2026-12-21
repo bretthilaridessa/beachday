@@ -10,9 +10,16 @@ const names=ids=>ids.map(i=>byId.get(i).name);
 const cleanBeaches=a=>Array.isArray(a)?[...new Set(a)].filter(i=>byId.has(i)):[];
 
 // Links carry a signature, so nobody can guess or alter one
+// The signing secret is made by the service itself on first use and kept in its database
+async function linkSecret(env){
+  if(env.LINK_SECRET)return env.LINK_SECRET;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT NOT NULL)').run();
+  const fresh=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  await env.DB.prepare("INSERT OR IGNORE INTO settings(k,v) VALUES('link_secret',?)").bind(fresh).run();
+  return (await env.DB.prepare("SELECT v FROM settings WHERE k='link_secret'").first()).v;
+}
 async function sign(env,text){
-  if(!env.LINK_SECRET)throw new Error('LINK_SECRET is not set');
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.LINK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(await linkSecret(env)),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   return [...new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 const manageToken=async(env,id)=>id+'.'+await sign(env,'manage:'+id);
