@@ -170,7 +170,7 @@ Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com<
 <label for="alM">Your email</label>
 <input id="alM" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="alE2"><p class="err" id="alE2" role="alert"></p>
 <button class="go" id="alG">Email me alerts</button>
-<p class="fine">Free. We only use your email for these alerts, and every email has an unsubscribe link. <a href="privacy.html">Privacy</a></p>
+<p class="fine">Free for up to 3 beaches. <b>beachday Pro</b>, with up to 20 beaches and your own alert rules, is coming soon. We only use your email for these alerts, and every email has an unsubscribe link. <a href="privacy.html">Privacy</a></p>
 </form>
 <div id="alOk" tabindex="-1" hidden><h2>Check your email</h2><p id="alOkT"></p><button type="button" class="go" id="alD">Done</button><p class="fine">Nothing after a few minutes? Check your spam folder.</p></div>
 </dialog>
@@ -183,6 +183,7 @@ const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)',
 // Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
 const ALERTS_URL='https://alerts.beachday.co.za/signup';
 const MAX_ALERTS=3;
+const FORECAST_URL='https://alerts.beachday.co.za/forecast';
 const RANK={g:0,a:1,r:2,w:3};
 const S={day:0,hour:15,data:null,region:'All'};
 const $=id=>document.getElementById(id);
@@ -193,10 +194,13 @@ async function load(){
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&new Date(c.t).toDateString()===new Date().toDateString()){return c.d}}catch(e){}
   const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
   const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
-  const [f,m]=await Promise.all([
+  // The forecast comes from beachday's own service, shared by all visitors. If that fails, ask Open-Meteo directly
+  let f,m;
+  try{const r=await fetch(FORECAST_URL);if(!r.ok)throw 0;({f,m}=await r.json());if(!f||(Array.isArray(f)?f:[f]).length!==BEACHES.length)throw 0}
+  catch(e){[f,m]=await Promise.all([
     fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability&daily=sunset'+tz).then(r=>r.json()),
     fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&hourly=wave_height,sea_surface_temperature,sea_level_height_msl'+tz).then(r=>r.json()).catch(()=>null)
-  ]);
+  ])}
   const fa=Array.isArray(f)?f:[f],ma=Array.isArray(m)?m:(m?[m]:[]);
   const d={times:fa[0].hourly.time,sunset:fa[0].daily.sunset,b:fa.map((x,i)=>({...x.hourly,marine:ma[i]&&ma[i].hourly||null}))};
   try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d}))}catch(e){}
