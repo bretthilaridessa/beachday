@@ -34,6 +34,12 @@ button{font:inherit;cursor:pointer}
 header.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;background:#fff}
 header.top h1{margin:0;font:700 22px 'Space Grotesk',sans-serif}
 header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
+.about,.dir{margin:8px 16px 0;padding:16px;background:#fff;border-radius:16px;font-size:15px;line-height:1.55}
+.about h2{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 8px}.about h3,.dir h3{font-size:15px;margin:14px 0 6px}
+.about ul,.dir ul{margin:0;padding:0;list-style:none}.about .shelter li{margin:6px 0}
+.about .near li,.dir li{display:inline-block;margin:0 14px 6px 0}.about .near span{color:var(--muted);font-size:13px}
+.about a,.dir a{display:inline-block;min-height:32px;line-height:32px}
+.dir summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .pick{background:#fff;padding:4px 16px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .days button{min-height:48px;border-radius:12px;border:2px solid #d5dde3;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
@@ -152,6 +158,8 @@ header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
 <button type="button" class="abar" id="abar" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
 <div class="chips" id="chips" role="group" aria-label="Coast"></div>
 <section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
+<!--about--><!--/about-->
+<!--beaches--><details class="dir"><summary>All 88 beaches and tidal pools</summary><h3>Atlantic Seaboard</h3><ul><li><a href="/bakoven">Bakoven</a></li><li><a href="/beta-beach">Beta Beach, Bakoven</a></li><li><a href="/camps-bay">Camps Bay</a></li><li><a href="/camps-bay-pool">Camps Bay tidal pool</a></li><li><a href="/clifton-1st">Clifton 1st</a></li><li><a href="/clifton-2nd">Clifton 2nd</a></li><li><a href="/clifton-3rd">Clifton 3rd</a></li><li><a href="/clifton-4th">Clifton 4th</a></li><li><a href="/cosy-bay">Cosy Bay (Sandy Cove)</a></li><li><a href="/diaz-beach">Diaz Beach, Cape Point</a></li><li><a href="/glen-beach">Glen Beach</a></li><li><a href="/hout-bay">Hout Bay</a></li><li><a href="/inner-kom">Inner Kom, Kommetjie</a></li><li><a href="/llandudno">Llandudno</a></li><li><a href="/long-beach">Long Beach, Kommetjie</a></li><li><a href="/maclear-beach">Maclear Beach, Cape Point</a></li><li><a href="/maidens-cove">Maiden’s Cove</a></li><li><a href="/milton-pool">Milton’s Pool, Sea Point</a></li><li><a href="/misty-cliffs">Misty Cliffs</a></li><li><a href="/mouille-point">Mouille Point Beach</a></li><li><a href="/noordhoek">Noordhoek</a></li><li><a href="/olifantsbos">Olifantsbos, Cape Point</a></li><li><a href="/oudekraal">Oudekraal</a></li><li><a href="/rocklands">Rocklands Beach, Sea Point</a></li><li><a href="/sandy-bay">Sandy Bay</a></li><li><a href="/saunders-rocks">Saunders Rocks</a></li><li><a href="/scarborough">Scarborough</a></li><li><a href="/soetwater-pool">Soetwater tidal pool</a></li><li><a href="/three-anchor-bay">Three Anchor Bay</a></li><li><a href="/witsands">Witsands</a></li></ul><h3>False Bay</h3><ul><li><a href="/bikini-beach">Bikini Beach, Gordon’s Bay</a></li><li><a href="/bordjiesdrif-pool">Bordjiesdrif tidal pool</a></li><li><a href="/boulders">Boulders</a></li><li><a href="/buffels-bay-pool">Buffels Bay tidal pool</a></li><li><a href="/buffels-bay">Buffels Bay, Cape Point</a></li><li><a href="/dalebrook-pool">Dalebrook tidal pool</a></li><li><a href="/dappat-se-gat">Dappat se Gat</a></li><li><a href="/fish-hoek">Fish Hoek</a></li><li><a href="/glencairn">Glencairn</a></li><li><a href="/glencairn-pool">Glencairn tidal pool</a></li><li><a href="/gordons-bay-main">Gordon’s Bay Main Beach</a></li><li><a href="/harmony-park-pool">Harmony Park tidal pool</a></li><li><a href="/kogel-bay">Kogel Bay</a></li><li><a href="/long-beach-simons-town">Long Beach, Simon’s Town</a></li><li><a href="/millers-point-pool">Miller’s Point tidal pool</a></li><li><a href="/mnandi">Mnandi</a></li><li><a href="/monwabisi">Monwabisi</a></li><li><a href="/muizenberg">Muizenberg</a></li><li><a href="/seaforth">Seaforth</a></li><li><a href="/shelly-beach">Shelly Beach, Simon’s Town</a></li><li><a href="/smitswinkel-bay">Smitswinkel Bay</a></li><li><a href="/sparks-bay-pool">Spark’s Bay tidal pool</a></li><li><a href="/st-james">St James</a></li><li><a href="/st-james-pool">St James tidal pool</a></li><li><a href="/strand">Strand</a></li><li><a href="/strandfontein">Strandfontein</a></li><li><a href="/windmill-beach">Windmill Beach</a></li><li><a href="/wooleys-pool">Woolley’s Tidal Pool, Kalk Bay</a></li></ul><h3>Table Bay</h3><ul><li><a href="/big-bay">Big Bay</a></li><li><a href="/bloubergstrand">Bloubergstrand</a></li><li><a href="/derdesteen">Derdesteen</a></li><li><a href="/dolphin-beach">Dolphin Beach</a></li><li><a href="/eerstesteen">Eerstesteen</a></li><li><a href="/haakgat">Haakgat</a></li><li><a href="/holbaai">Holbaai</a></li><li><a href="/kelpbaai">Kelpbaai</a></li><li><a href="/lagoon-beach">Lagoon Beach</a></li><li><a href="/melkbosstrand">Melkbosstrand</a></li><li><a href="/milnerton">Milnerton</a></li><li><a href="/shipwreck">Shipwreck, Table View</a></li><li><a href="/sunset-beach">Sunset Beach</a></li><li><a href="/table-view">Table View Beach</a></li><li><a href="/van-riebeeckstrand">Van Riebeeckstrand</a></li></ul><h3>Overberg</h3><ul><li><a href="/gansbaai-pool">Gansbaai tidal pool</a></li><li><a href="/grotto">Grotto Beach, Hermanus</a></li><li><a href="/jan-rabie-pool">Jan Rabie tidal pool, Sandbaai</a></li><li><a href="/kleinbaai-pool">Kleinbaai tidal pool</a></li><li><a href="/kleinmond">Kleinmond Beach</a></li><li><a href="/klipgat">Klipgat se Plaat, De Kelders</a></li><li><a href="/langbaai">Langbaai (Kammabaai), Hermanus</a></li><li><a href="/marine-pool">Marine tidal pool, Hermanus</a></li><li><a href="/millionaires-pool">Millionaires’ tidal pool, Hermanus</a></li><li><a href="/onrus">Onrus Beach</a></li><li><a href="/pearly-beach">Pearly Beach</a></li><li><a href="/pringle-bay">Pringle Bay</a></li><li><a href="/romansbaai">Romansbaai</a></li><li><a href="/bettys-bay">Silversands, Betty’s Bay</a></li><li><a href="/voelklip">Voëlklip Beach, Hermanus</a></li></ul></details><!--/beaches-->
 <footer>
 Ratings combine the forecast wind with how sheltered each beach is from that wind direction. Beaches where rain is likely are marked and listed last. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach.<br>
 Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors. <a href="privacy.html">Privacy</a>
@@ -251,9 +259,18 @@ function render(){
   if(allWet)sorted.sort((a,b)=>(a.pp||0)-(b.pp||0)||a.eff-b.eff);
   $('list').innerHTML=(allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="allwet">Least rainy first. Try another time or day.</p>':'<h2>Best beaches '+when+'</h2>')+sorted.map((r,n)=>{const c=COL[r.k];
     return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+(r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.why)+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
-  if(location.hash.length>2)openBeach(location.hash.slice(2),true);
+  const start=routeId();if(start)openBeach(start,true);
 }
 function focusPin(bi,fly){markers.forEach((m,i)=>{const e=m.getElement();if(e)e.querySelector('.pin').classList.toggle('sel',i===bi);m.setZIndexOffset(i===bi?1000:0)});if(fly&&bi>=0){const b=BEACHES[bi];map.flyTo([b.lat,b.lon],Math.max(map.getZoom(),14),{duration:.8})}}
+// Each beach has its own address, like /clifton-4th. Older #/clifton-4th links still work
+const HOME_TITLE='beachday · Which Cape Town beach is calm today?';
+function routeId(){
+  const p=decodeURIComponent(location.pathname).replace(/^\/|\.html$|\/$/g,''),h=location.hash.startsWith('#/')?location.hash.slice(2):'';
+  const id=BEACHES.some(b=>b.id===p)?p:BEACHES.some(b=>b.id===h)?h:'';
+  if(id&&h)history.replaceState(history.state,'','/'+id);
+  return id;
+}
+function goHome(){history.replaceState(null,'','/');document.title=HOME_TITLE}
 function openBeach(id,fromHash){
   const bi=BEACHES.findIndex(b=>b.id===id);if(bi<0)return;
   const fly=S.sel!==id;S.sel=id;focusPin(bi,fly);
@@ -294,15 +311,18 @@ function openBeach(id,fromHash){
    '<div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lon+'" target="_blank" rel="noopener">Directions</a><button class="s" id="share">Share</button>'+(ALERTS_URL?'<button class="al" id="alertMe">Alert me about this beach</button>':'')+'</div>'+
    '<p class="note">Wind figures are the effective wind on the beach, after shelter. Water temperature is for the sea nearby and can feel colder at the shore.</p>';
   $('sheet').classList.add('open');document.body.style.overflow='hidden';
-  if(!fromHash)history.pushState('bd','','#/'+id);
-  $('back').onclick=()=>{if(history.state==='bd')history.back();else{history.replaceState(null,'',location.pathname);closeBeach()}};
-  $('share').onclick=async()=>{const t=b.name+': '+verdict+' · beachday';const u=location.href.split('#')[0]+'#/'+id;
+  if(!fromHash)history.pushState('bd','','/'+id);
+  document.title=b.name+' wind today: is it calm? · beachday';
+  $('back').onclick=()=>{if(history.state==='bd')history.back();else{goHome();closeBeach()}};
+  $('share').onclick=async()=>{const t=b.name+': '+verdict+' · beachday';const u=location.origin+'/'+id;
     if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')}};
   if(ALERTS_URL)$('alertMe').onclick=()=>openAlerts(id);
   $('back').focus();
 }
 function closeBeach(){S.sel=null;focusPin(-1,false);$('sheet').classList.remove('open');document.body.style.overflow=''}
-window.addEventListener('popstate',()=>{if(location.hash.length>2&&S.data)openBeach(location.hash.slice(2),true);else closeBeach()});
+// Beach links in the page open the beach without reloading
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||!S.data||e.metaKey||e.ctrlKey||e.shiftKey)return;const id=a.getAttribute('href').slice(1);if(BEACHES.some(b=>b.id===id)){e.preventDefault();openBeach(id)}});
+window.addEventListener('popstate',()=>{const id=S.data&&routeId();if(id)openBeach(id,true);else{document.title=HOME_TITLE;closeBeach()}});
 $('days').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.day=+t.dataset.d;render()}});
 $('hour').addEventListener('input',e=>{S.hour=+e.target.value;render()});
 $('chips').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.region=t.dataset.r;render();const f=BEACHES.filter(b=>S.region==='All'?b.r!=='Overberg':S.region==='Tidal pools'?b.t==='pool':b.r===S.region);if(f.length)map.flyToBounds(L.latLngBounds(f.map(b=>[b.lat,b.lon])),{padding:[30,30],maxZoom:13,duration:.8})}});
@@ -344,7 +364,7 @@ $('alF').onsubmit=async e=>{
   g.disabled=false;g.textContent='Email me alerts';
 };
 function setNow(){const now=new Date();let h=now.getHours()+(now.getMinutes()>30?1:0);S.day=0;if(h>18){S.day=1;S.hour=10}else S.hour=Math.max(8,h)}
-$('home').addEventListener('click',e=>{e.preventDefault();setNow();S.region='All';if(location.hash.length>1)history.replaceState(null,'',location.pathname);closeBeach();if(S.data)render();map.flyToBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20],duration:.8});scrollTo({top:0,behavior:'smooth'})});
+$('home').addEventListener('click',e=>{e.preventDefault();setNow();S.region='All';if(location.pathname!=='/'||location.hash.length>1)goHome();closeBeach();if(S.data)render();map.flyToBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20],duration:.8});scrollTo({top:0,behavior:'smooth'})});
 (async()=>{
   initMap();
   setNow();
