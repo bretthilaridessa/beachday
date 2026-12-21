@@ -59,6 +59,7 @@ header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:5px}
 .list{background:#fff;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
 .list h2{margin:4px 0 2px;font:700 18px 'Space Grotesk',sans-serif}
+.allwet{margin:0 0 8px;font-size:14px;color:var(--muted)}
 .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#FDF3E4;border:0;text-align:left;color:var(--ink);width:100%}
 .dot{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
 .row b{font-size:14px;display:block}.row small{font-size:12px;color:var(--muted)}
@@ -241,7 +242,10 @@ function render(){
   $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Overberg','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
   const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>(a.k==='w')-(b.k==='w')||a.eff-b.eff);
   const when=dayWord()+' at '+hourName(S.hour);
-  $('list').innerHTML='<h2>Best beaches '+when+'</h2>'+sorted.map((r,n)=>{const c=COL[r.k];
+  // When every beach is wet, say so instead of calling them the best, and list the least rainy first
+  const allWet=sorted.length&&sorted.every(r=>r.k==='w');
+  if(allWet)sorted.sort((a,b)=>(a.pp||0)-(b.pp||0)||a.eff-b.eff);
+  $('list').innerHTML=(allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="allwet">Least rainy first. Try another time or day.</p>':'<h2>Best beaches '+when+'</h2>')+sorted.map((r,n)=>{const c=COL[r.k];
     return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+(r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.why)+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
   if(location.hash.length>2)openBeach(location.hash.slice(2),true);
 }
