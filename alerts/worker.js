@@ -97,8 +97,10 @@ function card(env,g){
 <p style="margin:4px 0 14px;font-size:12px;color:#4a5a66">Wind on the beach in km/h, ${hour(g.hours[0].h)} to ${hour(g.hours[g.hours.length-1].h)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${grid}</table>${heads.length?`<p style="margin:10px 0 0;padding:10px 12px;background:#FDF3E4;border-radius:10px;font-size:14px;line-height:1.45">${heads.map(esc).join('<br>')}</p>`:''}</div>`;
 }
-function alertMail(env,email,good,day,tok){
+function alertMail(env,email,good,day,tok,free=false){
   const base=env.BASE_URL,unsub=base+'/unsubscribe?t='+tok,manage=base+'/manage?t='+tok;
+  // Free subscribers see a Pro link once payments are switched on
+  const pro=free&&payOn(env)?`<br><a href="${esc(manage)}#pro" style="color:#0E6E78;font-weight:600">Get Pro: up to 20 beaches and your own rules</a>`:'',proText=free&&payOn(env)?`\nGet Pro, up to 20 beaches and your own rules: ${manage}`:'';
   const when=g=>hour(g.from)+' to '+hour(g.to),one=good.length===1,sun=good[0].sunset;
   const subject=one?`${good[0].b.name} looks calm tomorrow, ${when(good[0])}`:`${good.length} of your beaches look calm tomorrow`;
   const title=one?`${good[0].b.name} looks calm tomorrow`:`${good.length} of your beaches look calm tomorrow`;
@@ -106,8 +108,8 @@ function alertMail(env,email,good,day,tok){
   const key=['g','a','r','w'].map(k=>`<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${TONE[k][0]}"></span>&nbsp;${TONE[k][2][0].toUpperCase()+TONE[k][2].slice(1)}`).join('&ensp; ');
   return {from:env.FROM,to:[email],subject,
     headers:{'List-Unsubscribe':`<${unsub}>`,'List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},
-    html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#FBF5EC;font-family:Arial,sans-serif;color:#0f1c26"><div style="max-width:520px;margin:0 auto;padding:20px 14px"><p style="font-weight:700;color:#0E6E78;margin:0 6px 10px">beachday</p><h1 style="font-size:24px;line-height:1.2;margin:0 6px 4px">${esc(title)}</h1><p style="margin:0 6px 10px;font-size:15px;color:#4a5a66">${esc(sub)}</p><p style="margin:0 6px 14px;font-size:12px;color:#4a5a66">${key}</p>${good.map(g=>card(env,g)).join('')}<div style="text-align:center">${button(env.SITE,'See the full forecast')}</div><p style="font-size:12px;line-height:1.5;color:#4a5a66;margin:16px 6px">This is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a><br>Weather data by <a href="https://open-meteo.com/" style="color:#0E6E78">Open-Meteo.com</a></p></div></body></html>`,
-    text:`${title}\n${sub}\n\n`+good.map(g=>`${g.b.name.toUpperCase()}\nBest time: ${when(g)}\nShelter: ${g.why}\n`+metrics(g).map(m=>m.join(': ')).join('\n')+'\nHour by hour: '+g.hours.map(h=>`${hour(h.h)} ${TONE[h.k][2]}`).join(', ')+headsUp(g).map(h=>'\n! '+h).join('')+'\n'+env.SITE+'/#/'+g.b.id).join('\n\n')+`\n\nThis is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}\nWeather data by Open-Meteo.com`};
+    html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#FBF5EC;font-family:Arial,sans-serif;color:#0f1c26"><div style="max-width:520px;margin:0 auto;padding:20px 14px"><p style="font-weight:700;color:#0E6E78;margin:0 6px 10px">beachday</p><h1 style="font-size:24px;line-height:1.2;margin:0 6px 4px">${esc(title)}</h1><p style="margin:0 6px 10px;font-size:15px;color:#4a5a66">${esc(sub)}</p><p style="margin:0 6px 14px;font-size:12px;color:#4a5a66">${key}</p>${good.map(g=>card(env,g)).join('')}<div style="text-align:center">${button(env.SITE,'See the full forecast')}</div><p style="font-size:12px;line-height:1.5;color:#4a5a66;margin:16px 6px">This is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a>${pro}<br>Weather data by <a href="https://open-meteo.com/" style="color:#0E6E78">Open-Meteo.com</a></p></div></body></html>`,
+    text:`${title}\n${sub}\n\n`+good.map(g=>`${g.b.name.toUpperCase()}\nBest time: ${when(g)}\nShelter: ${g.why}\n`+metrics(g).map(m=>m.join(': ')).join('\n')+'\nHour by hour: '+g.hours.map(h=>`${hour(h.h)} ${TONE[h.k][2]}`).join(', ')+headsUp(g).map(h=>'\n! '+h).join('')+'\n'+env.SITE+'/#/'+g.b.id).join('\n\n')+`\n\nThis is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}${proText}\nWeather data by Open-Meteo.com`};
 }
 
 function page(env,title,body,status=200){
@@ -191,7 +193,7 @@ async function upgrade(env,base,id,row,t){
     const f=await checkout(env,base,PLANS,{id,email:row.email,kind,now,returnUrl:base+'/paid?t='+t,cancelUrl:base+'/manage?t='+t});
     return `<form method="post" action="${processUrl(env)}">`+f.map(([k,v])=>`<input type="hidden" name="${k}" value="${esc(v)}">`).join('')+`<button${i?' class="alt"':''}>${kind==='pass'?'Summer pass: R149 until 31 March':'Pro: R29 a month'}</button></form>`;
   }));
-  return `<h2>Get beachday Pro</h2><p>${PRO_PITCH}</p><div class="plans">${forms.join('')}</div><p class="note" style="font-size:14px;color:#4a5a66">You pay securely on Payfast. The monthly plan renews every month until you cancel, which you can do on this page at any time. The summer pass is a single payment and doesn’t renew.</p>`;
+  return `<h2 id="pro">Get beachday Pro</h2><p>${PRO_PITCH}</p><div class="plans">${forms.join('')}</div><p class="note" style="font-size:14px;color:#4a5a66">You pay securely on Payfast. The monthly plan renews every month until you cancel, which you can do on this page at any time. The summer pass is a single payment and doesn’t renew.</p>`;
 }
 function proStatus(row,t){
   if(!row.pro_until)return '';
@@ -291,6 +293,30 @@ async function unsubscribe(req,env,url){
   return page(env,'You’re unsubscribed','<p>We’ve deleted your email address and won’t send any more alerts.</p>');
 }
 
+// The website's forecast for every beach, fetched once and shared by all visitors for 10 minutes.
+// This keeps the paid Open-Meteo key off visitors' devices and keeps the number of calls low
+const SITE_FC_LIFE=600;
+async function siteForecast(req,env,ctx){
+  const site=new URL(env.SITE),origin=req.headers.get('origin')||'';
+  const allowed=[site.origin,site.protocol+'//www.'+site.host];
+  const head={'access-control-allow-origin':allowed.includes(origin)?origin:site.origin,vary:'Origin','content-type':'application/json','cache-control':'public, max-age=300'};
+  const slot=Math.floor(Date.now()/(SITE_FC_LIFE*1e3));
+  const key=new Request('https://forecast.cache/site/'+slot);
+  const cache=caches.default;
+  let body=await cache.match(key).then(r=>r&&r.text()).catch(()=>null);
+  if(!body){
+    const where='latitude='+BEACHES.map(b=>b.lat).join(',')+'&longitude='+BEACHES.map(b=>b.lon).join(',')+'&timezone=Africa%2FJohannesburg&forecast_days=4';
+    const [f,m]=await Promise.all([
+      fetch(om(env,'api','forecast',where+'&hourly='+HOURLY+'&daily=sunset')).then(r=>{if(!r.ok)throw new Error('Weather forecast answered '+r.status);return r.json()}),
+      fetch(om(env,'marine-api','marine',where+'&hourly='+SEA)).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]);
+    body=JSON.stringify({f,m});
+    const save=cache.put(key,new Response(body,{headers:{'content-type':'application/json','cache-control':'public, max-age='+SITE_FC_LIFE}})).catch(()=>{});
+    if(ctx?.waitUntil)ctx.waitUntil(save);else await save;
+  }
+  return new Response(body,{headers:head});
+}
+
 // Longest calm, dry stretch of the day that meets the rules, or null if it's too short
 export function bestWindow(b,x,date,r=DEF){
   let best=null,start=null;
@@ -327,13 +353,16 @@ export function snapshot(b,f,date,r=DEF){
   }
   return o;
 }
-async function forecast(list,days=3){
+// Open-Meteo: free for non-commercial use; with a paid key (OM_KEY) the same calls go to its customer servers
+const HOURLY='temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability',SEA='wave_height,sea_surface_temperature,sea_level_height_msl';
+const om=(env,api,path,q)=>'https://'+(env.OM_KEY?'customer-':'')+api+'.open-meteo.com/v1/'+path+'?'+q+(env.OM_KEY?'&apikey='+encodeURIComponent(env.OM_KEY):'');
+async function forecast(env,list,days=3){
   const where='latitude='+list.map(b=>b.lat).join(',')+'&longitude='+list.map(b=>b.lon).join(',')+'&timezone=Africa%2FJohannesburg&forecast_days='+days;
   const get=async(url,name)=>{const r=await fetch(url);if(!r.ok)throw new Error(name+' forecast answered '+r.status);const j=await r.json(),a=Array.isArray(j)?j:[j];if(a.length!==list.length)throw new Error(name+' forecast is incomplete');return a};
   const [w,m]=await Promise.all([
-    get('https://api.open-meteo.com/v1/forecast?'+where+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability&daily=sunset','Weather'),
+    get(om(env,'api','forecast',where+'&hourly='+HOURLY+'&daily=sunset'),'Weather'),
     // The email still goes out without sea details if this one fails
-    get('https://marine-api.open-meteo.com/v1/marine?'+where+'&hourly=wave_height,sea_surface_temperature,sea_level_height_msl','Sea').catch(e=>{console.error(e);return []})
+    get(om(env,'marine-api','marine',where+'&hourly='+SEA),'Sea').catch(e=>{console.error(e);return []})
   ]);
   return new Map(list.map((b,i)=>[b.id,{hourly:w[i].hourly,daily:w[i].daily,marine:m[i]?.hourly}]));
 }
@@ -346,13 +375,13 @@ async function evening(env,now){
   const subs=results.map(r=>({...r,ids:cleanBeaches(parse(r.beaches)),r:rulesOf(r)})).filter(s=>s.r.days.includes(dow));
   const wanted=[...new Set(subs.flatMap(s=>s.ids))].map(i=>byId.get(i));
   if(!wanted.length)return 0;
-  const fc=await forecast(wanted),cache=new Map();
+  const fc=await forecast(env,wanted),cache=new Map();
   const snap=(id,r)=>{const k=id+'|'+rulesKey(r);if(!cache.has(k))cache.set(k,snapshot(byId.get(id),fc.get(id),date,r));return cache.get(k)};
   const due=subs.map(s=>({s,good:s.ids.map(i=>snap(i,s.r)).filter(Boolean).sort((a,b)=>(b.to-b.from)-(a.to-a.from))})).filter(x=>x.good.length);
   let sent=0;
   for(let i=0;i<due.length;i+=50){
     const part=due.slice(i,i+50);
-    await sendBatch(env,await Promise.all(part.map(async x=>alertMail(env,x.s.email,x.good,longDay(date),await manageToken(env,x.s.id)))),'alert-'+date+'-'+await sign(env,part.map(x=>x.s.id).join()));
+    await sendBatch(env,await Promise.all(part.map(async x=>alertMail(env,x.s.email,x.good,longDay(date),await manageToken(env,x.s.id),x.s.plan!=='pro'))),'alert-'+date+'-'+await sign(env,part.map(x=>x.s.id).join()));
     await env.DB.batch(part.map(x=>env.DB.prepare('UPDATE subscribers SET last_alert=?,alerted=? WHERE id=?').bind(date,JSON.stringify(x.good.map(g=>({id:g.b.id,from:g.from,to:g.to}))),x.s.id)));
     sent+=part.length;
   }
@@ -378,7 +407,7 @@ async function morningCheck(env,now){
   const {results}=await env.DB.prepare("SELECT id,email,plan,rules,alerted FROM subscribers WHERE plan='pro' AND confirmed_at IS NOT NULL AND last_alert=? AND (last_change IS NULL OR last_change<>?) ORDER BY id").bind(date,date).all();
   const subs=results.map(r=>({...r,r:rulesOf(r),was:(parse(r.alerted)||[]).filter(a=>byId.has(a.id))})).filter(s=>s.r.change&&s.was.length);
   if(!subs.length)return 0;
-  const fc=await forecast([...new Set(subs.flatMap(s=>s.was.map(a=>a.id)))].map(i=>byId.get(i)),1);
+  const fc=await forecast(env,[...new Set(subs.flatMap(s=>s.was.map(a=>a.id)))].map(i=>byId.get(i)),1);
   const due=[];
   for(const s of subs){
     const changes=[],still=[];
@@ -418,7 +447,7 @@ async function weekend(env,now){
   const {results}=await env.DB.prepare("SELECT id,email,plan,rules FROM subscribers WHERE plan='pro' AND confirmed_at IS NOT NULL AND (last_weekend IS NULL OR last_weekend<>?) ORDER BY id").bind(sat).all();
   const subs=results.map(r=>({...r,r:rulesOf(r)})).filter(s=>s.r.weekend);
   if(!subs.length)return 0;
-  const fc=await forecast(BEACHES,4),cache=new Map();
+  const fc=await forecast(env,BEACHES,4),cache=new Map();
   const top=(date,r)=>{const k=date+'|'+rulesKey(r);if(!cache.has(k))cache.set(k,BEACHES.map(b=>snapshot(b,fc.get(b.id),date,r)).filter(Boolean).sort((a,b)=>(b.to-b.from)-(a.to-a.from)||a.wind[1]-b.wind[1]).slice(0,3));return cache.get(k)};
   for(let i=0;i<subs.length;i+=50){
     const part=subs.slice(i,i+50);
@@ -430,9 +459,10 @@ async function weekend(env,now){
 }
 
 export default {
-  async fetch(req,env){
+  async fetch(req,env,ctx){
     const url=new URL(req.url),base=env.BASE_URL||url.origin;
     try{
+      if(url.pathname==='/forecast'&&req.method==='GET')return await siteForecast(req,env,ctx);
       if(url.pathname==='/signup')return await signup(req,env,base);
       if(!['GET','HEAD','POST'].includes(req.method))return new Response(null,{status:405});
       if(url.pathname==='/confirm')return await confirm(req,env,url);
@@ -446,6 +476,7 @@ export default {
       console.error(e);
       if(url.pathname==='/signup')return Response.json({error:'server'},{status:500,headers:{'access-control-allow-origin':env.SITE}});
       if(url.pathname==='/payfast')return new Response('error',{status:500});
+      if(url.pathname==='/forecast')return Response.json({error:'forecast'},{status:502,headers:{'access-control-allow-origin':env.SITE}});
       return page(env,'Something went wrong','<p>Please try the link again in a few minutes.</p>',500);
     }
   },
