@@ -91,7 +91,7 @@ function card(env,g){
   const rows=metrics(g),cell=r=>r?`<td width="50%" valign="top" style="padding:8px 8px 8px 0;border-top:1px solid #eee6da;font-size:15px;line-height:1.35"><span style="font-size:12px;color:#4a5a66">${esc(r[0])}</span><br><b>${esc(r[1])}</b></td>`:'<td width="50%" style="border-top:1px solid #eee6da"></td>';
   let grid='';for(let i=0;i<rows.length;i+=2)grid+=`<tr>${cell(rows[i])}${cell(rows[i+1])}</tr>`;
   const heads=headsUp(g);
-  return `<div style="background:#fff;border-radius:16px;padding:20px;margin:0 0 14px"><h2 style="font-size:20px;line-height:1.25;margin:0"><a href="${esc(env.SITE+'/#/'+g.b.id)}" style="color:#0E6E78;text-decoration:none">${esc(g.b.name)}</a></h2>
+  return `<div style="background:#fff;border-radius:16px;padding:20px;margin:0 0 14px"><h2 style="font-size:20px;line-height:1.25;margin:0"><a href="${esc(env.SITE+'/'+g.b.id)}" style="color:#0E6E78;text-decoration:none">${esc(g.b.name)}</a></h2>
 <p style="margin:8px 0 14px;font-size:16px;line-height:1.4"><b>Best time: ${hour(g.from)} to ${hour(g.to)}</b><br><span style="font-size:14px;color:#4a5a66">Shelter: ${esc(g.why[0].toLowerCase()===g.why[0]||/^(Lion|Signal|Hangklip)/.test(g.why)?g.why:g.why[0].toLowerCase()+g.why.slice(1))}</span></p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="2" style="table-layout:fixed"><tr>${g.hours.map(h=>`<td align="center" title="${TONE[h.k][2]}" style="background:${TONE[h.k][0]};color:${TONE[h.k][1]};border-radius:5px;font-size:12px;font-weight:700;height:30px">${h.eff}</td>`).join('')}</tr><tr>${g.hours.map(h=>`<td align="center" style="font-size:11px;color:#4a5a66;padding-top:3px">${h.h>12?h.h-12:h.h}</td>`).join('')}</tr></table>
 <p style="margin:4px 0 14px;font-size:12px;color:#4a5a66">Wind on the beach in km/h, ${hour(g.hours[0].h)} to ${hour(g.hours[g.hours.length-1].h)}</p>
@@ -109,7 +109,7 @@ function alertMail(env,email,good,day,tok,free=false){
   return {from:env.FROM,to:[email],subject,
     headers:{'List-Unsubscribe':`<${unsub}>`,'List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},
     html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#FBF5EC;font-family:Arial,sans-serif;color:#0f1c26"><div style="max-width:520px;margin:0 auto;padding:20px 14px"><p style="font-weight:700;color:#0E6E78;margin:0 6px 10px">beachday</p><h1 style="font-size:24px;line-height:1.2;margin:0 6px 4px">${esc(title)}</h1><p style="margin:0 6px 10px;font-size:15px;color:#4a5a66">${esc(sub)}</p><p style="margin:0 6px 14px;font-size:12px;color:#4a5a66">${key}</p>${good.map(g=>card(env,g)).join('')}<div style="text-align:center">${button(env.SITE,'See the full forecast')}</div><p style="font-size:12px;line-height:1.5;color:#4a5a66;margin:16px 6px">This is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a>${pro}<br>Weather data by <a href="https://open-meteo.com/" style="color:#0E6E78">Open-Meteo.com</a></p></div></body></html>`,
-    text:`${title}\n${sub}\n\n`+good.map(g=>`${g.b.name.toUpperCase()}\nBest time: ${when(g)}\nShelter: ${g.why}\n`+metrics(g).map(m=>m.join(': ')).join('\n')+'\nHour by hour: '+g.hours.map(h=>`${hour(h.h)} ${TONE[h.k][2]}`).join(', ')+headsUp(g).map(h=>'\n! '+h).join('')+'\n'+env.SITE+'/#/'+g.b.id).join('\n\n')+`\n\nThis is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}${proText}\nWeather data by Open-Meteo.com`};
+    text:`${title}\n${sub}\n\n`+good.map(g=>`${g.b.name.toUpperCase()}\nBest time: ${when(g)}\nShelter: ${g.why}\n`+metrics(g).map(m=>m.join(': ')).join('\n')+'\nHour by hour: '+g.hours.map(h=>`${hour(h.h)} ${TONE[h.k][2]}`).join(', ')+headsUp(g).map(h=>'\n! '+h).join('')+'\n'+env.SITE+'/'+g.b.id).join('\n\n')+`\n\nThis is a forecast and it can change. Tide times are approximate. Always check conditions and flags on the beach.\n\nChange my beaches: ${manage}\nUnsubscribe: ${unsub}${proText}\nWeather data by Open-Meteo.com`};
 }
 
 function page(env,title,body,status=200){
@@ -397,7 +397,7 @@ function changeMail(env,email,changes,still,day,tok){
   const line=c=>c.now?`Now calm ${when(c.now)}, not ${when(c.was)}`:`No longer looks calm and dry (was ${when(c.was)})`;
   const lost=changes.filter(c=>!c.now);
   const subject=changes.length===1?(lost.length?`${changes[0].b.name} no longer looks calm today`:`${changes[0].b.name}: shorter calm spell today`):'Change to today’s beach forecast';
-  const body=changes.map(c=>`<p style="margin:16px 0 0"><a href="${esc(env.SITE+'/#/'+c.b.id)}" style="color:#0E6E78;font-weight:700">${esc(c.b.name)}</a><br>${esc(line(c))}</p>`).join('')+
+  const body=changes.map(c=>`<p style="margin:16px 0 0"><a href="${esc(env.SITE+'/'+c.b.id)}" style="color:#0E6E78;font-weight:700">${esc(c.b.name)}</a><br>${esc(line(c))}</p>`).join('')+
     (still.length?`<p style="margin:20px 0 0;color:#4a5a66">Still looking good: ${esc(still.map(g=>g.b.name+' ('+when(g)+')').join(', '))}</p>`:'')+button(env.SITE,'See the full forecast');
   return {from:env.FROM,to:[email],subject,headers:{'List-Unsubscribe':`<${unsub}>`,'List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},
     html:mailHtml('The forecast has changed',`<p style="margin:0 0 8px;color:#4a5a66">${esc(day)}</p>`+body,`This is a forecast and it can change. Always check conditions and flags on the beach.<br><a href="${esc(manage)}" style="color:#0E6E78">Change my beaches</a> · <a href="${esc(unsub)}" style="color:#0E6E78">Unsubscribe</a>`),
@@ -435,7 +435,7 @@ function weekendMail(env,email,days,tok){
   const row=g=>`Calm ${hour(g.from)} to ${hour(g.to)} · up to ${g.temp}°C · wind ${range(...g.wind)} km/h`+(g.water!=null?` · water ${g.water}°C`:'');
   const any=days.some(d=>d.top.length);
   const html=days.map(d=>`<div style="background:#fff;border-radius:16px;padding:18px 20px;margin:0 0 14px"><h2 style="font-size:19px;margin:0 0 4px">${esc(longDay(d.date))}</h2>`+
-    (d.top.length?d.top.map((g,n)=>`<p style="margin:12px 0 0;font-size:15px;line-height:1.45"><b>${n+1}. <a href="${esc(env.SITE+'/#/'+g.b.id)}" style="color:#0E6E78;text-decoration:none">${esc(g.b.name)}</a></b><br>${esc(row(g))}</p>`).join('')
+    (d.top.length?d.top.map((g,n)=>`<p style="margin:12px 0 0;font-size:15px;line-height:1.45"><b>${n+1}. <a href="${esc(env.SITE+'/'+g.b.id)}" style="color:#0E6E78;text-decoration:none">${esc(g.b.name)}</a></b><br>${esc(row(g))}</p>`).join('')
       :'<p style="margin:8px 0 0;color:#4a5a66">No calm, dry spell at any beach.</p>')+'</div>').join('');
   return {from:env.FROM,to:[email],subject:any?'Your weekend beaches':'A windy weekend at every beach',
     headers:{'List-Unsubscribe':`<${unsub}>`,'List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},
