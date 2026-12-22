@@ -1,0 +1,12 @@
+/a/*
+  Cache-Control: public, max-age=31536000, immutable
+/src/*
+  X-Robots-Tag: noindex
+/tools/*
+  X-Robots-Tag: noindex
+/alerts/*
+  X-Robots-Tag: noindex
+/README.md
+  X-Robots-Tag: noindex
+https://:version.beachday.pages.dev/*
+  X-Robots-Tag: noindex
