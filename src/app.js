@@ -1,7 +1,7 @@
 // What happens in the browser: loads the forecast, keeps the live parts of the page up to date, draws the map,
 // opens pages without a full reload, and runs the alerts sign-up
 (()=>{
-const {BEACHES,pack,unpack,squares,forecastUrls}=BD,{render,start,clock,rate,hourName,COL,byId}=BDUI;
+const {BEACHES,pack,unpack,squares,forecastUrls}=BD,{render,start,clock,rate,dayWord,hourName,COL,byId}=BDUI;
 // Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
 const ALERTS_URL='https://alerts.beachday.co.za/signup';
 const FORECAST_URL='https://alerts.beachday.co.za/conditions';
@@ -29,6 +29,7 @@ function paint(){
     const f=el.contains(document.activeElement)?document.activeElement.dataset:null,again=f&&(f.d!=null?'[data-d="'+f.d+'"]':f.h!=null?'[data-h="'+f.h+'"]':'');
     el.innerHTML=el._h=html;el.classList.remove('wait');if(again)$(again,el)?.focus({preventScroll:true});
   }
+  const day=$('#day');if(day)day.textContent=dayWord(D,S.day);
   controls();pins();
 }
 function controls(){

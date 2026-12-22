@@ -3,7 +3,7 @@
 // If the forecast is slow or missing, the page is sent as it is and the browser fills it in (src/app.js).
 import '../beaches.js';
 import '../src/ui.js';
-const {unpack}=globalThis.BD,{render,start,clock}=globalThis.BDUI;
+const {unpack}=globalThis.BD,{render,start,clock,dayWord}=globalThis.BDUI;
 const HOME='beachday.co.za',CONDITIONS='https://alerts.beachday.co.za/conditions',LIFE=300;
 
 export async function onRequest({request,env,waitUntil}){
@@ -31,7 +31,8 @@ export async function onRequest({request,env,waitUntil}){
     const D=unpack(await r.json(),clock().date),S={...start(),region:'All'};
     const full=html.replace(/(<div class="live[^"]*" data-k="(\w+)"([^>]*)>)<!--live-->[\s\S]*?<!--\/live-->/g,(all,open,k,rest)=>{
       const o={};for(const [,a,v] of rest.matchAll(/data-(\w+)="([^"]*)"/g))o[a]=v;
-      const inner=render(k,D,S,o);return inner?open.replace(' wait"','"')+inner:all});
+      const inner=render(k,D,S,o);return inner?open.replace(' wait"','"')+inner:all})
+      .replace('<span id="day">today</span>','<span id="day">'+dayWord(D,S.day)+'</span>');
     if(cache)waitUntil(cache.put(key,new Response(full,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age='+LIFE}})).catch(()=>{}));
     return new Response(full,{headers:head});
   }catch(e){console.error(String(e));return new Response(html,{headers:head})}

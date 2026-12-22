@@ -165,7 +165,7 @@ page('index',{title:'Cape Town beach weather & wind today: which beach is best?'
   desc:`Which Cape Town beaches are out of the wind right now? Beach weather hour by hour: wind, sea temperature, waves and tides for ${beachCount} beaches and ${poolCount} tidal pools.`,
   view:`
 <div class="pre">
-<section class="pick"><h1>Which Cape Town beach is best today?</h1>
+<section class="pick"><h1>Best Cape Town beaches <span id="day">today</span></h1>
 ${live('days',{},'<div class="days"></div>')}
 <div class="time"><label for="hour"><span>Time</span><b id="hourOut">&nbsp;</b></label><input id="hour" type="range" min="8" max="18" step="1" value="13"><div class="ticks"><span>8am</span><span>1pm</span><span>6pm</span></div></div></section>
 ${live('wind',{},'<div><b>Loading the forecast…</b><small>&nbsp;</small></div>',' wind')}
