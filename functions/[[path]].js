@@ -25,7 +25,8 @@ export async function onRequest({request,env,waitUntil}){
   if(kept)return new Response(kept.body,{headers:head});
   const html=await page.text();
   try{
-    const r=await fetch(env.CONDITIONS||CONDITIONS,{signal:AbortSignal.timeout(2500)});
+    // A redirect would lead back to this site and round in circles, so it counts as no answer
+    const r=await fetch(env.CONDITIONS||CONDITIONS,{redirect:'manual',signal:AbortSignal.timeout(2500)});
     if(!r.ok)throw new Error('forecast '+r.status);
     const D=unpack(await r.json(),clock().date),S={...start(),region:'All'};
     const full=html.replace(/(<div class="live[^"]*" data-k="(\w+)"([^>]*)>)<!--live-->[\s\S]*?<!--\/live-->/g,(all,open,k,rest)=>{
