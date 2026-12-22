@@ -3,6 +3,7 @@
 // Run it after changing index.html or beaches.js:   node tools/pages.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const SITE='https://beachday.co.za';
 new Function(fs.readFileSync(path.join(root,'beaches.js'),'utf8'))();
@@ -46,6 +47,14 @@ function directory(){
 }
 
 let index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+// Cloudflare keeps beaches.js for hours, so its address changes whenever its contents do
+const ver=createHash('sha256').update(fs.readFileSync(path.join(root,'beaches.js'))).digest('hex').slice(0,8);
+if(!/<script src="beaches\.js[^"]*">/.test(index))throw new Error('index.html is missing beaches.js');
+index=index.replace(/<script src="beaches\.js[^"]*">/,`<script src="beaches.js?v=${ver}">`);
+// The alerts service uses beaches.js too, but only rebuilds when its own folder changes
+const worker=path.join(root,'alerts/worker.js'),code=fs.readFileSync(worker,'utf8'),mark=/(\/\/ beaches\.js version: )\w+/;
+if(!mark.test(code))throw new Error('alerts/worker.js is missing its beaches.js version line');
+fs.writeFileSync(worker,code.replace(mark,(m,a)=>a+ver));
 index=between(index,'beaches',directory());
 index=between(index,'about','');
 fs.writeFileSync(path.join(root,'index.html'),index);
