@@ -34,7 +34,7 @@ function days(D,S,bi){
     return '<button type="button" aria-pressed="'+(d===S.day)+'" data-d="'+d+'"><b>'+nm+'</b><span>'+t.getUTCDate()+' '+MONTHS[t.getUTCMonth()]+'</span>'+(hi==null?'':'<span class="hi">max '+hi+'°</span>')+bar+'</button>'}).join('')+'</div>';
 }
 // The average over the Cape Town beaches
-const CITY=BEACHES.map((b,i)=>b.r==='Overberg'?-1:i).filter(i=>i>=0);
+const CITY=BEACHES.map((b,i)=>b.r==='Overberg'||b.r==='West Coast'?-1:i).filter(i=>i>=0);
 const mean=(D,day,h)=>{const i=idx(D,day,h);return CITY.reduce((a,bi)=>a+D.b[bi].wind_speed_10m[i],0)/CITY.length};
 function wind(D,S){
   const i=idx(D,S.day,S.hour),sp=Math.round(mean(D,S.day,S.hour)),dir=D.b[byId.get('camps-bay')].wind_direction_10m[i];
@@ -126,7 +126,7 @@ function instead(D,S,o){
 }
 
 // Wind by area, before any shelter: for the wind page
-const AREAS=[['Sea Point to Llandudno','camps-bay'],['Hout Bay to Kommetjie','hout-bay'],['Milnerton','milnerton'],['Blouberg','bloubergstrand'],['Muizenberg to Kalk Bay','muizenberg'],['Fish Hoek to Simon’s Town','fish-hoek'],['Strandfontein to Monwabisi','strandfontein'],['Strand to Gordon’s Bay','strand'],['Cape Point','buffels-bay'],['Hermanus','grotto']];
+const AREAS=[['Sea Point to Llandudno','camps-bay'],['Hout Bay to Kommetjie','hout-bay'],['Milnerton','milnerton'],['Blouberg','bloubergstrand'],['Muizenberg to Kalk Bay','muizenberg'],['Fish Hoek to Simon’s Town','fish-hoek'],['Strandfontein to Monwabisi','strandfontein'],['Strand to Gordon’s Bay','strand'],['Cape Point','buffels-bay'],['Langebaan','langebaan'],['Hermanus','grotto']];
 const tone=v=>v<15?'g':v<30?'a':'r';
 function windy(D,S){
   const rows=AREAS.map(([n,id])=>{const x=D.b[byId.get(id)];return '<tr><th scope="row"><a href="/'+id+'">'+n+'</a></th>'+HOURS.filter(h=>h%2===0).map(h=>{const v=Math.round(x.wind_speed_10m[idx(D,S.day,h)]),c=COL[tone(v)];return '<td style="background:'+c[0]+';color:'+c[1]+'">'+v+'</td>'}).join('')+'</tr>'}).join('');
@@ -139,7 +139,7 @@ function windy(D,S){
     '<div class="scroll"><table class="grid"><caption>Forecast wind '+dayWord(D,S.day)+' in km/h, before any shelter</caption><thead><tr><th scope="col">Area</th>'+HOURS.filter(h=>h%2===0).map(h=>'<th scope="col">'+hourName(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 // Sea temperature by stretch of coast: for the water temperature page
-const SEAS=[['Blouberg and Melkbosstrand','bloubergstrand'],['Milnerton to Sea Point','rocklands'],['Clifton and Camps Bay','clifton-4th'],['Llandudno and Hout Bay','llandudno'],['Noordhoek and Kommetjie','noordhoek'],['Scarborough','scarborough'],['Cape Point, False Bay side','buffels-bay'],['Simon’s Town and Boulders','boulders'],['Muizenberg to Fish Hoek','muizenberg'],['Strandfontein','strandfontein'],['Strand','strand'],['Gordon’s Bay','bikini-beach'],['Hermanus','grotto'],['Gansbaai','gansbaai-pool']];
+const SEAS=[['Paternoster','paternoster'],['Yzerfontein','yzerfontein'],['Blouberg and Melkbosstrand','bloubergstrand'],['Milnerton to Sea Point','rocklands'],['Clifton and Camps Bay','clifton-4th'],['Llandudno and Hout Bay','llandudno'],['Noordhoek and Kommetjie','noordhoek'],['Scarborough','scarborough'],['Cape Point, False Bay side','buffels-bay'],['Simon’s Town and Boulders','boulders'],['Muizenberg to Fish Hoek','muizenberg'],['Strandfontein','strandfontein'],['Strand','strand'],['Gordon’s Bay','bikini-beach'],['Hermanus','grotto'],['Gansbaai','gansbaai-pool']];
 function sea(D,S){
   const val=(id,d)=>{const m=D.b[byId.get(id)].marine;return m?m.sea_surface_temperature[idx(D,d,12)]:null};
   const now=SEAS.map(([n,id])=>({n,id,v:[0,1,2,3].map(d=>val(id,d))})).filter(o=>o.v[0]!=null);

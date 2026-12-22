@@ -36,4 +36,4 @@ The website gets its forecast from `alerts.beachday.co.za/conditions`. If that f
 
 - Each beach page and guide has its own words and figures. Keep it that way: Google ignores pages that are copies of each other.
 - Don't change or remove a page's address. If you have to, add a redirect.
-- Facts about lifeguards, dogs and facilities come from the City of Cape Town and are for the 2026/27 season. The Blue Flag list is for 2026/27 too. Check them again each October.
+- Facts about lifeguards, dogs and facilities come from the City of Cape Town and are for the 2026/27 season. The Blue Flag list is for 2026/27 too. Check them again each October. The West Coast lifeguard notes come from the Saldanha Bay and Swartland municipalities.

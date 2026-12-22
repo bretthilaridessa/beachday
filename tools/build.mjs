@@ -38,7 +38,7 @@ const seaOf=(b,m)=>climate.s[b.c[1]].T[m][0]/10;
 const dip=b=>Math.min(...[10,11,0,1].map(m=>climate.s[b.c[1]].T[m][1]));
 
 // ---- Words ----
-const COAST={Atlantic:['atlantic-seaboard-beaches','Atlantic Seaboard','on the Atlantic Seaboard'],'False Bay':['false-bay-beaches','False Bay','on False Bay'],'Table Bay':['blouberg-beaches','Blouberg and Table Bay','on the Blouberg coast'],Overberg:['hermanus-beaches','Hermanus and Overberg','on the Overberg coast']};
+const COAST={Atlantic:['atlantic-seaboard-beaches','Atlantic Seaboard','on the Atlantic Seaboard'],'False Bay':['false-bay-beaches','False Bay','on False Bay'],'Table Bay':['blouberg-beaches','Blouberg and Table Bay','on the Blouberg coast'],'West Coast':['west-coast-beaches','West Coast','on the West Coast'],Overberg:['hermanus-beaches','Hermanus and Overberg','on the Overberg coast']};
 const level=f=>f<=.4?['Well sheltered','#7DD8C0','#0b4a3d']:f<=.7?['Partly sheltered','#CDEFE4','#0b4a3d']:f<=.85?['Quite exposed','#FFE3A3','#4a3300']:['Exposed','#FFC2B8','#5c140b'];
 const pill=f=>{const l=level(f);return `<span class="lv" style="background:${l[1]};color:${l[2]}">${l[0]}</span>`};
 const stop=s=>s+(/[.!?]$/.test(s)?'':'.');
@@ -110,7 +110,7 @@ const crumbs=a=>`<nav class="crumbs" aria-label="Breadcrumb">${a.map(([n,p])=>p?
 const shade=v=>`style="background:rgba(125,216,192,${Math.min(1,Math.max(.08,v*1.15)).toFixed(2)})"`;
 function byMonth(b){
   const row=(n,k)=>`<tr><th scope="row">${n}</th>${ALL.map(m=>{const v=calm(b,[m],[k]);return `<td ${shade(v)}>${cell(v)}</td>`}).join('')}</tr>`;
-  return `<table class="grid mo"><caption>% of the time it was calm and dry, and the average sea temperature</caption><thead><tr><th scope="col">Time</th>${MON.map((m,i)=>`<th scope="col"><abbr title="${MONTH[i]}" style="text-decoration:none">${m[0]}</abbr></th>`).join('')}</tr></thead><tbody>${row('8–11am',0)}${row('11am–2pm',1)}${row('2–6pm',2)}<tr><th scope="row">Sea °C</th>${ALL.map(m=>`<td style="background:#CBEFF2;color:#0f4f75">${Math.round(seaOf(b,m))}</td>`).join('')}</tr></tbody></table>`;
+  return `<table class="grid mo"><caption>% of the time it was calm and dry${b.still?'':', and the average sea temperature'}</caption><thead><tr><th scope="col">Time</th>${MON.map((m,i)=>`<th scope="col"><abbr title="${MONTH[i]}" style="text-decoration:none">${m[0]}</abbr></th>`).join('')}</tr></thead><tbody>${row('8–11am',0)}${row('11am–2pm',1)}${row('2–6pm',2)}${b.still?'':`<tr><th scope="row">Sea °C</th>${ALL.map(m=>`<td style="background:#CBEFF2;color:#0f4f75">${Math.round(seaOf(b,m))}</td>`).join('')}</tr>`}</tbody></table>`;
 }
 const table=(cap,head,rows)=>`<table class="rows"><caption>${cap}</caption><thead><tr>${head.map((h,i)=>`<th scope="col"${i&&h[0]==='#'?' class="n"':''}>${h.replace(/^#/,'')}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td${head[i][0]==='#'?' class="n"':''}>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 
@@ -120,16 +120,18 @@ for(const b of BEACHES){
   const x=FACTS[b.id],nm=full(b),plain=nm.replace(/,.*/,''),run=(/tidal pool$/.test(plain)?'the ':'')+plain,Run=run.charAt(0).toUpperCase()+run.slice(1),short=(/tidal pool$/.test(b.name.replace(/,.*/,''))?'the ':'')+b.name.replace(/,.*/,''),kind=b.t==='pool'?'tidal pool':'beach',[hub,coast,on]=COAST[b.r],f=b.f;
   const am=calm(b,SUMMER,[0]),pm=calm(b,SUMMER,[2]),order=[...ALL].sort((p,q)=>calm(b,[q])-calm(b,[p])),rank=rankOf(b);
   const warm=[...ALL].sort((p,q)=>seaOf(b,q)-seaOf(b,p));
-  const yes=f[0]<=.4?`Yes. ${esc(Run)} is well sheltered from the <a href="/south-easter">south-easter</a>, Cape Town’s summer wind.`
-    :f[0]<=.7?`Partly. ${esc(Run)} gets some protection from the <a href="/south-easter">south-easter</a>, Cape Town’s summer wind, but not all of it.`
-    :`Not from the <a href="/south-easter">south-easter</a>, Cape Town’s summer wind.`+(f[2]<=.45?' It’s calmer in a north-wester, which mostly blows in winter.':Math.min(...f)>=.7?' It’s open to the wind from most sides, so pick a still day.':'');
+  const wind=b.r==='West Coast'?'the strong summer wind':'Cape Town’s summer wind';
+  const yes=f[0]<=.4?`Yes. ${esc(Run)} is well sheltered from the <a href="/south-easter">south-easter</a>, ${wind}.`
+    :f[0]<=.7?`Partly. ${esc(Run)} gets some protection from the <a href="/south-easter">south-easter</a>, ${wind}, but not all of it.`
+    :`Not from the <a href="/south-easter">south-easter</a>, ${wind}.`+(f[2]<=.45?' It’s calmer in a north-wester, which mostly blows in winter.':Math.min(...f)>=.7?' It’s open to the wind from most sides, so pick a still day.':'');
   const when=`In summer (December to February), ${esc(run)} was calm and dry ${often(am)} in the morning, from 8am to 11am`+(pm<.03?', and almost never in the afternoon, from 2pm to 6pm.':am-pm>=.1?`, but only ${pc(Math.max(pm,.05))}% of the time in the afternoon, from 2pm to 6pm.`:`, and ${often(pm)} in the afternoon, from 2pm to 6pm.`)+
     ` Over the whole year, ${months(order.slice(0,2))} are its calmest months.`+(rank<=10?` It’s one of the ten <a href="/calmest-beaches">calmest beaches and pools</a> we cover in summer.`:rank<=25?` It’s in the top 25 of our <a href="/calmest-beaches">calmest beaches and pools</a> in summer.`:rank>BEACHES.length-25?` In summer it’s among the windier places on our <a href="/calmest-beaches">list of ${BEACHES.length}</a>.`:'');
-  const sea=`The <a href="/water-temperature">sea here</a> is warmest in ${MONTH[warm[0]]}, at about ${Math.round(seaOf(b,warm[0]))}°C, and coldest in ${MONTH[warm[11]]}, at about ${Math.round(seaOf(b,warm[11]))}°C.`+(b.r==='Atlantic'&&dip(b)<130?` The south-easter brings up cold water, so on some summer days it drops to ${Math.round(dip(b)/10)}°C or less.`:'');
+  const sea=b.still?'We don’t show waves or <a href="/water-temperature">sea temperature</a> here, because the sea forecast only covers open water.':`The <a href="/water-temperature">sea here</a> is warmest in ${MONTH[warm[0]]}, at about ${Math.round(seaOf(b,warm[0]))}°C, and coldest in ${MONTH[warm[11]]}, at about ${Math.round(seaOf(b,warm[11]))}°C.`+(b.r==='Atlantic'&&dip(b)<130?` The south-easter brings up cold water, so on some summer days it drops to ${Math.round(dip(b)/10)}°C or less.`:'');
   const facts=[];
   if(x.l===1)facts.push('<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> 10am to 6pm on the City’s 2026/27 schedule. Swim between the flags.');
   if(x.l===2)facts.push('<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> patrols from 10am to 6pm on the City’s 2026/27 schedule, but there’s no marked swimming area.');
   if(x.l===0){const [o,d]=nearest(b,guard,1)[0];facts.push(`<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> none on the City’s 2026/27 schedule. The nearest are at ${link(o,bare(o))}, ${dist(d)} away.`)}
+  if(x.lg)facts.push(`<b>Lifeguards:</b> ${esc(x.lg.charAt(0).toLowerCase()+x.lg.slice(1))}`);
   if(x.b)facts.push(`<b><a href="/blue-flag-beaches">Blue Flag</a>:</b> ${x.b===1?'yes, for the 2026/27 season.':'a pilot site for 2026/27, working towards full status.'}`);
   if(x.p)facts.push(`<b>Facilities:</b> ${list3([...x.p].map(c=>FAC[c]))}.`);
   if(x.d)facts.push(`<b><a href="/dog-friendly-beaches">Dogs</a>:</b> ${esc(x.d)}`);
@@ -150,9 +152,9 @@ ${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back
 <section class="card"><h2>Near ${esc(short)}</h2><ul class="plain near">${nearest(b,()=>true,8).map(([o,d])=>`<li>${link(o)} <span>${dist(d)}</span></li>`).join('')}</ul><p class="fine">Distances are in a straight line, so the drive can be longer.</p><p><a href="/">All beaches</a> › <a href="/${hub}">${coast}</a></p></section>
 ${footer}
 </div>`;
-  const lv=level(f[0])[0].toLowerCase(),title=b.t==='pool'?`${nm} today: wind, waves & low tide`:`${nm} weather today: wind & sea temperature`;
+  const lv=level(f[0])[0].toLowerCase(),title=b.t==='pool'?`${nm} today: wind, waves & low tide`:`${nm} weather today: wind & ${b.still?'low tide':'sea temperature'}`;
   page(b.id,{title:title.length>50?title:title+' | beachday',cls:'is-beach',view,
-    desc:`Is ${nm} windy today? Weather hour by hour: wind, rain, sea temperature, waves and low tide. ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} a south-easter and calmest in ${months(order.slice(0,2))}.`,
+    desc:`Is ${nm} windy today? Weather hour by hour: wind, rain${b.still?'':', sea temperature, waves'} and low tide. ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} a south-easter and calmest in ${months(order.slice(0,2))}.`,
     ld:[trail([['Cape Town beaches','/'],[coast,'/'+hub],[nm,'/'+b.id]]),
       {'@type':b.t==='pool'?['PublicSwimmingPool','TouristAttraction']:['Beach','TouristAttraction'],'@id':SITE+'/'+b.id+'#place',name:nm,...(b.name!==nm&&{alternateName:b.name}),url:SITE+'/'+b.id,description:x.i,geo:{'@type':'GeoCoordinates',latitude:b.lat,longitude:b.lon},address:{'@type':'PostalAddress',addressLocality:x.a,addressRegion:'Western Cape',addressCountry:'ZA'},
         ...(x.fee?{isAccessibleForFree:false}:x.l!=null&&b.id!=='millers-point-pool'&&{isAccessibleForFree:true}),
@@ -173,7 +175,7 @@ ${live('wind',{},'<div><b>Loading the forecast…</b><small>&nbsp;</small></div>
 <div class="post">
 <div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:var(--w)"></i>Rain</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
 <button type="button" class="abar" data-al=""><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
-<div class="chips" id="chips" role="group" aria-label="Coast">${['All','Atlantic','False Bay','Table Bay','Overberg','Tidal pools'].map((r,i)=>`<button type="button" aria-pressed="${!i}" data-r="${r}">${r}</button>`).join('')}</div>
+<div class="chips" id="chips" role="group" aria-label="Coast">${['All','Atlantic','False Bay','Table Bay','West Coast','Overberg','Tidal pools'].map((r,i)=>`<button type="button" aria-pressed="${!i}" data-r="${r}">${r}</button>`).join('')}</div>
 ${live('list',{},wait,' list')}
 <section class="card"><h2>Find the right beach for the wind</h2><p>Cape Town’s mountains split the wind, so Clifton can be calm while Blouberg, half an hour away, is full of kites. beachday takes the hourly weather forecast, works out how sheltered each beach is from that wind and ranks them, so you can pick one before you pack the car.</p><ul class="plain">${GUIDES.filter(g=>g.tease).map(g=>`<li><a href="/${g.slug}"><b>${esc(g.nav)}</b></a><br>${esc(g.tease)}</li>`).join('')}</ul></section>
 ${directory}

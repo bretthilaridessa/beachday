@@ -2,7 +2,8 @@
 // branch with its own copy of this file: when anything here changes, copy it across to that branch too.
 // id: the beach's address. t:'pool' for tidal pools. r: coast. name: short name. full: name for headings and Google.
 // c: [forecast square, stretch of sea], numbers from AIR and SEA below. f: how much of the wind gets through for each
-// direction (0 none, 1 all of it), in the same order as why.
+// direction (0 none, 1 all of it), in the same order as why. still:1 for lagoons and closed bays: the sea forecast is for
+// open water, so only its tides are used there.
 globalThis.BD=(()=>{
 const BEACHES = [
  {id:'big-bay',r:'Table Bay',name:'Big Bay',full:'Big Bay Beach',lat:-33.7929,lon:18.4555,c:[0,0],f:[.9,.8,1],why:['Open beach, the south-easter blows hard here','Open beach','Faces straight into it']},
@@ -78,6 +79,21 @@ const BEACHES = [
  {id:'harmony-park-pool',t:'pool',r:'False Bay',name:'Harmony Park tidal pool',lat:-34.1396,lon:18.8458,c:[6,8],f:[.9,.8,.5],why:['The south-easter blows hard here','Only some shelter','Blows offshore, so the pool is calmer']},
  {id:'sparks-bay-pool',t:'pool',r:'False Bay',name:'Spark\u2019s Bay tidal pool',lat:-34.2478,lon:18.8542,c:[7,9],f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
  {id:'dappat-se-gat',r:'False Bay',name:'Dappat se Gat',full:'Dappat se Gat Beach',lat:-34.2262,lon:18.8405,c:[7,9],f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
+ {id:'yzerfontein',r:'West Coast',name:'Yzerfontein',full:'Yzerfontein Main Beach',lat:-33.3411,lon:18.1606,c:[19,27],f:[.8,.75,1],why:['Blows across from the land, with little to slow it','The headland and harbour shelter the southern end','Faces straight into it']},
+ {id:'pearl-bay',r:'West Coast',name:'Pearl Bay, Yzerfontein',full:'Pearl Bay Beach, Yzerfontein',lat:-33.3572,lon:18.1546,c:[19,27],f:[.8,1,.5],why:['Blows along the beach','Faces straight into it','The village and headland shelter it']},
+ {id:'tsaarsbank',r:'West Coast',name:'Tsaarsbank (16 Mile Beach)',full:'Tsaarsbank Beach',lat:-33.1489,lon:18.0061,c:[20,28],f:[.95,1,.6],why:['Long open beach, no shelter','Faces straight into it','The hills behind give some shelter']},
+ {id:'kraalbaai',r:'West Coast',name:'Kraalbaai',full:'Kraalbaai Beach',lat:-33.1437,lon:18.0242,c:[21,28],still:1,f:[.6,.5,.5],why:['Tucked into the corner of a small bay','The peninsula behind blocks much of it','The peninsula behind blocks much of it']},
+ {id:'preekstoel',r:'West Coast',name:'Preekstoel, Langebaan Lagoon',full:'Preekstoel Beach, Langebaan Lagoon',lat:-33.1466,lon:18.029,c:[21,28],still:1,f:[.7,.5,.65],why:['Partly sheltered by the dunes','The peninsula behind blocks much of it','Partly sheltered by Kraalbaai']},
+ {id:'langebaan',r:'West Coast',name:'Langebaan',full:'Langebaan Main Beach',lat:-33.0923,lon:18.0299,c:[21,28],still:1,f:[.75,1,.9],why:['The town slows it a little','Blows straight in off the lagoon','Open to it']},
+ {id:'shark-bay',r:'West Coast',name:'Shark Bay, Langebaan',full:'Shark Bay Beach, Langebaan',lat:-33.1139,lon:18.046,c:[21,28],still:1,f:[.9,1,.6],why:['Open lagoon shore, no shelter','Faces straight into it','The hill at Langebaan gives some shelter']},
+ {id:'leentjiesklip',r:'West Coast',name:'Leentjiesklip, Langebaan',full:'Leentjiesklip Beach, Langebaan',lat:-33.0662,lon:18.0408,c:[22,29],still:1,f:[.75,1,.9],why:['Partly slowed by the land behind','Faces straight into it','Open to it across the bay']},
+ {id:'hoedjiesbaai',r:'West Coast',name:'Hoedjiesbaai, Saldanha',full:'Hoedjiesbaai Beach, Saldanha',lat:-33.0059,lon:17.9462,c:[22,29],still:1,f:[.9,.5,.4],why:['Blows straight in across the bay','The town and hills behind shelter it','The town and hills behind shelter it']},
+ {id:'tabakbaai',r:'West Coast',name:'Tabakbaai, Saldanha',full:'Tabakbaai Beach, Saldanha',lat:-33.0122,lon:17.9034,c:[22,29],f:[.8,1,.75],why:['Blows off the land, with little to slow it','Faces straight into it','Some shelter from the northern point']},
+ {id:'jacobsbaai',r:'West Coast',name:'Jacobsbaai',full:'Jacobsbaai Beach',lat:-32.9641,lon:17.8869,c:[23,30],f:[.7,.85,.6],why:['The small bay gives some shelter','The bay opens towards it','Rocks and dunes give some shelter']},
+ {id:'trekoskraal',r:'West Coast',name:'Trekoskraal',full:'Trekoskraal Beach',lat:-32.8842,lon:17.88,c:[23,31],f:[.8,.65,1],why:['Open country behind, little to slow it','The headland shelters the southern corner','Faces straight into it']},
+ {id:'tietiesbaai',r:'West Coast',name:'Tietiesbaai',full:'Tietiesbaai Beach',lat:-32.839,lon:17.8616,c:[24,31],f:[.65,.9,.6],why:['Granite boulders give some shelter','The cove opens towards it','Granite boulders give some shelter']},
+ {id:'bekbaai',r:'West Coast',name:'Bekbaai, Paternoster',full:'Bekbaai Beach, Paternoster',lat:-32.8107,lon:17.8822,c:[24,32],f:[.75,.7,1],why:['Blows off the land, so the sea is flatter than the wind feels','Partly sheltered by the land to the south','Faces straight into it']},
+ {id:'paternoster',r:'West Coast',name:'Paternoster',full:'Paternoster Beach',lat:-32.8077,lon:17.8902,c:[24,32],f:[.75,.6,1],why:['The village slows it a little','The village and point give some shelter','Faces straight into it']},
  {id:'pringle-bay',r:'Overberg',name:'Pringle Bay',full:'Pringle Bay Beach',lat:-34.3426,lon:18.8288,c:[13,17],f:[.6,1,.6],why:['Hangklip gives some shelter','Faces straight into it','Partly sheltered']},
  {id:'bettys-bay',r:'Overberg',name:'Silversands, Betty\u2019s Bay',full:'Silversands Beach, Betty\u2019s Bay',lat:-34.3709,lon:18.8665,c:[13,18],f:[.9,.9,.6],why:['Open beach, little shelter','Open to the swell','Partly sheltered']},
  {id:'kleinmond',r:'Overberg',name:'Kleinmond Beach',lat:-34.3462,lon:19.025,c:[14,19],f:[.9,.8,.6],why:['Open beach, little shelter','Only some shelter','Blows offshore, so it is calmer']},
@@ -124,8 +140,8 @@ function rateHour(b,x,i){
 // The forecast is read once per square and once per stretch of sea, and shared by every beach in it. That keeps the
 // download small and the number of calls low. The sea is read a little way out, because close to the shore around
 // Fish Hoek and Simon’s Town the nearest reading is on the Atlantic side of the peninsula.
-const AIR=[[-33.7929,18.4555],[-33.8791,18.4862],[-33.9237,18.3776],[-34.0459,18.3546],[-34.1751,18.3485],[-34.1077,18.4699],[-34.119,18.8275],[-34.1656,18.8588],[-34.2571,18.3823],[-33.7251,18.4413],[-34.0758,18.6184],[-34.074,18.6751],[-33.8944,18.4816],[-34.3426,18.8288],[-34.3462,19.025],[-34.4191,19.1805],[-34.5454,19.378],[-34.6183,19.3527],[-33.5873,18.36]];
-const SEA=[[-33.7929,18.4555],[-33.8791,18.4862],[-33.9237,18.3776],[-34.0081,18.341],[-34.113,18.3535],[-34.1751,18.3485],[-34.13,18.49],[-34.2,18.54],[-34.119,18.8275],[-34.1656,18.8588],[-34.1418,18.3225],[-34.2571,18.3823],[-34.3546,18.482],[-34.0758,18.6184],[-34.0868,18.5580],[-34.074,18.6751],[-34.28,18.53],[-34.3426,18.8288],[-34.3709,18.8665],[-34.3462,19.025],[-34.4191,19.1805],[-34.4189,19.1631],[-34.4144,19.2504],[-34.5454,19.378],[-34.6071,19.3294],[-34.6617,19.4745],[-33.5873,18.36]];
+const AIR=[[-33.7929,18.4555],[-33.8791,18.4862],[-33.9237,18.3776],[-34.0459,18.3546],[-34.1751,18.3485],[-34.1077,18.4699],[-34.119,18.8275],[-34.1656,18.8588],[-34.2571,18.3823],[-33.7251,18.4413],[-34.0758,18.6184],[-34.074,18.6751],[-33.8944,18.4816],[-34.3426,18.8288],[-34.3462,19.025],[-34.4191,19.1805],[-34.5454,19.378],[-34.6183,19.3527],[-33.5873,18.36],[-33.3411,18.1606],[-33.1489,18.0061],[-33.1,18.1],[-33.0059,17.9462],[-32.9641,17.8869],[-32.8077,17.8902]];
+const SEA=[[-33.7929,18.4555],[-33.8791,18.4862],[-33.9237,18.3776],[-34.0081,18.341],[-34.113,18.3535],[-34.1751,18.3485],[-34.13,18.49],[-34.2,18.54],[-34.119,18.8275],[-34.1656,18.8588],[-34.1418,18.3225],[-34.2571,18.3823],[-34.3546,18.482],[-34.0758,18.6184],[-34.0868,18.5580],[-34.074,18.6751],[-34.28,18.53],[-34.3426,18.8288],[-34.3709,18.8665],[-34.3462,19.025],[-34.4191,19.1805],[-34.4189,19.1631],[-34.4144,19.2504],[-34.5454,19.378],[-34.6071,19.3294],[-34.6617,19.4745],[-33.5873,18.36],[-33.3411,18.1606],[-33.17,17.98],[-33.03,17.87],[-32.9641,17.875],[-32.875,17.875],[-32.7917,17.875]];
 // A beach added without c uses the readings of the nearest beach that has them
 BEACHES.forEach(b=>{if(!b.c)b.c=BEACHES.filter(o=>o.c).sort((x,y)=>Math.hypot(x.lat-b.lat,x.lon-b.lon)-Math.hypot(y.lat-b.lat,y.lon-b.lon))[0].c});
 const AIR_VARS=['wind_speed_10m','wind_gusts_10m','wind_direction_10m','precipitation','precipitation_probability','temperature_2m','uv_index'],SEA_VARS=['wave_height','sea_surface_temperature','sea_level_height_msl'];
@@ -139,7 +155,8 @@ const thin=(h,vars)=>vars.map(v=>{const a=h&&h[v],o=[];for(let d=0;d<DAYS;d++)fo
 const many=x=>x?(Array.isArray(x)?x:[x]):[];
 const pack=(f,m)=>{f=many(f);m=many(m);return {d:f[0].hourly.time[0].slice(0,10),s:f[0].daily.sunset.map(x=>x.slice(11,16)),w:f.map(x=>thin(x.hourly,AIR_VARS)),m:m.length===SEA.length?m.map(x=>thin(x.hourly,SEA_VARS)):[]}};
 const named=(a,vars)=>a?Object.fromEntries(vars.map((v,i)=>[v,a[i]])):null;
-const unpack=(c,today)=>{const w=c.w.map(a=>named(a,AIR_VARS)),m=c.m.map(a=>named(a,SEA_VARS));return {date:c.d,off:Math.max(0,Math.round((Date.parse(today||c.d)-Date.parse(c.d))/864e5)),sunset:c.s,b:BEACHES.map(b=>({...w[b.c[0]],marine:m[b.c[1]]||null}))}};
+const seaAt=(m,b)=>!m?null:b.still?{...m,wave_height:m.wave_height.map(()=>null),sea_surface_temperature:m.wave_height.map(()=>null)}:m;
+const unpack=(c,today)=>{const w=c.w.map(a=>named(a,AIR_VARS)),m=c.m.map(a=>named(a,SEA_VARS));return {date:c.d,off:Math.max(0,Math.round((Date.parse(today||c.d)-Date.parse(c.d))/864e5)),sunset:c.s,b:BEACHES.map(b=>({...w[b.c[0]],marine:seaAt(m[b.c[1]],b)}))}};
 const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','South-wester','Westerly','North-wester'];
 const windName=d=>WNAME[Math.round(d/45)%8];
 return {BEACHES,rateHour,windName,sector,AIR,SEA,squares:k=>k?SEA:AIR,forecastUrls,pack,unpack,FIRST_HOUR,DAY_HOURS,DAYS};
@@ -181,7 +198,7 @@ function days(D,S,bi){
     return '<button type="button" aria-pressed="'+(d===S.day)+'" data-d="'+d+'"><b>'+nm+'</b><span>'+t.getUTCDate()+' '+MONTHS[t.getUTCMonth()]+'</span>'+(hi==null?'':'<span class="hi">max '+hi+'°</span>')+bar+'</button>'}).join('')+'</div>';
 }
 // The average over the Cape Town beaches
-const CITY=BEACHES.map((b,i)=>b.r==='Overberg'?-1:i).filter(i=>i>=0);
+const CITY=BEACHES.map((b,i)=>b.r==='Overberg'||b.r==='West Coast'?-1:i).filter(i=>i>=0);
 const mean=(D,day,h)=>{const i=idx(D,day,h);return CITY.reduce((a,bi)=>a+D.b[bi].wind_speed_10m[i],0)/CITY.length};
 function wind(D,S){
   const i=idx(D,S.day,S.hour),sp=Math.round(mean(D,S.day,S.hour)),dir=D.b[byId.get('camps-bay')].wind_direction_10m[i];
@@ -273,7 +290,7 @@ function instead(D,S,o){
 }
 
 // Wind by area, before any shelter: for the wind page
-const AREAS=[['Sea Point to Llandudno','camps-bay'],['Hout Bay to Kommetjie','hout-bay'],['Milnerton','milnerton'],['Blouberg','bloubergstrand'],['Muizenberg to Kalk Bay','muizenberg'],['Fish Hoek to Simon’s Town','fish-hoek'],['Strandfontein to Monwabisi','strandfontein'],['Strand to Gordon’s Bay','strand'],['Cape Point','buffels-bay'],['Hermanus','grotto']];
+const AREAS=[['Sea Point to Llandudno','camps-bay'],['Hout Bay to Kommetjie','hout-bay'],['Milnerton','milnerton'],['Blouberg','bloubergstrand'],['Muizenberg to Kalk Bay','muizenberg'],['Fish Hoek to Simon’s Town','fish-hoek'],['Strandfontein to Monwabisi','strandfontein'],['Strand to Gordon’s Bay','strand'],['Cape Point','buffels-bay'],['Langebaan','langebaan'],['Hermanus','grotto']];
 const tone=v=>v<15?'g':v<30?'a':'r';
 function windy(D,S){
   const rows=AREAS.map(([n,id])=>{const x=D.b[byId.get(id)];return '<tr><th scope="row"><a href="/'+id+'">'+n+'</a></th>'+HOURS.filter(h=>h%2===0).map(h=>{const v=Math.round(x.wind_speed_10m[idx(D,S.day,h)]),c=COL[tone(v)];return '<td style="background:'+c[0]+';color:'+c[1]+'">'+v+'</td>'}).join('')+'</tr>'}).join('');
@@ -286,7 +303,7 @@ function windy(D,S){
     '<div class="scroll"><table class="grid"><caption>Forecast wind '+dayWord(D,S.day)+' in km/h, before any shelter</caption><thead><tr><th scope="col">Area</th>'+HOURS.filter(h=>h%2===0).map(h=>'<th scope="col">'+hourName(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 // Sea temperature by stretch of coast: for the water temperature page
-const SEAS=[['Blouberg and Melkbosstrand','bloubergstrand'],['Milnerton to Sea Point','rocklands'],['Clifton and Camps Bay','clifton-4th'],['Llandudno and Hout Bay','llandudno'],['Noordhoek and Kommetjie','noordhoek'],['Scarborough','scarborough'],['Cape Point, False Bay side','buffels-bay'],['Simon’s Town and Boulders','boulders'],['Muizenberg to Fish Hoek','muizenberg'],['Strandfontein','strandfontein'],['Strand','strand'],['Gordon’s Bay','bikini-beach'],['Hermanus','grotto'],['Gansbaai','gansbaai-pool']];
+const SEAS=[['Paternoster','paternoster'],['Yzerfontein','yzerfontein'],['Blouberg and Melkbosstrand','bloubergstrand'],['Milnerton to Sea Point','rocklands'],['Clifton and Camps Bay','clifton-4th'],['Llandudno and Hout Bay','llandudno'],['Noordhoek and Kommetjie','noordhoek'],['Scarborough','scarborough'],['Cape Point, False Bay side','buffels-bay'],['Simon’s Town and Boulders','boulders'],['Muizenberg to Fish Hoek','muizenberg'],['Strandfontein','strandfontein'],['Strand','strand'],['Gordon’s Bay','bikini-beach'],['Hermanus','grotto'],['Gansbaai','gansbaai-pool']];
 function sea(D,S){
   const val=(id,d)=>{const m=D.b[byId.get(id)].marine;return m?m.sea_surface_temperature[idx(D,d,12)]:null};
   const now=SEAS.map(([n,id])=>({n,id,v:[0,1,2,3].map(d=>val(id,d))})).filter(o=>o.v[0]!=null);
@@ -316,14 +333,14 @@ const S={...start(),region:'All'};
 let D=null,loadedAt=0,touched=false;
 
 async function load(){
-  const key='bd-c1',today=clock().date;
+  const key='bd-c2',today=clock().date;
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&c.d.d===today){loadedAt=c.t;return unpack(c.d,today)}}catch(e){}
   // The forecast comes from beachday's own service, shared by all visitors. If that fails, ask Open-Meteo directly
   let c;
   try{const r=await fetch(FORECAST_URL);if(!r.ok)throw 0;c=await r.json();if(c.w.length!==squares(0).length)throw 0}
   catch(e){const u=forecastUrls(),[f,m]=await Promise.all([fetch(u[0]).then(r=>r.json()),fetch(u[1]).then(r=>r.json()).catch(()=>null)]);c=pack(f,m)}
   loadedAt=Date.now();
-  try{localStorage.setItem(key,JSON.stringify({t:loadedAt,d:c}));localStorage.removeItem('bd-cache-v8')}catch(e){}
+  try{localStorage.setItem(key,JSON.stringify({t:loadedAt,d:c}));localStorage.removeItem('bd-c1')}catch(e){}
   return unpack(c,today);
 }
 // Redraw everything that depends on the day, the hour or the forecast
@@ -350,7 +367,7 @@ const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createEl
 const beachId=()=>$('.live[data-k=beach]')?.dataset.id||'';
 const guideIds=()=>{const e=$('.live[data-ids]');return e?new Set(e.dataset.ids.split(' ')):null};
 // The city itself: the far ends of the coast would make everything else tiny
-const city=b=>b.r!=='Overberg'&&b.id!=='silwerstroomstrand';
+const city=b=>b.r!=='Overberg'&&b.r!=='West Coast'&&b.id!=='silwerstroomstrand';
 const homeBounds=()=>L.latLngBounds(BEACHES.filter(city).map(b=>[b.lat,b.lon]));
 async function needMap(){
   if(wanted)return;wanted=true;
@@ -494,7 +511,7 @@ function renderPicks(){
   $('#alN').textContent=picks.length+' of '+MAX_ALERTS;
   $('#alP').innerHTML=picks.map(id=>'<li>'+nameOf(id)+'<button type="button" data-x="'+id+'" aria-label="Remove '+nameOf(id)+'">×</button></li>').join('');
   $('#alS').disabled=full;
-  $('#alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
+  $('#alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','West Coast','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
 }
 function addPick(id){if(id&&!picks.includes(id)&&picks.length<MAX_ALERTS)picks.push(id);$('#alE1').textContent='';renderPicks()}
 function openAlerts(id){

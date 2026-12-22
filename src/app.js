@@ -11,14 +11,14 @@ const S={...start(),region:'All'};
 let D=null,loadedAt=0,touched=false;
 
 async function load(){
-  const key='bd-c1',today=clock().date;
+  const key='bd-c2',today=clock().date;
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&c.d.d===today){loadedAt=c.t;return unpack(c.d,today)}}catch(e){}
   // The forecast comes from beachday's own service, shared by all visitors. If that fails, ask Open-Meteo directly
   let c;
   try{const r=await fetch(FORECAST_URL);if(!r.ok)throw 0;c=await r.json();if(c.w.length!==squares(0).length)throw 0}
   catch(e){const u=forecastUrls(),[f,m]=await Promise.all([fetch(u[0]).then(r=>r.json()),fetch(u[1]).then(r=>r.json()).catch(()=>null)]);c=pack(f,m)}
   loadedAt=Date.now();
-  try{localStorage.setItem(key,JSON.stringify({t:loadedAt,d:c}));localStorage.removeItem('bd-cache-v8')}catch(e){}
+  try{localStorage.setItem(key,JSON.stringify({t:loadedAt,d:c}));localStorage.removeItem('bd-c1')}catch(e){}
   return unpack(c,today);
 }
 // Redraw everything that depends on the day, the hour or the forecast
@@ -45,7 +45,7 @@ const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createEl
 const beachId=()=>$('.live[data-k=beach]')?.dataset.id||'';
 const guideIds=()=>{const e=$('.live[data-ids]');return e?new Set(e.dataset.ids.split(' ')):null};
 // The city itself: the far ends of the coast would make everything else tiny
-const city=b=>b.r!=='Overberg'&&b.id!=='silwerstroomstrand';
+const city=b=>b.r!=='Overberg'&&b.r!=='West Coast'&&b.id!=='silwerstroomstrand';
 const homeBounds=()=>L.latLngBounds(BEACHES.filter(city).map(b=>[b.lat,b.lon]));
 async function needMap(){
   if(wanted)return;wanted=true;
@@ -189,7 +189,7 @@ function renderPicks(){
   $('#alN').textContent=picks.length+' of '+MAX_ALERTS;
   $('#alP').innerHTML=picks.map(id=>'<li>'+nameOf(id)+'<button type="button" data-x="'+id+'" aria-label="Remove '+nameOf(id)+'">×</button></li>').join('');
   $('#alS').disabled=full;
-  $('#alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
+  $('#alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','West Coast','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
 }
 function addPick(id){if(id&&!picks.includes(id)&&picks.length<MAX_ALERTS)picks.push(id);$('#alE1').textContent='';renderPicks()}
 function openAlerts(id){
