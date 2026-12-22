@@ -1,4 +1,5 @@
 // beachday alerts: sign-ups, confirmations and the evening email.
+// beaches.js version: 0107d23a (set by tools/pages.mjs, so this service rebuilds when the ratings change)
 import '../beaches.js';
 const {BEACHES,rateHour,windName}=globalThis.BD;
 const MAX=3,MAX_PRO=20,MIN_HOURS=3,FIRST=8,LAST=18;
