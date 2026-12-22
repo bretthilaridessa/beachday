@@ -99,8 +99,10 @@ function rateHour(b,x,i){
   // Rain is reported for the hour before each timestamp, so the hour starting at i is at i+1
   const at=a=>a?(a[i+1]??a[i]??0):0,mm=at(x.precipitation),pp=at(x.precipitation_probability);
   const wet=mm>=.2||pp>=60;
-  const k=wet?'w':(sp<8||eff<14)?'g':eff<26?'a':'r';
-  return {k,pp,sp:Math.round(sp),gu:Math.round(gu),dir,s,why:b.why[s],eff};
+  // Shelter can't be trusted in gale-force gusts: from 60 km/h no beach is calm, and from 90 km/h every beach is windy
+  const dry=(sp<8||eff<14)?'g':eff<26?'a':'r',safe=gu>=90?'r':gu>=60&&dry==='g'?'a':dry;
+  const k=wet?'w':safe;
+  return {k,gusty:!wet&&safe!==dry,pp,sp:Math.round(sp),gu:Math.round(gu),dir,s,why:b.why[s],eff};
 }
 const WNAME=['Northerly','North-easter','Easterly','South-easter','Southerly','South-wester','Westerly','North-wester'];
 const windName=d=>WNAME[Math.round(d/45)%8];
