@@ -48,12 +48,12 @@ function ranked(D,S,keep){
   return {R,allWet};
 }
 // The same answer in a sentence, for people who want it quickly
-function answer(R,allWet,when){
+function answer(R,allWet,when,all){
   if(allWet)return '';
   const nm=a=>list3(a.map(r=>esc(r.b.name.replace(/,.*/,'')))),calm=R.filter(r=>r.k==='g'),windy=R.filter(r=>r.k==='r');
   const top=(calm.length?calm:R.filter(r=>r.k==='a')).slice(0,3);
   if(!top.length)return '';
-  const first=calm.length?(calm.length>3?calm.length+' beaches look calm '+when+', including '+nm(top):calm.length===1?nm(top)+' looks calm '+when:nm(top)+' look calm '+when):'No beach is fully calm '+when+'. The most sheltered '+(top.length>1?'are ':'is ')+nm(top);
+  const first=calm.length?(calm.length>3?calm.length+(all?' beaches':' of these')+' look calm '+when+', including '+nm(top):calm.length===1?nm(top)+' looks calm '+when:nm(top)+' look calm '+when):(all?'No beach':'None of these')+' is fully calm '+when+'. The most sheltered '+(top.length>1?'are ':'is ')+nm(top);
   return '<p class="ans">'+first+'.'+(windy.length?' It’s windy at '+(windy.length>3?windy.length+' others.':nm(windy)+'.'):'')+'</p>';
 }
 // o: ids to include, region, how many to show, a heading
@@ -61,7 +61,7 @@ function list(D,S,o={}){
   const ids=o.ids&&new Set(o.ids),{R,allWet}=ranked(D,S,b=>ids?ids.has(b.id):inRegion(b,o.region));
   const when=dayWord(D,S.day)+' at '+hourName(S.hour),what=o.what||(o.region==='Tidal pools'?'tidal pools':'beaches');
   // When every beach is wet, say so instead of calling them the best, and list the least rainy first
-  return (allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="ans">Least rainy first. Try another time or day.</p>':'<h2>Best '+what+' '+when+'</h2>'+answer(R,allWet,when))+R.slice(0,o.n||(S.more||R.length<26?R.length:20)).map((r,n)=>row(r,n+1,o.region==='Tidal pools'||what==='tidal pools')).join('')+
+  return (allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="ans">Least rainy first. Try another time or day.</p>':'<h2>Best '+what+' '+when+'</h2>'+answer(R,allWet,when,what==='beaches'))+R.slice(0,o.n||(S.more||R.length<26?R.length:20)).map((r,n)=>row(r,n+1,o.region==='Tidal pools'||what==='tidal pools')).join('')+
     (!o.n&&!S.more&&R.length>25?'<button type="button" class="all" data-more>Show all '+R.length+'</button>':'');
 }
 
