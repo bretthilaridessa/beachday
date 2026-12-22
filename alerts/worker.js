@@ -160,7 +160,7 @@ async function owner(env,url){
   await setup(env);
   return {id,row:await env.DB.prepare('SELECT email,beaches,plan,rules,pro_until,pf_token,pf_kind FROM subscribers WHERE id=?').bind(id).first()};
 }
-const REGIONS=['Atlantic','False Bay','Table Bay','Overberg'];
+const REGIONS=['Atlantic','False Bay','Table Bay','West Coast','Overberg'];
 const byRegion=r=>BEACHES.filter(b=>b.r===r).sort((a,b)=>a.name.localeCompare(b.name));
 const sel=(name,label,opts,val)=>`<div><label for="${name}">${label}</label><select id="${name}" name="${name}">`+opts.map(([v,t])=>`<option value="${v}"${String(v)===String(val??'')?' selected':''}>${esc(t)}</option>`).join('')+'</select></div>';
 const box=(name,value,label,on)=>`<label class="ck"><input type="checkbox" name="${name}" value="${value}"${on?' checked':''}> ${esc(label)}</label>`;
@@ -327,7 +327,7 @@ async function conditions(req,env,ctx){
   const site=new URL(env.SITE),origin=req.headers.get('origin')||'';
   let ours=false;try{ours=/(^|\.)beachday\.(co\.za|pages\.dev)$/.test(new URL(origin).hostname)}catch{}
   const send=body=>new Response(body,{headers:{'access-control-allow-origin':ours?origin:site.origin,vary:'Origin','content-type':'application/json','cache-control':'public, max-age=300'}});
-  const cache=caches.default,slot=Math.floor(Date.now()/(CONDITIONS_LIFE*1e3)),key=n=>new Request('https://forecast.cache/conditions/'+n);
+  const cache=caches.default,slot=Math.floor(Date.now()/(CONDITIONS_LIFE*1e3)),key=n=>new Request('https://forecast.cache/conditions2/'+n);
   const read=n=>cache.match(key(n)).then(r=>r&&r.text()).catch(()=>null);
   let body=await read(slot);
   if(body)return send(body);
@@ -395,7 +395,7 @@ async function forecast(env,list,days=3){
     // The sea is read at the point set for each beach, on the right side of the peninsula
     get(om(env,'marine-api','marine',at(list.map(b=>SEA_AT[b.c[1]]))+'&hourly='+SEA),'Sea').catch(e=>{console.error(e);return []})
   ]);
-  return new Map(list.map((b,i)=>[b.id,{hourly:w[i].hourly,daily:w[i].daily,marine:m[i]?.hourly}]));
+  return new Map(list.map((b,i)=>[b.id,{hourly:w[i].hourly,daily:w[i].daily,marine:b.still&&m[i]?.hourly?{time:m[i].hourly.time,sea_level_height_msl:m[i].hourly.sea_level_height_msl}:m[i]?.hourly}]));
 }
 async function evening(env,now){
   if(!env.BASE_URL)throw new Error('BASE_URL is not set');
