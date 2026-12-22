@@ -1,396 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lagoon Beach wind today: is it calm? · beachday</title>
-<meta name="description" content="Is Lagoon Beach windy today? Hour-by-hour wind on the beach, with shelter from the south-easter, water temperature, UV, waves and tides. Little shelter.">
+<title>Lagoon Beach wind today &amp; water temperature | beachday</title>
+<meta name="description" content="Is Lagoon Beach windy today? See the wind hour by hour, sea temperature, waves and low tide. It’s quite exposed in a south-easter and calmest in May and July.">
+<link rel="canonical" href="https://beachday.co.za/lagoon-beach">
+<meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="#0E6E78">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="beachday">
-<meta property="og:title" content="Lagoon Beach wind today: is it calm? · beachday">
-<meta property="og:description" content="Is Lagoon Beach windy today? Hour-by-hour wind on the beach, with shelter from the south-easter, water temperature, UV, waves and tides. Little shelter.">
-<meta property="og:url" content="https://beachday.co.za/lagoon-beach">
+<meta property="og:site_name" content="beachday">
 <meta property="og:type" content="website">
+<meta property="og:title" content="Lagoon Beach wind today &amp; water temperature | beachday">
+<meta property="og:description" content="Is Lagoon Beach windy today? See the wind hour by hour, sea temperature, waves and low tide. It’s quite exposed in a south-easter and calmest in May and July.">
+<meta property="og:url" content="https://beachday.co.za/lagoon-beach">
 <meta property="og:image" content="https://beachday.co.za/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="beachday.co.za: Plan your perfect beach day. Calm, breezy and windy ratings over the sea.">
+<meta property="og:image:alt" content="beachday.co.za: plan your perfect beach day">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://beachday.co.za/lagoon-beach">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<style>
-:root{--teal:#0E6E78;--ink:#0f1c26;--muted:#4a5a66;--bg:#FBF5EC;--g:#7DD8C0;--gi:#0b4a3d;--a:#FFCF5C;--ai:#4a3300;--r:#FF8A78;--ri:#5c140b;--w:#B7CDE6;--wi:#17365c;--card:#fff;--line:#eee6da}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--teal)}
-button{font:inherit;cursor:pointer}
-.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
-header.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;background:#fff}
-header.top h1,header.top .brand{margin:0;font:700 22px 'Space Grotesk',sans-serif}
-header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
-.about,.dir{margin:8px 16px 0;padding:16px;background:#fff;border-radius:16px;font-size:15px;line-height:1.55}
-.about h1{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 8px}.about h3,.dir h3{font-size:15px;margin:14px 0 6px}
-.about ul,.dir ul{margin:0;padding:0;list-style:none}.about .shelter li{margin:6px 0}
-.about .near li,.dir li{display:inline-block;margin:0 14px 6px 0}.about .near span{color:var(--muted);font-size:13px}
-.about a,.dir a{display:inline-block;min-height:32px;line-height:32px}
-.dir summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.pick{background:#fff;padding:4px 16px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.days button{min-height:48px;border-radius:12px;border:2px solid #d5dde3;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
-.days button b{font-size:13px}.days button span{font-size:11px}
-.days button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-.time label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600}
-.time label output{font-size:16px;color:var(--teal)}
-.time input{width:100%;accent-color:var(--teal);height:28px;margin:0}
-.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
-.wind{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--teal);color:#fff;display:flex;align-items:center;gap:12px}
-.wind .ic{width:36px;height:36px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.wind b{display:block;font-size:15px}.wind small{font-size:13px;color:#d4f1ee}
-#map{height:360px;margin-top:10px;background:#A9DDE6}
-.pin{display:flex;align-items:center;gap:4px;white-space:nowrap}
-.pin i{width:22px;height:22px;border-radius:11px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 11px Inter,sans-serif;font-style:normal}
-#map.lo .pin span{display:none}
-.pin.sel i{transform:scale(1.35);box-shadow:0 0 0 5px rgba(14,110,120,.45)}
-#map .pin.sel span{display:inline;font-weight:700}
-.pin.pool i{border-radius:6px;border-color:#1f6fa8}
-.tp{display:inline-block;font-size:11px;font-weight:700;color:#0f4f75;background:#CBEFF2;padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:1px}
-.pin span{font:600 11px Inter,sans-serif;background:rgba(255,255,255,.94);padding:2px 6px;border-radius:8px;color:var(--ink)}
-.legend{display:flex;gap:14px;justify-content:center;padding:8px;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid var(--line)}
-.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:5px}
-.list{background:#fff;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
-.list h2{margin:4px 0 2px;font:700 18px 'Space Grotesk',sans-serif}
-.allwet{margin:0 0 8px;font-size:14px;color:var(--muted)}
-.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#FDF3E4;border:0;text-align:left;color:var(--ink);width:100%}
-.dot{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
-.row b{font-size:14px;display:block}.row small{font-size:12px;color:var(--muted)}
-.row .kmh{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-.chips{display:flex;gap:6px;padding:10px 16px 0;background:#fff;overflow-x:auto}.chips button{border:2px solid #d5dde3;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap;min-height:36px}.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
-.msg{padding:24px 18px;text-align:center;color:var(--muted)}
-/* detail */
-.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:2000;display:none}
-.sheet.open{display:block}
-.sheet .in{max-width:520px;margin:0 auto;min-height:100%;background:var(--bg)}
-.hd{padding:calc(8px + env(safe-area-inset-top)) 20px 18px;display:flex;flex-direction:column;gap:6px}
-.back{background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:inherit;align-self:flex-start}
-.hd h2{margin:0;font:700 30px 'Space Grotesk',sans-serif}
-.pill{align-self:flex-start;background:#fff;font-weight:700;font-size:15px;padding:6px 12px;border-radius:16px}
-.hd p{margin:0;font-size:14px}
-.strip{background:#fff;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
-.lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.hours{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}
-.hours div{display:flex;flex-direction:column;align-items:center;gap:4px}
-.hours em{width:100%;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 11px Inter,sans-serif}
-.hours span{font-size:11px;color:var(--muted)}.hours .on span{color:var(--ink);font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 16px 6px}
-.stats div{border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.stats b{font-size:22px}.stats span{font-size:12px;color:var(--muted)}
-.heads{margin:8px 16px 0;background:#fff;border-radius:14px}
-.heads .lbl{display:block;padding:12px 14px 4px}
-.hrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #f1ebe2;font-size:14px}
-.hrow i{width:10px;height:10px;border-radius:5px;flex:none}
-.info{margin:12px 20px 0;display:flex;justify-content:space-between;font-size:13px;color:#33434f}
-.btns{margin:14px 16px 0;display:flex;gap:10px;padding-bottom:28px}
-.btns a,.btns button{flex:1;min-height:48px;border-radius:24px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.btns .p{background:#C9452F;color:#fff;border:0}.btns .s{background:#fff;border:2px solid var(--teal);color:var(--teal)}
-.note{margin:0 20px 24px;font-size:12px;color:var(--muted)}
-/* alerts */
-[hidden]{display:none!important}
-.abar{margin:12px 16px;padding:12px 14px;border-radius:14px;border:0;background:#DDF3EC;color:var(--gi);display:flex;align-items:center;gap:12px;text-align:left;min-height:48px}
-.abar svg,.btns svg{flex:none}.abar b{display:block;font-size:14px}.abar small{font-size:12px}
-.btns{flex-wrap:wrap}.btns .al{flex:1 0 100%;background:var(--teal);color:#fff;border:0;gap:8px}
-dialog.al{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:22px 20px 20px;background:#fff;color:var(--ink);overflow:auto}
-dialog.al::backdrop{background:rgba(15,28,38,.55)}
-dialog.al h2{margin:0 44px 6px 0;font:700 24px/1.15 'Space Grotesk',sans-serif}
-dialog.al p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
-dialog.al .x{position:absolute;right:10px;top:12px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;line-height:1}
-dialog.al label,dialog.al .fl{display:flex;justify-content:space-between;margin:18px 0 6px;font-size:14px;font-weight:600}
-dialog.al .fl span{font-weight:500;color:var(--muted)}
-dialog.al select,dialog.al input{width:100%;min-height:48px;border:2px solid #8797a3;border-radius:12px;background:#fff;color:var(--ink);font:16px Inter,sans-serif;padding:0 12px}
-dialog.al select:disabled{background:#f1f4f6;border-color:#d5dde3;color:var(--muted)}
-.picks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.picks:empty{display:none}
-.picks li{display:flex;align-items:center;justify-content:space-between;background:#DDF3EC;border-radius:12px;padding-left:14px;font-size:15px;font-weight:600}
-.picks button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1;color:var(--gi)}
-dialog.al .go{width:100%;min-height:50px;margin:18px 0 12px;border:0;border-radius:25px;background:#C9452F;color:#fff;font-weight:600;font-size:16px}
-dialog.al .go:disabled{opacity:.6}
-dialog.al .err{color:#a3261a;font-weight:600;margin-top:8px}dialog.al .err:empty{display:none}
-dialog.al .fine{font-size:12px}
-:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
-@media (min-width:900px){
-.abar{margin:12px 24px}
-.app{max-width:none;display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start}
-.app>*{grid-column:1}
-#map{grid-column:2;grid-row:1 / span 9;height:100vh;position:sticky;top:0;margin:0;align-self:start}
-header.top{padding:20px 24px 12px}header.top h1,header.top .brand{font-size:28px}
-.pick,.list,.chips{padding-left:24px;padding-right:24px}.wind{margin:12px 24px 0}.legend{margin-top:12px}
-.days button b{font-size:15px}.days button span{font-size:12px}.days button{min-height:56px}
-.wind b{font-size:17px}.wind small{font-size:14px}
-.list h2{font-size:22px}.row b{font-size:16px}.row small{font-size:13px}.row .kmh{font-size:13px}
-.pin i{width:26px;height:26px;border-radius:13px;font-size:12px}.pin.pool i{border-radius:7px}.pin span{font-size:12px}
-.chips{flex-wrap:wrap;overflow:visible}
-.sheet{right:auto;width:460px;box-shadow:4px 0 24px rgba(0,0,0,.18)}.sheet .in{max-width:none}
-}
-</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Beach","name":"Lagoon Beach","url":"https://beachday.co.za/lagoon-beach","geo":{"@type":"GeoCoordinates","latitude":-33.8944,"longitude":18.4816},"address":{"@type":"PostalAddress","addressLocality":"Cape Town","addressRegion":"Western Cape","addressCountry":"ZA"}}</script>
+<link rel="preload" href="/a/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(/a/inter.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(/a/space-grotesk.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Inter F";src:local(Arial),local(Roboto);ascent-override:90.44%;descent-override:22.52%;line-gap-override:0%;size-adjust:107.12%}@font-face{font-family:"Grotesk F";src:local(Arial),local(Roboto);ascent-override:88.38%;descent-override:26.22%;line-gap-override:0%;size-adjust:111.34%}:root{--teal:#0E6E78;--ink:#0f1c26;--muted:#4a5a66;--bg:#FBF5EC;--g:#7DD8C0;--gi:#0b4a3d;--a:#FFCF5C;--ai:#4a3300;--r:#FF8A78;--ri:#5c140b;--w:#B7CDE6;--wi:#17365c;--line:#eee6da;--head:"Space Grotesk","Grotesk F",sans-serif;--body:Inter,"Inter F",system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}a{color:var(--teal)}button{font:inherit;cursor:pointer;color:inherit}[hidden]{display:none!important}:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}.col,#view{display:contents}header.top{order:0;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 10px;background:#fff}header.top a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-height:36px;font:700 22px var(--head)}header.top .tag{margin-left:auto;font:400 12px var(--body);color:var(--muted)}.pre{order:1}#map{order:2}.post{order:3}.pick{background:#fff;padding:0 16px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}.pick h1{margin:0;font:700 clamp(15px,4.65vw,19px)/1.25 var(--head)}.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-height:48px}.days button{min-height:48px;border-radius:12px;border:2px solid #d5dde3;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}.days b{font-size:13px}.days span{font-size:11px}.days button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}.bar{display:flex;gap:1px;width:80%;height:5px;margin-top:3px;border-radius:3px;overflow:hidden}.bar u{flex:1}.days button[aria-pressed=true] .bar{box-shadow:0 0 0 1px #fff}.time label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600}#hourOut{font-size:16px;color:var(--teal)}.time input{width:100%;accent-color:var(--teal);height:28px;margin:0}.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.wind{margin:10px 16px 0;padding:10px 14px;min-height:56px;border-radius:14px;background:var(--teal);color:#fff;display:flex;align-items:center;gap:12px}.wind .ic{width:36px;height:36px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}.wind b{display:block;font-size:15px}.wind small{font-size:13px;color:#d4f1ee}#map{height:360px;margin-top:10px;background:#A9DDE6}.pin{display:flex;align-items:center;gap:4px;white-space:nowrap}.pin i{width:22px;height:22px;border-radius:11px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 11px var(--body)}#map.lo .pin span{display:none}.pin.sel i{transform:scale(1.35);box-shadow:0 0 0 5px rgba(14,110,120,.45)}#map .pin.sel span{display:inline;font-weight:700}.pin.pool i{border-radius:6px;border-color:#1f6fa8}.pin span{font:600 11px var(--body);background:rgba(255,255,255,.94);padding:2px 6px;border-radius:8px;color:var(--ink)}.tp{display:inline-block;font-size:11px;font-weight:700;color:#0f4f75;background:#CBEFF2;padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:1px}.legend{display:flex;gap:14px;justify-content:center;padding:8px;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid var(--line)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:5px}.abar{margin:12px 16px;padding:12px 14px;border-radius:14px;border:0;background:#DDF3EC;color:var(--gi);display:flex;align-items:center;gap:12px;text-align:left;min-height:48px;width:calc(100% - 32px)}.abar svg,.btns svg{flex:none}.abar b{display:block;font-size:14px}.abar small{font-size:12px}.chips{display:flex;gap:6px;padding:10px 16px 0;background:#fff;overflow-x:auto}.chips button{border:2px solid #d5dde3;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap;min-height:36px}.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}.list{background:#fff;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}.list h2{margin:4px 0 0;font:700 18px var(--head)}.ans{margin:0 0 4px;font-size:14px;line-height:1.5;color:var(--muted)}.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#FDF3E4;text-decoration:none;color:var(--ink);min-height:52px}.dot{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}.row b{font-size:14px;display:block}.row small{font-size:12px;color:var(--muted)}.row .kmh{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}.all{min-height:48px;border:2px solid var(--teal);border-radius:24px;background:#fff;color:var(--teal);font-weight:600;font-size:15px}.msg{padding:24px 18px;text-align:center;color:var(--muted)}.card{margin:10px 16px 0;padding:16px;background:#fff;border-radius:16px;font-size:15px;line-height:1.55}.card h2{margin:0 0 8px;font:700 19px/1.25 var(--head)}.card h3{margin:16px 0 6px;font-size:15px}.card p{margin:0 0 10px}.card p:last-child,.card ul:last-child{margin-bottom:0}.card ul{margin:0 0 10px;padding-left:20px}.card li{margin:5px 0}.card .row{margin-top:8px;line-height:1.35}.card .fine,.fine{font-size:12px;color:var(--muted);line-height:1.5}.plain{list-style:none;padding:0!important}.lv{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;padding:1px 9px;border-radius:9px}.near li{display:inline-block;margin:0 14px 2px 0}.near a,.dir a{display:inline-block;min-height:32px;line-height:32px}.near span{color:var(--muted);font-size:13px}.dir{margin:10px 16px 0;padding:6px 16px;background:#fff;border-radius:16px;font-size:15px}.dir h3{font-size:15px;margin:10px 0 4px}.dir ul{margin:0;padding:0;list-style:none}.dir li{display:inline-block;margin:0 14px 2px 0}.dir summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.scroll{overflow-x:auto;margin:0 -4px}table.grid{width:100%;border-collapse:separate;border-spacing:2px;font-size:13px;font-variant-numeric:tabular-nums}.grid caption{text-align:left;font-size:12px;color:var(--muted);padding:0 2px 6px}.grid th{font-weight:600;text-align:left;padding:4px 4px;font-size:12px}.grid thead th{color:var(--muted)}.grid td{text-align:center;padding:6px 2px;border-radius:6px;font-weight:600}.grid.mo{table-layout:fixed;font-size:11px}.grid.mo th{font-size:11px;padding:4px 0;text-align:center}.grid.mo tr>th:first-child{width:66px;text-align:left}.grid.mo td{padding:6px 0;font-size:11px}table.rows{width:100%;border-collapse:collapse;font-size:14px}.rows caption{text-align:left;font-size:12px;color:var(--muted);padding:0 0 6px}.rows th,.rows td{text-align:left;padding:9px 8px 9px 0;border-top:1px solid #f1ebe2;vertical-align:top}.rows thead th{border:0;font-size:12px;color:var(--muted)}.rows th small{font-weight:400}.rows td.n,.rows th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0;padding-left:8px}.rows thead th.n{white-space:normal}footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}.hd{padding:4px 20px 16px;display:flex;flex-direction:column;gap:6px}.back{display:flex;align-items:center;gap:6px;min-height:40px;align-self:flex-start;font-weight:600;font-size:14px;color:inherit;text-decoration:none}.hd h1{margin:0;font:700 28px/1.12 var(--head)}.hd h1 small{font-size:19px;font-weight:600;white-space:nowrap}.hd .tp{margin:0;align-self:flex-start}.hd p{margin:0;font-size:14px;line-height:1.45}.pill{align-self:flex-start;background:#fff;font-weight:700;font-size:15px;padding:6px 12px;border-radius:16px}.dayrow{background:#fff;padding:12px 16px 0}.dayrow .days button{min-height:54px}.strip{background:#fff;padding:12px 16px 10px;border-bottom:1px solid var(--line)}.lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.hours{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:6px}.hours button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 0 4px;border:0;background:none;border-radius:6px}.hours em{width:100%;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 11px var(--body)}.hours span{font-size:11px;color:var(--muted)}.hours [aria-pressed=true] em{box-shadow:0 0 0 2px var(--ink)}.hours [aria-pressed=true] span{color:var(--ink);font-weight:700}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 16px 6px}.stats div{border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}.stats b{font-size:22px}.stats span{font-size:12px;color:var(--muted)}.heads{margin:8px 16px 0;background:#fff;border-radius:14px}.heads .lbl{display:block;padding:12px 14px 4px}.hrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #f1ebe2;font-size:14px}.hrow i{width:10px;height:10px;border-radius:5px;flex:none}.info{margin:12px 20px 0;min-height:17px;display:flex;justify-content:space-between;font-size:13px;color:#33434f}.btns{margin:14px 16px 0;display:flex;flex-wrap:wrap;gap:10px}.btns a,.btns button{flex:1;min-height:48px;border-radius:24px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}.btns .p{background:#C9452F;color:#fff;border:0}.btns .s{background:#fff;border:2px solid var(--teal);color:var(--teal)}.btns .al{flex:1 0 100%;background:var(--teal);color:#fff;border:0}.wait{min-height:560px}.crumbs{padding:10px 20px 0;font-size:13px;color:var(--muted)}.crumbs a{display:inline-block;padding:4px 0}.guide h1{margin:0;padding:6px 20px 0;font:700 28px/1.15 var(--head)}.guide .lead{margin:0;padding:8px 20px 4px;font-size:16px;line-height:1.5}.guide .wind{margin:12px 0}.guide .dayrow{padding:4px 0 12px}@media (max-width:899px){.is-beach #map,.is-text #map{display:none}}dialog.al{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:22px 20px 20px;background:#fff;color:var(--ink);overflow:auto}dialog.al::backdrop{background:rgba(15,28,38,.55)}dialog.al h2{margin:0 44px 6px 0;font:700 24px/1.15 var(--head)}dialog.al p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}dialog.al .x{position:absolute;right:10px;top:12px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1}dialog.al label{display:flex;justify-content:space-between;margin:18px 0 6px;font-size:14px;font-weight:600}dialog.al select,dialog.al input{width:100%;min-height:48px;border:2px solid #8797a3;border-radius:12px;background:#fff;color:var(--ink);font:16px var(--body);padding:0 12px}dialog.al select:disabled{background:#f1f4f6;border-color:#d5dde3;color:var(--muted)}.picks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.picks:empty{display:none}.picks li{display:flex;align-items:center;justify-content:space-between;background:#DDF3EC;border-radius:12px;padding-left:14px;font-size:15px;font-weight:600}.picks button{width:44px;height:44px;border:0;background:none;font-size:20px;line-height:1;color:var(--gi)}dialog.al .go{width:100%;min-height:50px;margin:18px 0 12px;border:0;border-radius:25px;background:#C9452F;color:#fff;font-weight:600;font-size:16px}dialog.al .go:disabled{opacity:.6}dialog.al .err{color:#a3261a;font-weight:600;margin-top:8px}dialog.al .err:empty{display:none}dialog.al .fine{font-size:12px}@media (min-width:900px){.app{max-width:none;display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start}.col,#view{display:block}.col{grid-column:1;min-width:0}#map{grid-column:2;grid-row:1;height:100vh;position:sticky;top:0;margin:0}header.top{padding:18px 24px 10px}header.top a{font-size:28px}.pick,.list,.chips{padding-left:24px;padding-right:24px}.pick h1{font-size:21px}.wind,.abar,.card,.dir{margin-left:24px;margin-right:24px}.abar{width:calc(100% - 48px)}.legend{margin-top:12px}.guide .wind{margin-left:0;margin-right:0}.hd,.dayrow,.strip,.stats,.crumbs,.guide h1,.guide .lead{padding-left:24px;padding-right:24px}.guide .dayrow{padding-left:0;padding-right:0}.heads,.btns{margin-left:24px;margin-right:24px}.info{margin-left:26px;margin-right:26px}.days button{min-height:56px}.days b{font-size:15px}.days span{font-size:12px}.wind b{font-size:17px}.wind small{font-size:14px}.list h2{font-size:22px}.row b{font-size:16px}.row small{font-size:13px}.row .kmh{font-size:13px}.pin i{width:26px;height:26px;border-radius:13px;font-size:12px}.pin.pool i{border-radius:7px}.pin span{font-size:12px}.chips{flex-wrap:wrap;overflow:visible}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Cape Town beaches","item":"https://beachday.co.za/"},{"@type":"ListItem","position":2,"name":"Blouberg and Table Bay","item":"https://beachday.co.za/blouberg-beaches"},{"@type":"ListItem","position":3,"name":"Lagoon Beach","item":"https://beachday.co.za/lagoon-beach"}]},{"@type":["Beach","TouristAttraction"],"@id":"https://beachday.co.za/lagoon-beach#place","name":"Lagoon Beach","url":"https://beachday.co.za/lagoon-beach","description":"Lagoon Beach is at the southern end of Milnerton, where the lagoon runs into the sea. It’s one of the closest long beaches to the city centre and popular with dog walkers.","geo":{"@type":"GeoCoordinates","latitude":-33.8944,"longitude":18.4816},"address":{"@type":"PostalAddress","addressLocality":"Milnerton","addressRegion":"Western Cape","addressCountry":"ZA"},"isAccessibleForFree":true,"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"parking","value":true},{"@type":"LocationFeatureSpecification","name":"toilets","value":true},{"@type":"LocationFeatureSpecification","name":"disability access","value":true}]}]}</script>
+<script src="/a/site.js?v=1z09minkrvz" defer></script>
 </head>
-<body>
-<div class="app">
-<header class="top">
-<a href="./" id="home" aria-label="beachday: back to the start" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="icon.svg" width="32" height="32" alt=""><span class="brand">beachday</span></a>
-<span class="tag">Cape Town</span>
-</header>
-<section class="pick">
-<div class="days" role="group" aria-label="Day" id="days"></div>
-<div class="time">
-<label for="hour"><span>Time</span><output id="hourOut">3pm</output></label>
-<input id="hour" type="range" min="8" max="18" step="1" value="15">
-<div class="ticks"><span>8am</span><span>1pm</span><span>6pm</span></div>
+<body class="is-beach">
+<div class="app"><div class="col">
+<header class="top"><a href="/" id="home" aria-label="beachday: back to the start"><img src="/icon.svg" width="32" height="32" alt="">beachday</a><span class="tag">Cape Town</span></header>
+<main id="view">
+<div class="pre">
+<div class="live wait" data-k="beach" data-id="lagoon-beach"><!--live--><div class="hd" style="background:#fff"><a class="back" href="/">Map</a><h1>Lagoon Beach <small>wind today</small></h1><p>Loading the forecast…</p></div><!--/live--></div>
+<div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&amp;destination=-33.8944,18.4816" target="_blank" rel="noopener">Directions</a><button type="button" class="s" data-share>Share</button><button type="button" class="al" data-al="lagoon-beach">Alert me about this beach</button></div>
 </div>
-</section>
-<div class="wind" id="wind"><div class="ic"><svg id="arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b id="windT">Loading the forecast…</b><small id="windN">&nbsp;</small></div></div>
-<div id="map" aria-label="Map of Cape Town beaches"></div>
-<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:var(--w)"></i>Rain</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
-<button type="button" class="abar" id="abar" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
-<div class="chips" id="chips" role="group" aria-label="Coast"></div>
-<section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
-<!--about--><section class="about" aria-labelledby="abT"><h1 id="abT">Lagoon Beach: wind and shelter today</h1><p>Lagoon Beach is a beach on the Table Bay coast in Cape Town. It has little shelter from the wind, and is least exposed in the south-easter. beachday rates it hour by hour from the live wind forecast, so you can see when it will be calm, breezy or windy today and over the next few days, along with the water temperature, UV, waves, tides and sunset.</p><ul class="shelter"><li><b>South-easter</b> (quite exposed): Little shelter.</li><li><b>South-westerly or sea breeze</b> (quite exposed): Open beach.</li><li><b>North-wester</b> (exposed): Partly sheltered by the harbour.</li></ul><h3>Nearby</h3><ul class="near"><li><a href="/milnerton">Milnerton</a> <span>2 km</span></li><li><a href="/sunset-beach">Sunset Beach</a> <span>4 km</span></li><li><a href="/dolphin-beach">Dolphin Beach</a> <span>7 km</span></li><li><a href="/mouille-point">Mouille Point Beach</a> <span>7 km</span></li><li><a href="/shipwreck">Shipwreck, Table View</a> <span>7 km</span></li><li><a href="/three-anchor-bay">Three Anchor Bay</a> <span>8 km</span></li></ul><p><a href="/">See every Cape Town beach</a></p></section><!--/about-->
-<!--beaches--><details class="dir"><summary>All 88 beaches and tidal pools</summary><h3>Atlantic Seaboard</h3><ul><li><a href="/bakoven">Bakoven</a></li><li><a href="/beta-beach">Beta Beach, Bakoven</a></li><li><a href="/camps-bay">Camps Bay</a></li><li><a href="/camps-bay-pool">Camps Bay tidal pool</a></li><li><a href="/clifton-1st">Clifton 1st</a></li><li><a href="/clifton-2nd">Clifton 2nd</a></li><li><a href="/clifton-3rd">Clifton 3rd</a></li><li><a href="/clifton-4th">Clifton 4th</a></li><li><a href="/cosy-bay">Cosy Bay (Sandy Cove)</a></li><li><a href="/diaz-beach">Diaz Beach, Cape Point</a></li><li><a href="/glen-beach">Glen Beach</a></li><li><a href="/hout-bay">Hout Bay</a></li><li><a href="/inner-kom">Inner Kom, Kommetjie</a></li><li><a href="/llandudno">Llandudno</a></li><li><a href="/long-beach">Long Beach, Kommetjie</a></li><li><a href="/maclear-beach">Maclear Beach, Cape Point</a></li><li><a href="/maidens-cove">Maiden’s Cove</a></li><li><a href="/milton-pool">Milton’s Pool, Sea Point</a></li><li><a href="/misty-cliffs">Misty Cliffs</a></li><li><a href="/mouille-point">Mouille Point Beach</a></li><li><a href="/noordhoek">Noordhoek</a></li><li><a href="/olifantsbos">Olifantsbos, Cape Point</a></li><li><a href="/oudekraal">Oudekraal</a></li><li><a href="/rocklands">Rocklands Beach, Sea Point</a></li><li><a href="/sandy-bay">Sandy Bay</a></li><li><a href="/saunders-rocks">Saunders Rocks</a></li><li><a href="/scarborough">Scarborough</a></li><li><a href="/soetwater-pool">Soetwater tidal pool</a></li><li><a href="/three-anchor-bay">Three Anchor Bay</a></li><li><a href="/witsands">Witsands</a></li></ul><h3>False Bay</h3><ul><li><a href="/bikini-beach">Bikini Beach, Gordon’s Bay</a></li><li><a href="/bordjiesdrif-pool">Bordjiesdrif tidal pool</a></li><li><a href="/boulders">Boulders</a></li><li><a href="/buffels-bay-pool">Buffels Bay tidal pool</a></li><li><a href="/buffels-bay">Buffels Bay, Cape Point</a></li><li><a href="/dalebrook-pool">Dalebrook tidal pool</a></li><li><a href="/dappat-se-gat">Dappat se Gat</a></li><li><a href="/fish-hoek">Fish Hoek</a></li><li><a href="/glencairn">Glencairn</a></li><li><a href="/glencairn-pool">Glencairn tidal pool</a></li><li><a href="/gordons-bay-main">Gordon’s Bay Main Beach</a></li><li><a href="/harmony-park-pool">Harmony Park tidal pool</a></li><li><a href="/kogel-bay">Kogel Bay</a></li><li><a href="/long-beach-simons-town">Long Beach, Simon’s Town</a></li><li><a href="/millers-point-pool">Miller’s Point tidal pool</a></li><li><a href="/mnandi">Mnandi</a></li><li><a href="/monwabisi">Monwabisi</a></li><li><a href="/muizenberg">Muizenberg</a></li><li><a href="/seaforth">Seaforth</a></li><li><a href="/shelly-beach">Shelly Beach, Simon’s Town</a></li><li><a href="/smitswinkel-bay">Smitswinkel Bay</a></li><li><a href="/sparks-bay-pool">Spark’s Bay tidal pool</a></li><li><a href="/st-james">St James</a></li><li><a href="/st-james-pool">St James tidal pool</a></li><li><a href="/strand">Strand</a></li><li><a href="/strandfontein">Strandfontein</a></li><li><a href="/windmill-beach">Windmill Beach</a></li><li><a href="/wooleys-pool">Woolley’s Tidal Pool, Kalk Bay</a></li></ul><h3>Table Bay</h3><ul><li><a href="/big-bay">Big Bay</a></li><li><a href="/bloubergstrand">Bloubergstrand</a></li><li><a href="/derdesteen">Derdesteen</a></li><li><a href="/dolphin-beach">Dolphin Beach</a></li><li><a href="/eerstesteen">Eerstesteen</a></li><li><a href="/haakgat">Haakgat</a></li><li><a href="/holbaai">Holbaai</a></li><li><a href="/kelpbaai">Kelpbaai</a></li><li><a href="/lagoon-beach">Lagoon Beach</a></li><li><a href="/melkbosstrand">Melkbosstrand</a></li><li><a href="/milnerton">Milnerton</a></li><li><a href="/shipwreck">Shipwreck, Table View</a></li><li><a href="/sunset-beach">Sunset Beach</a></li><li><a href="/table-view">Table View Beach</a></li><li><a href="/van-riebeeckstrand">Van Riebeeckstrand</a></li></ul><h3>Overberg</h3><ul><li><a href="/gansbaai-pool">Gansbaai tidal pool</a></li><li><a href="/grotto">Grotto Beach, Hermanus</a></li><li><a href="/jan-rabie-pool">Jan Rabie tidal pool, Sandbaai</a></li><li><a href="/kleinbaai-pool">Kleinbaai tidal pool</a></li><li><a href="/kleinmond">Kleinmond Beach</a></li><li><a href="/klipgat">Klipgat se Plaat, De Kelders</a></li><li><a href="/langbaai">Langbaai (Kammabaai), Hermanus</a></li><li><a href="/marine-pool">Marine tidal pool, Hermanus</a></li><li><a href="/millionaires-pool">Millionaires’ tidal pool, Hermanus</a></li><li><a href="/onrus">Onrus Beach</a></li><li><a href="/pearly-beach">Pearly Beach</a></li><li><a href="/pringle-bay">Pringle Bay</a></li><li><a href="/romansbaai">Romansbaai</a></li><li><a href="/bettys-bay">Silversands, Betty’s Bay</a></li><li><a href="/voelklip">Voëlklip Beach, Hermanus</a></li></ul></details><!--/beaches-->
-<footer>
-Ratings combine the forecast wind with how sheltered each beach is from that wind direction. Beaches where rain is likely are marked and listed last. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach.<br>
-Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map by <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a>, © <a href="https://openmaptiles.org/" rel="noopener">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. <a href="privacy.html">Privacy</a>
-</footer>
-</div>
-
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="in" id="sheetIn"></div></div>
-
-<dialog class="al" id="alerts" aria-labelledby="alT"><button type="button" class="x" id="alX" aria-label="Close">×</button>
-<form id="alF" novalidate>
-<h2 id="alT">Get beach alerts</h2>
-<p>We’ll email you the evening before, when one of your beaches looks calm and dry.</p>
-<label for="alS">Your beaches <span id="alN"></span></label>
-<ul class="picks" id="alP"></ul>
-<select id="alS" aria-describedby="alE1"></select><p class="err" id="alE1" role="alert"></p>
-<label for="alM">Your email</label>
-<input id="alM" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="alE2"><p class="err" id="alE2" role="alert"></p>
-<button class="go" id="alG">Email me alerts</button>
-<p class="fine">Free for up to 3 beaches. <b>beachday Pro</b>, with up to 20 beaches and your own alert rules, is coming soon. We only use your email for these alerts, and every email has an unsubscribe link. <a href="privacy.html">Privacy</a></p>
-</form>
-<div id="alOk" tabindex="-1" hidden><h2>Check your email</h2><p id="alOkT"></p><button type="button" class="go" id="alD">Done</button><p class="fine">Nothing after a few minutes? Check your spam folder.</p></div>
-</dialog>
-
-<script src="beaches.js?v=0107d23a"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>
-const {BEACHES,rateHour,windName}=BD;
-const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!'],w:['var(--w)','var(--wi)','Rain','<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8 8 5 11.500 5 15.500a7 7 0 0 0 14 0C19 11.500 16 8 12 2z" fill="currentColor"/></svg>']};
-// Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
-const ALERTS_URL='https://alerts.beachday.co.za/signup';
-const MAX_ALERTS=3;
-const FORECAST_URL='https://alerts.beachday.co.za/forecast';
-const RANK={g:0,a:1,r:2,w:3};
-const S={day:0,hour:15,data:null,region:'All'};
-const $=id=>document.getElementById(id);
-const hourName=h=>h===12?'12pm':h>12?(h-12)+'pm':h+'am';
-
-async function load(){
-  const key='bd-cache-v8';
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&new Date(c.t).toDateString()===new Date().toDateString()){return c.d}}catch(e){}
-  const lat=BEACHES.map(b=>b.lat).join(','),lon=BEACHES.map(b=>b.lon).join(',');
-  const tz='&timezone=Africa%2FJohannesburg&forecast_days=4';
-  // The forecast comes from beachday's own service, shared by all visitors. If that fails, ask Open-Meteo directly
-  let f,m;
-  try{const r=await fetch(FORECAST_URL);if(!r.ok)throw 0;({f,m}=await r.json());if(!f||(Array.isArray(f)?f:[f]).length!==BEACHES.length)throw 0}
-  catch(e){[f,m]=await Promise.all([
-    fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability&daily=sunset'+tz).then(r=>r.json()),
-    fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&hourly=wave_height,sea_surface_temperature,sea_level_height_msl'+tz).then(r=>r.json()).catch(()=>null)
-  ])}
-  const fa=Array.isArray(f)?f:[f],ma=Array.isArray(m)?m:(m?[m]:[]);
-  const d={times:fa[0].hourly.time,sunset:fa[0].daily.sunset,b:fa.map((x,i)=>({...x.hourly,marine:ma[i]&&ma[i].hourly||null}))};
-  try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d}))}catch(e){}
-  return d;
-}
-function idx(day,h){
-  const d0=S.data.times[0].slice(0,10);const base=new Date(d0+'T00:00');
-  const dt=new Date(base.getTime()+day*864e5);const ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
-  return S.data.times.indexOf(ds+'T'+String(h).padStart(2,'0')+':00');
-}
-const rate=(bi,i)=>rateHour(BEACHES[bi],S.data.b[bi],i);
-let map,markers=[];
-// The map background comes from OpenFreeMap (free, no key). If it can't load or the browser can't draw it, use OpenStreetMap's own tiles
-const addScript=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
-async function baseMap(){
-  let gl=null,done=false;
-  const plain=()=>{if(done)return;done=true;if(gl)try{map.removeLayer(gl)}catch(e){}
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map)};
-  try{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css';document.head.append(css);
-    await addScript('https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js');
-    await addScript('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js');
-    const style=await fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>{if(!r.ok)throw 0;return r.json()});
-    style.layers.forEach(l=>{if(l.id==='water')l.paint={...l.paint,'fill-color':'#A9DDE6'}});
-    gl=L.maplibreGL({style}).addTo(map);
-    const m=gl.getMaplibreMap(),late=setTimeout(plain,12000);
-    m.once('load',()=>{clearTimeout(late);done=true});
-  }catch(e){plain()}
-}
-function initMap(){
-  map=L.map('map',{zoomControl:false,attributionControl:true,scrollWheelZoom:matchMedia('(hover:hover) and (pointer:fine)').matches,wheelPxPerZoomLevel:90}).fitBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20]});
-  map.setMaxZoom(17);baseMap();
-  const zc=()=>document.getElementById('map').classList.toggle('lo',map.getZoom()<12);map.on('zoomend',zc);zc();
-  L.control.zoom({position:'bottomright'}).addTo(map);
-  addEventListener('resize',()=>map.invalidateSize());
-}
-function dayWord(){return S.day===0?'today':S.day===1?'tomorrow':'on '+new Date(new Date(S.data.times[0].slice(0,10)+'T00:00').getTime()+S.day*864e5).toLocaleDateString('en-ZA',{weekday:'long'})}
-function renderDays(){
-  const base=new Date(S.data.times[0].slice(0,10)+'T00:00');
-  $('days').innerHTML=[0,1,2,3].map(i=>{const d=new Date(base.getTime()+i*864e5);
-    const nm=i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString('en-ZA',{weekday:'short'});
-    return '<button type="button" aria-pressed="'+(i===S.day)+'" data-d="'+i+'"><b>'+nm+'</b><span>'+d.toLocaleDateString('en-ZA',{day:'numeric',month:'short'})+'</span></button>'}).join('');
-}
-function render(){
-  renderDays();
-  $('hour').value=S.hour;$('hourOut').textContent=hourName(S.hour);
-  const i=idx(S.day,S.hour);if(i<0)return;
-  // wind banner: average across beaches
-  const sp=Math.round(S.data.b.reduce((a,x)=>a+x.wind_speed_10m[i],0)/S.data.b.length);
-  const dir=S.data.b[0].wind_direction_10m[i];
-  let peak=0,ph=8;for(let h=8;h<=18;h++){const j=idx(S.day,h);const v=S.data.b.reduce((a,x)=>a+x.wind_speed_10m[j],0)/S.data.b.length;if(v>peak){peak=v;ph=h}}
-  $('windT').textContent=(sp<10?'Light ':'')+windName(dir).toLowerCase().replace(/^./,c=>c.toUpperCase())+' '+sp+' km/h';
-  $('windN').textContent='Peaks around '+Math.round(peak)+' km/h at '+hourName(ph);
-  $('arrow').style.transform='rotate('+((dir+180)%360)+'deg)';
-  const R=BEACHES.map((b,bi)=>({b,bi,...rate(bi,i)}));
-  markers.forEach(m=>m.remove());
-  markers=R.map(r=>{const c=COL[r.k];
-    const icon=L.divIcon({className:'',iconSize:null,iconAnchor:innerWidth>=900?[13,13]:[11,11],html:'<div class="pin'+(r.b.t==='pool'?' pool':'')+'"><i style="background:'+c[0]+';color:'+c[1]+'">'+c[3]+'</i><span>'+r.b.name+'</span></div>'});
-    return L.marker([r.b.lat,r.b.lon],{icon,title:r.b.name+': '+c[2],keyboard:true}).on('click',()=>openBeach(r.b.id)).addTo(map)});
-  $('chips').innerHTML=['All','Atlantic','False Bay','Table Bay','Overberg','Tidal pools'].map(x=>'<button type="button" aria-pressed="'+(x===S.region)+'" data-r="'+x+'">'+x+'</button>').join('');
-  const sorted=R.filter(r=>S.region==='All'||(S.region==='Tidal pools'?r.b.t==='pool':r.b.r===S.region)).sort((a,b)=>RANK[a.k]-RANK[b.k]||a.eff-b.eff);
-  const when=dayWord()+' at '+hourName(S.hour);
-  // When every beach is wet, say so instead of calling them the best, and list the least rainy first
-  const allWet=sorted.length&&sorted.every(r=>r.k==='w');
-  if(allWet)sorted.sort((a,b)=>(a.pp||0)-(b.pp||0)||a.eff-b.eff);
-  $('list').innerHTML=(allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="allwet">Least rainy first. Try another time or day.</p>':'<h2>Best beaches '+when+'</h2>')+sorted.map((r,n)=>{const c=COL[r.k];
-    return '<button class="row" data-b="'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+(n+1)+'</span><span><b>'+r.b.name+' · '+c[2]+(r.b.t==='pool'?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+(r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.gusty?'Strong gusts, up to '+r.gu+' km/h':r.why)+'</small></span><span class="kmh">'+Math.round(r.eff)+' km/h</span></button>'}).join('');
-  const start=routeId();if(start)openBeach(start,true);
-}
-function focusPin(bi,fly){markers.forEach((m,i)=>{const e=m.getElement();if(e)e.querySelector('.pin').classList.toggle('sel',i===bi);m.setZIndexOffset(i===bi?1000:0)});if(fly&&bi>=0){const b=BEACHES[bi];map.flyTo([b.lat,b.lon],Math.max(map.getZoom(),14),{duration:.8})}}
-// Each beach has its own address, like /clifton-4th. Older #/clifton-4th links still work
-const HOME_TITLE='beachday · Which Cape Town beach is calm today?';
-function routeId(){
-  const p=decodeURIComponent(location.pathname).replace(/^\/|\.html$|\/$/g,''),h=location.hash.startsWith('#/')?location.hash.slice(2):'';
-  const id=BEACHES.some(b=>b.id===p)?p:BEACHES.some(b=>b.id===h)?h:'';
-  if(id&&h)history.replaceState(history.state,'','/'+id);
-  return id;
-}
-function goHome(){history.replaceState(null,'','/');document.title=HOME_TITLE}
-function openBeach(id,fromHash){
-  const bi=BEACHES.findIndex(b=>b.id===id);if(bi<0)return;
-  const fly=S.sel!==id;S.sel=id;focusPin(bi,fly);
-  const b=BEACHES[bi],x=S.data.b[bi],i=idx(S.day,S.hour),r=rate(bi,i),c=COL[r.k];
-  const hrs=[];for(let h=8;h<=18;h++)hrs.push({h,...rate(bi,idx(S.day,h))});
-  // Only advise on hours that are still to come
-  const nowH=S.day===0?new Date().getHours():0,left=hrs.filter(h=>h.h>=nowH),rem=left.length?left:hrs;
-  const span=rem.length<hrs.length?'for the rest of the day':'all day',all=k=>rem.every(h=>h.k===k);
-  // Rough sea in the hours to come: still say the wind is calm, but don't say go
-  const rough=x.marine&&rem.some(h=>x.marine.wave_height[idx(S.day,h.h)]>=(b.t==='pool'?1.5:2));
-  let verdict;
-  if(all('g'))verdict=rough?'Calm wind, rough sea':'Go: calm '+span;
-  else if(all('r'))verdict='Windy '+span;
-  else if(all('w'))verdict='Rain '+span;
-  else if(r.k==='g'){const bad=hrs.find(h=>h.h>S.hour&&h.k!=='g');verdict=bad?(bad.k==='w'?'Calm and dry until ':'Calm until ')+hourName(bad.h):'Calm at '+hourName(S.hour)}
-  else{const good=rem.find(h=>h.h>S.hour&&h.k==='g')||rem.find(h=>h.k==='g');verdict=good?(r.k==='w'?'Dry and calm at ':'Calmer at ')+hourName(good.h):c[2]+' at '+hourName(S.hour)}
-  const mar=x.marine,sst=mar&&mar.sea_surface_temperature[i],wave=mar&&mar.wave_height[i];
-  const air=Math.round(x.temperature_2m[i]),uv=Math.round(x.uv_index[i]);
-  const heads=[];
-  if(sst!=null&&sst<16)heads.push(['#7EC3F0','<b>Cold water</b> · about '+Math.round(sst)+'°C'+(r.s===0?', the south-easter brings icy upwelling':'')]);
-  const uvMax=Math.max(...rem.map(h=>x.uv_index[idx(S.day,h.h)]));
-  if(uvMax>=8){let last=18;for(let h=18;h>=8;h--){if(x.uv_index[idx(S.day,h)]>=8){last=h+1;break}}heads.push(['#FF8F82','<b>'+(uvMax>=11?'Extreme':'Very high')+' UV</b> · stay in the shade until '+hourName(Math.min(last,18))])}
-  if(r.gu>=40)heads.push(['#FFC85C','<b>Strong gusts</b> · up to '+r.gu+' km/h']);
-  const wetH=rem.find(h=>h.k==='w');if(wetH)heads.push(['#7EA6D3','<b>Rain likely</b> · '+(wetH===rem[0]&&S.day===0?'now':'from about '+hourName(wetH.h))]);
-  const fb=hrs.find(h=>h.h>S.hour&&h.k!=='w'&&RANK[h.k]>RANK[r.k]);if(fb)heads.push(['#FFC85C','<b>Wind picks up</b> · from about '+hourName(fb.h)]);
-  if(b.t==='pool'&&wave!=null&&wave>=1.5)heads.push(['#FFC85C','<b>Waves may wash over the pool wall</b> · swell around '+wave.toFixed(1)+' m']);
-  else if(wave!=null&&wave>=2)heads.push(['#FFC85C','<b>Big waves</b> · around '+wave.toFixed(1)+' m']);
-  if(!heads.length)heads.push(['#7DD8C0','<b>Nothing to flag</b> · enjoy the beach']);
-  let tide='';
-  if(mar){let lo=1e9,lh=null;for(let h=6;h<=20;h++){const j=idx(S.day,h);const v=mar.sea_level_height_msl[j];if(v!=null&&v<lo){lo=v;lh=h}}if(lh!=null)tide='<span>Low tide <b>~'+String(lh).padStart(2,'0')+':00</b></span>'}
-  const ss=S.data.sunset[S.day]?S.data.sunset[S.day].slice(11):'';
-  const dayW=dayWord();
-  $('sheetIn').innerHTML=
-   '<div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><button class="back" id="back"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</button>'+
-   '<h2 id="dName">'+b.name+'</h2>'+(b.t==='pool'?'<span class="tp" style="margin:0;align-self:flex-start">Tidal pool</span>':'')+'<span class="pill" style="color:'+c[1]+'">'+verdict+'</span><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+(r.gusty?'strong gusts, up to '+r.gu+' km/h':/^(Lion|Signal|Hangklip)/.test(r.why)?r.why:r.why.charAt(0).toLowerCase()+r.why.slice(1))+'</p></div>'+
-   '<div class="strip"><span class="lbl">Wind here '+dayW+' (km/h)</span><div class="hours">'+hrs.map(h=>{const cc=COL[h.k];return '<div class="'+(h.h===S.hour?'on':'')+'"><em style="background:'+cc[0]+';color:'+cc[1]+'">'+Math.round(h.eff)+'</em><span>'+(h.h>12?h.h-12:h.h)+'</span></div>'}).join('')+'</div></div>'+
-   '<div class="stats"><div style="background:#FDE3B8"><b style="color:#7a3a0c">'+air+'°</b><span>Air</span></div><div style="background:#CBEFF2"><b style="color:#0f4f75">'+(sst!=null?Math.round(sst)+'°':'–')+'</b><span>Water</span></div><div style="background:#FFD6CF"><b style="color:#8a1f14">'+uv+'</b><span>UV</span></div><div style="background:#DDF3EC"><b style="color:#0b4a3d">'+(wave!=null?wave.toFixed(1)+'m':'–')+'</b><span>Waves</span></div></div>'+
-   '<div class="heads"><span class="lbl">Heads up</span>'+heads.map(h=>'<div class="hrow"><i style="background:'+h[0]+'"></i><span>'+h[1]+'</span></div>').join('')+'</div>'+
-   '<div class="info">'+tide+(ss?'<span>Sunset <b>'+ss+'</b></span>':'')+'</div>'+
-   '<div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&destination='+b.lat+','+b.lon+'" target="_blank" rel="noopener">Directions</a><button class="s" id="share">Share</button>'+(ALERTS_URL?'<button class="al" id="alertMe">Alert me about this beach</button>':'')+'</div>'+
-   '<p class="note">Wind figures are the effective wind on the beach, after shelter. Water temperature is for the sea nearby and can feel colder at the shore.</p>';
-  $('sheet').classList.add('open');document.body.style.overflow='hidden';
-  if(!fromHash)history.pushState('bd','','/'+id);
-  document.title=b.name+' wind today: is it calm? · beachday';
-  $('back').onclick=()=>{if(history.state==='bd')history.back();else{goHome();closeBeach()}};
-  $('share').onclick=async()=>{const t=b.name+': '+verdict+' · beachday';const u=location.origin+'/'+id;
-    if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')}};
-  if(ALERTS_URL)$('alertMe').onclick=()=>openAlerts(id);
-  $('back').focus();
-}
-function closeBeach(){S.sel=null;focusPin(-1,false);$('sheet').classList.remove('open');document.body.style.overflow=''}
-// Beach links in the page open the beach without reloading
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||!S.data||e.metaKey||e.ctrlKey||e.shiftKey)return;const id=a.getAttribute('href').slice(1);if(BEACHES.some(b=>b.id===id)){e.preventDefault();openBeach(id)}});
-window.addEventListener('popstate',()=>{const id=S.data&&routeId();if(id)openBeach(id,true);else{document.title=HOME_TITLE;closeBeach()}});
-$('days').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.day=+t.dataset.d;render()}});
-$('hour').addEventListener('input',e=>{S.hour=+e.target.value;render()});
-$('chips').addEventListener('click',e=>{const t=e.target.closest('button');if(t){S.region=t.dataset.r;render();const f=BEACHES.filter(b=>S.region==='All'?b.r!=='Overberg':S.region==='Tidal pools'?b.t==='pool':b.r===S.region);if(f.length)map.flyToBounds(L.latLngBounds(f.map(b=>[b.lat,b.lon])),{padding:[30,30],maxZoom:13,duration:.8})}});
-$('list').addEventListener('click',e=>{const t=e.target.closest('.row');if(t)openBeach(t.dataset.b)});
-const picks=[];
-function renderPicks(){
-  const full=picks.length>=MAX_ALERTS,name=id=>BEACHES.find(b=>b.id===id).name;
-  $('alN').textContent=picks.length+' of '+MAX_ALERTS;
-  $('alP').innerHTML=picks.map(id=>'<li>'+name(id)+'<button type="button" data-x="'+id+'" aria-label="Remove '+name(id)+'">×</button></li>').join('');
-  $('alS').disabled=full;
-  $('alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
-}
-function addPick(id){if(id&&!picks.includes(id)&&picks.length<MAX_ALERTS)picks.push(id);$('alE1').textContent='';renderPicks()}
-function openAlerts(id){
-  $('alF').hidden=false;$('alOk').hidden=true;$('alE2').textContent='';
-  const full=id&&!picks.includes(id)&&picks.length>=MAX_ALERTS;addPick(id);
-  if(full)$('alE1').textContent='You already have '+MAX_ALERTS+' beaches. Remove one to add '+BEACHES.find(b=>b.id===id).name+'.';
-  $('alerts').showModal();
-}
-$('abar').hidden=!ALERTS_URL;
-$('abar').onclick=()=>openAlerts();
-$('alX').onclick=$('alD').onclick=()=>$('alerts').close();
-$('alerts').addEventListener('click',e=>{if(e.target===$('alerts')){const r=$('alerts').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('alerts').close()}});
-$('alS').onchange=e=>addPick(e.target.value);
-$('alP').onclick=e=>{const t=e.target.closest('button');if(t){picks.splice(picks.indexOf(t.dataset.x),1);$('alE1').textContent='';renderPicks();$('alS').focus()}};
-$('alF').onsubmit=async e=>{
-  e.preventDefault();const m=$('alM'),email=m.value.trim();
-  $('alE1').textContent=picks.length?'':'Choose at least one beach.';
-  $('alE2').textContent=email&&m.checkValidity()?'':'Enter a full email address, like name@example.com.';
-  if(!picks.length)return $('alS').focus();
-  if($('alE2').textContent)return m.focus();
-  const g=$('alG');g.disabled=true;g.textContent='Sending…';
-  try{
-    const r=await fetch(ALERTS_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,beaches:picks})});
-    if(!r.ok)throw 0;
-    $('alOkT').textContent='We’ve sent a link to '+email+'. Click it to switch your alerts on.';
-    $('alF').hidden=true;$('alOk').hidden=false;$('alOk').focus();
-  }catch(x){$('alE2').textContent='That didn’t go through. Check your connection and try again.'}
-  g.disabled=false;g.textContent='Email me alerts';
-};
-function setNow(){const now=new Date();let h=now.getHours()+(now.getMinutes()>30?1:0);S.day=0;if(h>18){S.day=1;S.hour=10}else S.hour=Math.max(8,h)}
-$('home').addEventListener('click',e=>{e.preventDefault();setNow();S.region='All';if(location.pathname!=='/'||location.hash.length>1)goHome();closeBeach();if(S.data)render();map.flyToBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20],duration:.8});scrollTo({top:0,behavior:'smooth'})});
-(async()=>{
-  initMap();
-  setNow();
-  try{S.data=await load();render()}catch(e){$('windT').textContent='Forecast unavailable';$('list').innerHTML='<div class="msg">Could not load the forecast. Check your connection and try again.</div>'}
-})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
+<div class="post">
+<section class="card"><h2>If it’s windy at Lagoon Beach</h2><div class="live" data-k="instead" data-id="lagoon-beach"><!--live--><p>In a south-easter, try <a href="/rocklands">Rocklands Beach, Sea Point</a> (8 km), <a href="/queens-beach">Queen’s Beach, Sea Point</a> (10 km), <a href="/saunders-rocks">Saunders Rocks</a> (10 km) and <a href="/clifton-1st">Clifton 1st</a> (11 km).</p><!--/live--></div></section>
+<section class="card"><h2>About Lagoon Beach</h2><p>Lagoon Beach is at the southern end of Milnerton, where the lagoon runs into the sea. It’s one of the closest long beaches to the city centre and popular with dog walkers.</p><ul class="plain"><li><b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> patrols from 10am to 6pm on the City’s 2026/27 schedule, but there’s no marked swimming area.</li><li><b>Facilities:</b> parking, toilets and disability access.</li><li><b><a href="/dog-friendly-beaches">Dogs</a>:</b> Allowed off the leash.</li></ul><p class="fine">Facilities, dog rules and lifeguard hours come from the City of Cape Town: <a href="https://www.capetown.gov.za/explore-and-enjoy/see-all-city-facilities/our-recreational-facilities/beaches/milnerton-lagoon/" rel="noopener">its page on this beach</a> and <a href="https://www.capetown.gov.za/media/vytdprnm/ctbeaches_lifeguard_duty_schedule.pdf" rel="noopener">lifeguard schedule</a>, checked in December 2026. Rules can change, so look at the signs when you get there.</p></section>
+<section class="card"><h2>Is Lagoon Beach sheltered from the wind?</h2><p>Not from the <a href="/south-easter">south-easter</a>, Cape Town’s summer wind. It’s open to the wind from most sides, so pick a still day.</p><ul class="plain"><li><b>South-easter</b> <span class="lv" style="background:#FFE3A3;color:#4a3300">Quite exposed</span><br>Little shelter.</li><li><b>South-westerly or sea breeze</b> <span class="lv" style="background:#FFE3A3;color:#4a3300">Quite exposed</span><br>Open beach.</li><li><b>North-wester</b> <span class="lv" style="background:#FFC2B8;color:#5c140b">Exposed</span><br>Only some shelter from the harbour.</li></ul><p class="fine">Know this beach better than we do? <a href="mailto:hello@beachday.co.za?subject=Lagoon%20Beach">Tell us</a> and we’ll fix it.</p></section>
+<section class="card"><h2>When is Lagoon Beach calm?</h2><p>In summer (December to February), Lagoon Beach was calm and dry about 45% of the time in the morning, from 8am to 11am, but only 5% of the time in the afternoon, from 2pm to 6pm. Over the whole year, May and July are its calmest months.</p><p>The <a href="/water-temperature">sea here</a> is warmest in March, at about 17°C, and coldest in July, at about 14°C.</p><div class="scroll"><table class="grid mo"><caption>% of the time it was calm and dry, and the average sea temperature</caption><thead><tr><th scope="col">Time</th><th scope="col"><abbr title="January" style="text-decoration:none">J</abbr></th><th scope="col"><abbr title="February" style="text-decoration:none">F</abbr></th><th scope="col"><abbr title="March" style="text-decoration:none">M</abbr></th><th scope="col"><abbr title="April" style="text-decoration:none">A</abbr></th><th scope="col"><abbr title="May" style="text-decoration:none">M</abbr></th><th scope="col"><abbr title="June" style="text-decoration:none">J</abbr></th><th scope="col"><abbr title="July" style="text-decoration:none">J</abbr></th><th scope="col"><abbr title="August" style="text-decoration:none">A</abbr></th><th scope="col"><abbr title="September" style="text-decoration:none">S</abbr></th><th scope="col"><abbr title="October" style="text-decoration:none">O</abbr></th><th scope="col"><abbr title="November" style="text-decoration:none">N</abbr></th><th scope="col"><abbr title="December" style="text-decoration:none">D</abbr></th></tr></thead><tbody><tr><th scope="row">8–11am</th><td style="background:rgba(125,216,192,0.56)">50</td><td style="background:rgba(125,216,192,0.56)">50</td><td style="background:rgba(125,216,192,0.65)">55</td><td style="background:rgba(125,216,192,0.76)">65</td><td style="background:rgba(125,216,192,0.82)">70</td><td style="background:rgba(125,216,192,0.75)">65</td><td style="background:rgba(125,216,192,0.76)">65</td><td style="background:rgba(125,216,192,0.76)">65</td><td style="background:rgba(125,216,192,0.68)">60</td><td style="background:rgba(125,216,192,0.56)">50</td><td style="background:rgba(125,216,192,0.43)">35</td><td style="background:rgba(125,216,192,0.41)">35</td></tr><tr><th scope="row">11am–2pm</th><td style="background:rgba(125,216,192,0.22)">20</td><td style="background:rgba(125,216,192,0.29)">25</td><td style="background:rgba(125,216,192,0.39)">35</td><td style="background:rgba(125,216,192,0.41)">35</td><td style="background:rgba(125,216,192,0.53)">45</td><td style="background:rgba(125,216,192,0.50)">45</td><td style="background:rgba(125,216,192,0.55)">50</td><td style="background:rgba(125,216,192,0.46)">40</td><td style="background:rgba(125,216,192,0.42)">35</td><td style="background:rgba(125,216,192,0.30)">25</td><td style="background:rgba(125,216,192,0.21)">20</td><td style="background:rgba(125,216,192,0.16)">15</td></tr><tr><th scope="row">2–6pm</th><td style="background:rgba(125,216,192,0.08)">0</td><td style="background:rgba(125,216,192,0.08)">5</td><td style="background:rgba(125,216,192,0.14)">15</td><td style="background:rgba(125,216,192,0.29)">25</td><td style="background:rgba(125,216,192,0.46)">40</td><td style="background:rgba(125,216,192,0.50)">45</td><td style="background:rgba(125,216,192,0.49)">45</td><td style="background:rgba(125,216,192,0.35)">30</td><td style="background:rgba(125,216,192,0.28)">25</td><td style="background:rgba(125,216,192,0.15)">15</td><td style="background:rgba(125,216,192,0.08)">5</td><td style="background:rgba(125,216,192,0.08)">5</td></tr><tr><th scope="row">Sea °C</th><td style="background:#CBEFF2;color:#0f4f75">15</td><td style="background:#CBEFF2;color:#0f4f75">16</td><td style="background:#CBEFF2;color:#0f4f75">17</td><td style="background:#CBEFF2;color:#0f4f75">15</td><td style="background:#CBEFF2;color:#0f4f75">15</td><td style="background:#CBEFF2;color:#0f4f75">14</td><td style="background:#CBEFF2;color:#0f4f75">14</td><td style="background:#CBEFF2;color:#0f4f75">14</td><td style="background:#CBEFF2;color:#0f4f75">14</td><td style="background:#CBEFF2;color:#0f4f75">15</td><td style="background:#CBEFF2;color:#0f4f75">14</td><td style="background:#CBEFF2;color:#0f4f75">14</td></tr></tbody></table></div><p class="fine">Estimates for December 2023 to November 2026, from modelled wind and sea data adjusted for the shelter at this beach. <a href="/how-it-works">How we work it out</a>.</p></section>
+<section class="card"><h2>Near Lagoon Beach</h2><ul class="plain near"><li><a href="/milnerton">Milnerton</a> <span>2 km</span></li><li><a href="/sunset-beach">Sunset Beach</a> <span>4 km</span></li><li><a href="/dolphin-beach">Dolphin Beach</a> <span>7 km</span></li><li><a href="/mouille-point">Mouille Point Beach</a> <span>7 km</span></li><li><a href="/shipwreck">Shipwreck, Table View</a> <span>7 km</span></li><li><a href="/three-anchor-bay">Three Anchor Bay</a> <span>8 km</span></li><li><a href="/rocklands">Rocklands Beach, Sea Point</a> <span>8 km</span></li><li><a href="/table-view">Table View Beach</a> <span>9 km</span></li></ul><p class="fine">Distances are in a straight line, so the drive can be longer.</p><p><a href="/">All beaches</a> › <a href="/blouberg-beaches">Blouberg and Table Bay</a></p></section>
+<footer><nav class="more" aria-label="Guides"><a href="/sheltered-beaches">Sheltered beaches</a> · <a href="/south-easter">Wind today</a> · <a href="/calmest-beaches">Calmest beaches, ranked</a> · <a href="/tidal-pools">Tidal pools</a> · <a href="/water-temperature">Sea temperature</a> · <a href="/blue-flag-beaches">Blue Flag beaches</a> · <a href="/beaches-with-lifeguards">Lifeguards</a> · <a href="/dog-friendly-beaches">Dog-friendly beaches</a> · <a href="/atlantic-seaboard-beaches">Atlantic Seaboard</a> · <a href="/false-bay-beaches">False Bay</a> · <a href="/blouberg-beaches">Blouberg and Table Bay</a> · <a href="/hermanus-beaches">Hermanus and Overberg</a> · <a href="/how-it-works">How it works</a></nav>
+<p>Ratings combine the forecast wind with how sheltered each beach is from that wind. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach. In an emergency call 112 from any cell phone, or the NSRI on 087 094 9774.</p>
+<p>Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map by <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a>, © <a href="https://openmaptiles.org/" rel="noopener">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. <a href="/privacy">Privacy</a></p></footer>
+</div></main>
+</div><div id="map" role="region" aria-label="Map of Cape Town beaches"></div></div>
 </body>
 </html>
