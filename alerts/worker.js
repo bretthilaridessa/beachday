@@ -1,6 +1,6 @@
 // beachday alerts: sign-ups, confirmations and the evening email.
 import '../beaches.js';
-const {BEACHES,rateHour,windName}=globalThis.BD;
+const {BEACHES,SEA:SEA_AT,rateHour,windName,pack,forecastUrls}=globalThis.BD;
 import {payOn,processUrl,passEnd,checkout,verify,cancelSub} from './pay.js';
 const PLANS={
   month:{amount:'29.00',name:'beachday Pro, monthly',sub:true},
@@ -319,6 +319,34 @@ async function siteForecast(req,env,ctx){
   return new Response(body,{headers:head});
 }
 
+// The same forecast in a much smaller format, which the website uses: one reading for each forecast square and stretch of
+// sea instead of one for each beach (see pack and unpack in beaches.js). That also means far fewer calls to Open-Meteo.
+// If Open-Meteo doesn't answer, the last good forecast from the past few hours is sent instead
+const CONDITIONS_LIFE=900;
+async function conditions(req,env,ctx){
+  const site=new URL(env.SITE),origin=req.headers.get('origin')||'';
+  let ours=false;try{ours=/(^|\.)beachday\.(co\.za|pages\.dev)$/.test(new URL(origin).hostname)}catch{}
+  const send=body=>new Response(body,{headers:{'access-control-allow-origin':ours?origin:site.origin,vary:'Origin','content-type':'application/json','cache-control':'public, max-age=300'}});
+  const cache=caches.default,slot=Math.floor(Date.now()/(CONDITIONS_LIFE*1e3)),key=n=>new Request('https://forecast.cache/conditions/'+n);
+  const read=n=>cache.match(key(n)).then(r=>r&&r.text()).catch(()=>null);
+  let body=await read(slot);
+  if(body)return send(body);
+  try{
+    const [w,s]=forecastUrls(env.OM_KEY);
+    const [f,m]=await Promise.all([
+      fetch(w).then(r=>{if(!r.ok)throw new Error('Weather forecast answered '+r.status);return r.json()}),
+      fetch(s).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]);
+    body=JSON.stringify(pack(f,m));
+  }catch(e){
+    for(let n=1;n<=16;n++){const old=await read(slot-n);if(old){console.error(String(e)+', sent an earlier forecast');return send(old)}}
+    throw e;
+  }
+  const save=cache.put(key(slot),new Response(body,{headers:{'content-type':'application/json','cache-control':'public, max-age='+CONDITIONS_LIFE*16}})).catch(()=>{});
+  if(ctx?.waitUntil)ctx.waitUntil(save);else await save;
+  return send(body);
+}
+
 // Longest calm, dry stretch of the day that meets the rules, or null if it's too short
 export function bestWindow(b,x,date,r=DEF){
   let best=null,start=null;
@@ -359,12 +387,13 @@ export function snapshot(b,f,date,r=DEF){
 const HOURLY='temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation,precipitation_probability',SEA='wave_height,sea_surface_temperature,sea_level_height_msl';
 const om=(env,api,path,q)=>'https://'+(env.OM_KEY?'customer-':'')+api+'.open-meteo.com/v1/'+path+'?'+q+(env.OM_KEY?'&apikey='+encodeURIComponent(env.OM_KEY):'');
 async function forecast(env,list,days=3){
-  const where='latitude='+list.map(b=>b.lat).join(',')+'&longitude='+list.map(b=>b.lon).join(',')+'&timezone=Africa%2FJohannesburg&forecast_days='+days;
+  const at=a=>'latitude='+a.map(p=>p[0]).join(',')+'&longitude='+a.map(p=>p[1]).join(',')+'&timezone=Africa%2FJohannesburg&forecast_days='+days,where=at(list.map(b=>[b.lat,b.lon]));
   const get=async(url,name)=>{const r=await fetch(url);if(!r.ok)throw new Error(name+' forecast answered '+r.status);const j=await r.json(),a=Array.isArray(j)?j:[j];if(a.length!==list.length)throw new Error(name+' forecast is incomplete');return a};
   const [w,m]=await Promise.all([
     get(om(env,'api','forecast',where+'&hourly='+HOURLY+'&daily=sunset'),'Weather'),
     // The email still goes out without sea details if this one fails
-    get(om(env,'marine-api','marine',where+'&hourly='+SEA),'Sea').catch(e=>{console.error(e);return []})
+    // The sea is read at the point set for each beach, on the right side of the peninsula
+    get(om(env,'marine-api','marine',at(list.map(b=>SEA_AT[b.c[1]]))+'&hourly='+SEA),'Sea').catch(e=>{console.error(e);return []})
   ]);
   return new Map(list.map((b,i)=>[b.id,{hourly:w[i].hourly,daily:w[i].daily,marine:m[i]?.hourly}]));
 }
@@ -464,6 +493,7 @@ export default {
   async fetch(req,env,ctx){
     const url=new URL(req.url),base=env.BASE_URL||url.origin;
     try{
+      if(url.pathname==='/conditions'&&req.method==='GET')return await conditions(req,env,ctx);
       if(url.pathname==='/forecast'&&req.method==='GET')return await siteForecast(req,env,ctx);
       if(url.pathname==='/signup')return await signup(req,env,base);
       if(!['GET','HEAD','POST'].includes(req.method))return new Response(null,{status:405});
@@ -478,7 +508,7 @@ export default {
       console.error(e);
       if(url.pathname==='/signup')return Response.json({error:'server'},{status:500,headers:{'access-control-allow-origin':env.SITE}});
       if(url.pathname==='/payfast')return new Response('error',{status:500});
-      if(url.pathname==='/forecast')return Response.json({error:'forecast'},{status:502,headers:{'access-control-allow-origin':env.SITE}});
+      if(url.pathname==='/forecast'||url.pathname==='/conditions')return Response.json({error:'forecast'},{status:502,headers:{'access-control-allow-origin':env.SITE}});
       return page(env,'Something went wrong','<p>Please try the link again in a few minutes.</p>',500);
     }
   },
