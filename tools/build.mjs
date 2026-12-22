@@ -117,7 +117,7 @@ const table=(cap,head,rows)=>`<table class="rows"><caption>${cap}</caption><thea
 // ---- One page for each beach ----
 const FAC={P:'parking',T:'toilets',D:'disability access',B:'braai and picnic places',G:'lawns'};
 for(const b of BEACHES){
-  const x=FACTS[b.id],nm=full(b),plain=nm.replace(/,.*/,''),run=(/tidal pool$/.test(plain)?'the ':'')+plain,Run=run.charAt(0).toUpperCase()+run.slice(1),short=(/tidal pool$/i.test(b.name.replace(/,.*/,''))?'the ':'')+b.name.replace(/,.*/,''),kind=b.t==='pool'?'tidal pool':'beach',[hub,coast,on]=COAST[b.r],f=b.f;
+  const x=FACTS[b.id],nm=full(b),plain=nm.replace(/,.*/,''),run=(/tidal pool$/.test(plain)?'the ':'')+plain,Run=run.charAt(0).toUpperCase()+run.slice(1),short=(/tidal pool$/.test(b.name.replace(/,.*/,''))?'the ':'')+b.name.replace(/,.*/,''),kind=b.t==='pool'?'tidal pool':'beach',[hub,coast,on]=COAST[b.r],f=b.f;
   const am=calm(b,SUMMER,[0]),pm=calm(b,SUMMER,[2]),order=[...ALL].sort((p,q)=>calm(b,[q])-calm(b,[p])),rank=rankOf(b);
   const warm=[...ALL].sort((p,q)=>seaOf(b,q)-seaOf(b,p));
   const yes=f[0]<=.4?`Yes. ${esc(Run)} is well sheltered from the <a href="/south-easter">south-easter</a>, Cape Town’s summer wind.`
