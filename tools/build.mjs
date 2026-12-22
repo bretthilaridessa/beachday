@@ -139,7 +139,7 @@ for(const b of BEACHES){
   const back=better.length?`<p>In a south-easter, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[0]<=.45?`<p>${esc(Run)} is as sheltered from the south-easter as anywhere nearby.</p>`:'<p>Nowhere nearby is much better sheltered from the south-easter, so go early or wait for a calmer day.</p>';
   const view=`
 <div class="pre">
-${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back" href="/">Map</a><h1>${esc(nm)} <small>wind today</small></h1><p>Loading the forecast…</p></div>`,' wait')}
+${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back" href="/">Map</a><h1>${esc(nm)} <small>weather today</small></h1><p>Loading the forecast…</p></div>`,' wait')}
 <div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&amp;destination=${b.lat},${b.lon}" target="_blank" rel="noopener">Directions</a><button type="button" class="s" data-share>Share</button><button type="button" class="al" data-al="${b.id}">Alert me about this ${kind==='beach'?'beach':'pool'}</button></div>
 </div>
 <div class="post">
@@ -150,9 +150,9 @@ ${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back
 <section class="card"><h2>Near ${esc(short)}</h2><ul class="plain near">${nearest(b,()=>true,8).map(([o,d])=>`<li>${link(o)} <span>${dist(d)}</span></li>`).join('')}</ul><p class="fine">Distances are in a straight line, so the drive can be longer.</p><p><a href="/">All beaches</a> › <a href="/${hub}">${coast}</a></p></section>
 ${footer}
 </div>`;
-  const lv=level(f[0])[0].toLowerCase(),title=`${nm} wind today & water temperature`;
+  const lv=level(f[0])[0].toLowerCase(),title=b.t==='pool'?`${nm} today: wind, waves & low tide`:`${nm} weather today: wind & sea temperature`;
   page(b.id,{title:title.length>50?title:title+' | beachday',cls:'is-beach',view,
-    desc:`Is ${nm} windy today? See the wind hour by hour, sea temperature, waves and low tide. ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} a south-easter and calmest in ${months(order.slice(0,2))}.`,
+    desc:`Is ${nm} windy today? Weather hour by hour: wind, rain, sea temperature, waves and low tide. ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} a south-easter and calmest in ${months(order.slice(0,2))}.`,
     ld:[trail([['Cape Town beaches','/'],[coast,'/'+hub],[nm,'/'+b.id]]),
       {'@type':b.t==='pool'?['PublicSwimmingPool','TouristAttraction']:['Beach','TouristAttraction'],'@id':SITE+'/'+b.id+'#place',name:nm,...(b.name!==nm&&{alternateName:b.name}),url:SITE+'/'+b.id,description:x.i,geo:{'@type':'GeoCoordinates',latitude:b.lat,longitude:b.lon},address:{'@type':'PostalAddress',addressLocality:x.a,addressRegion:'Western Cape',addressCountry:'ZA'},
         ...(x.fee?{isAccessibleForFree:false}:x.l!=null&&b.id!=='millers-point-pool'&&{isAccessibleForFree:true}),
@@ -161,8 +161,8 @@ ${footer}
 
 // ---- Home ----
 const directory=`<details class="dir"><summary>All ${beachCount} beaches and ${poolCount} tidal pools</summary>${Object.entries(COAST).map(([r,[slug,n]])=>`<h3><a href="/${slug}">${n}</a></h3><ul>${BEACHES.filter(b=>b.r===r).sort((p,q)=>p.name.localeCompare(q.name)).map(b=>`<li>${link(b)}</li>`).join('')}</ul>`).join('')}</details>`;
-page('index',{title:'Cape Town beach wind today: which beach is calm? | beachday',cls:'is-home',
-  desc:`Which Cape Town beaches are out of the wind right now? Hour-by-hour wind, sea temperature, waves and tides for ${beachCount} beaches and ${poolCount} tidal pools.`,
+page('index',{title:'Cape Town beach weather & wind today: which beach is calm?',cls:'is-home',
+  desc:`Which Cape Town beaches are out of the wind right now? Beach weather hour by hour: wind, sea temperature, waves and tides for ${beachCount} beaches and ${poolCount} tidal pools.`,
   view:`
 <div class="pre">
 <section class="pick"><h1>Which Cape Town beach is calm today?</h1>
@@ -175,7 +175,7 @@ ${live('wind',{},'<div><b>Loading the forecast…</b><small>&nbsp;</small></div>
 <button type="button" class="abar" data-al=""><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
 <div class="chips" id="chips" role="group" aria-label="Coast">${['All','Atlantic','False Bay','Table Bay','Overberg','Tidal pools'].map((r,i)=>`<button type="button" aria-pressed="${!i}" data-r="${r}">${r}</button>`).join('')}</div>
 ${live('list',{},wait,' list')}
-<section class="card"><h2>Find the right beach for the wind</h2><p>Cape Town’s mountains split the wind, so Clifton can be calm while Blouberg, half an hour away, is full of kites. beachday takes the hourly forecast, works out how sheltered each beach is from that wind and ranks them, so you can pick one before you pack the car.</p><ul class="plain">${GUIDES.filter(g=>g.tease).map(g=>`<li><a href="/${g.slug}"><b>${esc(g.nav)}</b></a><br>${esc(g.tease)}</li>`).join('')}</ul></section>
+<section class="card"><h2>Find the right beach for the wind</h2><p>Cape Town’s mountains split the wind, so Clifton can be calm while Blouberg, half an hour away, is full of kites. beachday takes the hourly weather forecast, works out how sheltered each beach is from that wind and ranks them, so you can pick one before you pack the car.</p><ul class="plain">${GUIDES.filter(g=>g.tease).map(g=>`<li><a href="/${g.slug}"><b>${esc(g.nav)}</b></a><br>${esc(g.tease)}</li>`).join('')}</ul></section>
 ${directory}
 ${footer}
 </div>`,
