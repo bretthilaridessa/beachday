@@ -51,10 +51,7 @@ let index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const ver=createHash('sha256').update(fs.readFileSync(path.join(root,'beaches.js'))).digest('hex').slice(0,8);
 if(!/<script src="beaches\.js[^"]*">/.test(index))throw new Error('index.html is missing beaches.js');
 index=index.replace(/<script src="beaches\.js[^"]*">/,`<script src="beaches.js?v=${ver}">`);
-// The alerts service uses beaches.js too, but only rebuilds when its own folder changes
-const worker=path.join(root,'alerts/worker.js'),code=fs.readFileSync(worker,'utf8'),mark=/(\/\/ beaches\.js version: )\w+/;
-if(!mark.test(code))throw new Error('alerts/worker.js is missing its beaches.js version line');
-fs.writeFileSync(worker,code.replace(mark,(m,a)=>a+ver));
+// The alerts service runs from the alerts branch with its own copy of beaches.js: copy changes across there too
 index=between(index,'beaches',directory());
 index=between(index,'about','');
 fs.writeFileSync(path.join(root,'index.html'),index);
