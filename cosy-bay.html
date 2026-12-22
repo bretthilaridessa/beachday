@@ -32,10 +32,10 @@ a{color:var(--teal)}
 button{font:inherit;cursor:pointer}
 .app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
 header.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;background:#fff}
-header.top h1{margin:0;font:700 22px 'Space Grotesk',sans-serif}
+header.top h1,header.top .brand{margin:0;font:700 22px 'Space Grotesk',sans-serif}
 header.top .tag{margin-left:auto;font-size:12px;color:var(--muted)}
 .about,.dir{margin:8px 16px 0;padding:16px;background:#fff;border-radius:16px;font-size:15px;line-height:1.55}
-.about h2{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 8px}.about h3,.dir h3{font-size:15px;margin:14px 0 6px}
+.about h1{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 8px}.about h3,.dir h3{font-size:15px;margin:14px 0 6px}
 .about ul,.dir ul{margin:0;padding:0;list-style:none}.about .shelter li{margin:6px 0}
 .about .near li,.dir li{display:inline-block;margin:0 14px 6px 0}.about .near span{color:var(--muted);font-size:13px}
 .about a,.dir a{display:inline-block;min-height:32px;line-height:32px}
@@ -127,7 +127,7 @@ dialog.al .fine{font-size:12px}
 .app{max-width:none;display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start}
 .app>*{grid-column:1}
 #map{grid-column:2;grid-row:1 / span 9;height:100vh;position:sticky;top:0;margin:0;align-self:start}
-header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
+header.top{padding:20px 24px 12px}header.top h1,header.top .brand{font-size:28px}
 .pick,.list,.chips{padding-left:24px;padding-right:24px}.wind{margin:12px 24px 0}.legend{margin-top:12px}
 .days button b{font-size:15px}.days button span{font-size:12px}.days button{min-height:56px}
 .wind b{font-size:17px}.wind small{font-size:14px}
@@ -142,7 +142,7 @@ header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
 <body>
 <div class="app">
 <header class="top">
-<a href="./" id="home" aria-label="beachday: back to the start" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="icon.svg" width="32" height="32" alt=""><h1>beachday</h1></a>
+<a href="./" id="home" aria-label="beachday: back to the start" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img src="icon.svg" width="32" height="32" alt=""><span class="brand">beachday</span></a>
 <span class="tag">Cape Town</span>
 </header>
 <section class="pick">
@@ -159,11 +159,11 @@ header.top{padding:20px 24px 12px}header.top h1{font-size:28px}
 <button type="button" class="abar" id="abar" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
 <div class="chips" id="chips" role="group" aria-label="Coast"></div>
 <section class="list" id="list"><div class="msg">Loading the forecast…</div></section>
-<!--about--><section class="about" aria-labelledby="abT"><h2 id="abT">Cosy Bay (Sandy Cove): wind and shelter</h2><p>Cosy Bay (Sandy Cove) is a beach on the Atlantic Seaboard in Cape Town. It is most sheltered in the south-easter. beachday rates it hour by hour from the live wind forecast, so you can see when it will be calm, breezy or windy today and over the next few days, along with the water temperature, UV, waves, tides and sunset.</p><ul class="shelter"><li><b>South-easter</b> (partly sheltered): Small cove below the mountain, partly sheltered.</li><li><b>South-westerly or sea breeze</b> (quite exposed): Partly sheltered cove.</li><li><b>North-wester</b> (exposed): Exposed to it.</li></ul><h3>Nearby</h3><ul class="near"><li><a href="/oudekraal">Oudekraal</a> <span>1 km</span></li><li><a href="/bakoven">Bakoven</a> <span>3 km</span></li><li><a href="/beta-beach">Beta Beach, Bakoven</a> <span>3 km</span></li><li><a href="/camps-bay-pool">Camps Bay tidal pool</a> <span>3 km</span></li><li><a href="/llandudno">Llandudno</a> <span>3 km</span></li><li><a href="/camps-bay">Camps Bay</a> <span>4 km</span></li></ul><p><a href="/">See every Cape Town beach</a></p></section><!--/about-->
+<!--about--><section class="about" aria-labelledby="abT"><h1 id="abT">Cosy Bay (Sandy Cove): wind and shelter today</h1><p>Cosy Bay (Sandy Cove) is a beach on the Atlantic Seaboard in Cape Town. It is most sheltered in the south-easter. beachday rates it hour by hour from the live wind forecast, so you can see when it will be calm, breezy or windy today and over the next few days, along with the water temperature, UV, waves, tides and sunset.</p><ul class="shelter"><li><b>South-easter</b> (partly sheltered): Small cove below the mountain, partly sheltered.</li><li><b>South-westerly or sea breeze</b> (quite exposed): Partly sheltered cove.</li><li><b>North-wester</b> (exposed): Exposed to it.</li></ul><h3>Nearby</h3><ul class="near"><li><a href="/oudekraal">Oudekraal</a> <span>1 km</span></li><li><a href="/bakoven">Bakoven</a> <span>3 km</span></li><li><a href="/beta-beach">Beta Beach, Bakoven</a> <span>3 km</span></li><li><a href="/camps-bay-pool">Camps Bay tidal pool</a> <span>3 km</span></li><li><a href="/llandudno">Llandudno</a> <span>3 km</span></li><li><a href="/camps-bay">Camps Bay</a> <span>4 km</span></li></ul><p><a href="/">See every Cape Town beach</a></p></section><!--/about-->
 <!--beaches--><details class="dir"><summary>All 88 beaches and tidal pools</summary><h3>Atlantic Seaboard</h3><ul><li><a href="/bakoven">Bakoven</a></li><li><a href="/beta-beach">Beta Beach, Bakoven</a></li><li><a href="/camps-bay">Camps Bay</a></li><li><a href="/camps-bay-pool">Camps Bay tidal pool</a></li><li><a href="/clifton-1st">Clifton 1st</a></li><li><a href="/clifton-2nd">Clifton 2nd</a></li><li><a href="/clifton-3rd">Clifton 3rd</a></li><li><a href="/clifton-4th">Clifton 4th</a></li><li><a href="/cosy-bay">Cosy Bay (Sandy Cove)</a></li><li><a href="/diaz-beach">Diaz Beach, Cape Point</a></li><li><a href="/glen-beach">Glen Beach</a></li><li><a href="/hout-bay">Hout Bay</a></li><li><a href="/inner-kom">Inner Kom, Kommetjie</a></li><li><a href="/llandudno">Llandudno</a></li><li><a href="/long-beach">Long Beach, Kommetjie</a></li><li><a href="/maclear-beach">Maclear Beach, Cape Point</a></li><li><a href="/maidens-cove">Maiden’s Cove</a></li><li><a href="/milton-pool">Milton’s Pool, Sea Point</a></li><li><a href="/misty-cliffs">Misty Cliffs</a></li><li><a href="/mouille-point">Mouille Point Beach</a></li><li><a href="/noordhoek">Noordhoek</a></li><li><a href="/olifantsbos">Olifantsbos, Cape Point</a></li><li><a href="/oudekraal">Oudekraal</a></li><li><a href="/rocklands">Rocklands Beach, Sea Point</a></li><li><a href="/sandy-bay">Sandy Bay</a></li><li><a href="/saunders-rocks">Saunders Rocks</a></li><li><a href="/scarborough">Scarborough</a></li><li><a href="/soetwater-pool">Soetwater tidal pool</a></li><li><a href="/three-anchor-bay">Three Anchor Bay</a></li><li><a href="/witsands">Witsands</a></li></ul><h3>False Bay</h3><ul><li><a href="/bikini-beach">Bikini Beach, Gordon’s Bay</a></li><li><a href="/bordjiesdrif-pool">Bordjiesdrif tidal pool</a></li><li><a href="/boulders">Boulders</a></li><li><a href="/buffels-bay-pool">Buffels Bay tidal pool</a></li><li><a href="/buffels-bay">Buffels Bay, Cape Point</a></li><li><a href="/dalebrook-pool">Dalebrook tidal pool</a></li><li><a href="/dappat-se-gat">Dappat se Gat</a></li><li><a href="/fish-hoek">Fish Hoek</a></li><li><a href="/glencairn">Glencairn</a></li><li><a href="/glencairn-pool">Glencairn tidal pool</a></li><li><a href="/gordons-bay-main">Gordon’s Bay Main Beach</a></li><li><a href="/harmony-park-pool">Harmony Park tidal pool</a></li><li><a href="/kogel-bay">Kogel Bay</a></li><li><a href="/long-beach-simons-town">Long Beach, Simon’s Town</a></li><li><a href="/millers-point-pool">Miller’s Point tidal pool</a></li><li><a href="/mnandi">Mnandi</a></li><li><a href="/monwabisi">Monwabisi</a></li><li><a href="/muizenberg">Muizenberg</a></li><li><a href="/seaforth">Seaforth</a></li><li><a href="/shelly-beach">Shelly Beach, Simon’s Town</a></li><li><a href="/smitswinkel-bay">Smitswinkel Bay</a></li><li><a href="/sparks-bay-pool">Spark’s Bay tidal pool</a></li><li><a href="/st-james">St James</a></li><li><a href="/st-james-pool">St James tidal pool</a></li><li><a href="/strand">Strand</a></li><li><a href="/strandfontein">Strandfontein</a></li><li><a href="/windmill-beach">Windmill Beach</a></li><li><a href="/wooleys-pool">Woolley’s Tidal Pool, Kalk Bay</a></li></ul><h3>Table Bay</h3><ul><li><a href="/big-bay">Big Bay</a></li><li><a href="/bloubergstrand">Bloubergstrand</a></li><li><a href="/derdesteen">Derdesteen</a></li><li><a href="/dolphin-beach">Dolphin Beach</a></li><li><a href="/eerstesteen">Eerstesteen</a></li><li><a href="/haakgat">Haakgat</a></li><li><a href="/holbaai">Holbaai</a></li><li><a href="/kelpbaai">Kelpbaai</a></li><li><a href="/lagoon-beach">Lagoon Beach</a></li><li><a href="/melkbosstrand">Melkbosstrand</a></li><li><a href="/milnerton">Milnerton</a></li><li><a href="/shipwreck">Shipwreck, Table View</a></li><li><a href="/sunset-beach">Sunset Beach</a></li><li><a href="/table-view">Table View Beach</a></li><li><a href="/van-riebeeckstrand">Van Riebeeckstrand</a></li></ul><h3>Overberg</h3><ul><li><a href="/gansbaai-pool">Gansbaai tidal pool</a></li><li><a href="/grotto">Grotto Beach, Hermanus</a></li><li><a href="/jan-rabie-pool">Jan Rabie tidal pool, Sandbaai</a></li><li><a href="/kleinbaai-pool">Kleinbaai tidal pool</a></li><li><a href="/kleinmond">Kleinmond Beach</a></li><li><a href="/klipgat">Klipgat se Plaat, De Kelders</a></li><li><a href="/langbaai">Langbaai (Kammabaai), Hermanus</a></li><li><a href="/marine-pool">Marine tidal pool, Hermanus</a></li><li><a href="/millionaires-pool">Millionaires’ tidal pool, Hermanus</a></li><li><a href="/onrus">Onrus Beach</a></li><li><a href="/pearly-beach">Pearly Beach</a></li><li><a href="/pringle-bay">Pringle Bay</a></li><li><a href="/romansbaai">Romansbaai</a></li><li><a href="/bettys-bay">Silversands, Betty’s Bay</a></li><li><a href="/voelklip">Voëlklip Beach, Hermanus</a></li></ul></details><!--/beaches-->
 <footer>
 Ratings combine the forecast wind with how sheltered each beach is from that wind direction. Beaches where rain is likely are marked and listed last. They are estimates: always check conditions, lifeguard and <a href="https://sharkspotters.org.za/" rel="noopener">Shark Spotters</a> flags on the beach.<br>
-Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors. <a href="privacy.html">Privacy</a>
+Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Map by <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a>, © <a href="https://openmaptiles.org/" rel="noopener">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. <a href="privacy.html">Privacy</a>
 </footer>
 </div>
 
@@ -222,9 +222,26 @@ function idx(day,h){
 }
 const rate=(bi,i)=>rateHour(BEACHES[bi],S.data.b[bi],i);
 let map,markers=[];
+// The map background comes from OpenFreeMap (free, no key). If it can't load or the browser can't draw it, use OpenStreetMap's own tiles
+const addScript=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
+async function baseMap(){
+  let gl=null,done=false;
+  const plain=()=>{if(done)return;done=true;if(gl)try{map.removeLayer(gl)}catch(e){}
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map)};
+  try{
+    const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css';document.head.append(css);
+    await addScript('https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js');
+    await addScript('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js');
+    const style=await fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>{if(!r.ok)throw 0;return r.json()});
+    style.layers.forEach(l=>{if(l.id==='water')l.paint={...l.paint,'fill-color':'#A9DDE6'}});
+    gl=L.maplibreGL({style}).addTo(map);
+    const m=gl.getMaplibreMap(),late=setTimeout(plain,12000);
+    m.once('load',()=>{clearTimeout(late);done=true});
+  }catch(e){plain()}
+}
 function initMap(){
   map=L.map('map',{zoomControl:false,attributionControl:true,scrollWheelZoom:matchMedia('(hover:hover) and (pointer:fine)').matches,wheelPxPerZoomLevel:90}).fitBounds(L.latLngBounds(BEACHES.filter(b=>b.r!=='Overberg').map(b=>[b.lat,b.lon])),{padding:[20,20]});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  map.setMaxZoom(17);baseMap();
   const zc=()=>document.getElementById('map').classList.toggle('lo',map.getZoom()<12);map.on('zoomend',zc);zc();
   L.control.zoom({position:'bottomright'}).addTo(map);
   addEventListener('resize',()=>map.invalidateSize());
