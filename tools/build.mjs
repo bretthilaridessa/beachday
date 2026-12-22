@@ -43,7 +43,9 @@ const level=f=>f<=.4?['Well sheltered','#7DD8C0','#0b4a3d']:f<=.7?['Partly shelt
 const pill=f=>{const l=level(f);return `<span class="lv" style="background:${l[1]};color:${l[2]}">${l[0]}</span>`};
 const stop=s=>s+(/[.!?]$/.test(s)?'':'.');
 const link=(b,t)=>`<a href="/${b.id}">${esc(t||b.name)}</a>`;
-const links=a=>list3(a.map(b=>link(b)));
+// In a sentence, leave out the suburb after the comma, unless two places have the same name
+const bare=b=>{const [n,s]=b.name.split(', ');return !s?n:BEACHES.some(o=>o!==b&&o.name.split(', ')[0]===n)?`${n} (${s})`:n};
+const links=a=>list3(a.map(b=>link(b,bare(b))));
 const dist=d=>d<1?'under 1 km':Math.round(d)+' km';
 const nearest=(b,keep,n)=>BEACHES.filter(o=>o!==b&&keep(o)).map(o=>[o,km(b,o)]).sort((x,y)=>x[1]-y[1]).slice(0,n);
 const guard=o=>FACTS[o.id].l===1;
@@ -127,14 +129,14 @@ for(const b of BEACHES){
   const facts=[];
   if(x.l===1)facts.push('<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> 10am to 6pm on the City’s 2026/27 schedule. Swim between the flags.');
   if(x.l===2)facts.push('<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> patrols from 10am to 6pm on the City’s 2026/27 schedule, but there’s no marked swimming area.');
-  if(x.l===0){const [o,d]=nearest(b,guard,1)[0];facts.push(`<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> none on the City’s 2026/27 schedule. The nearest are at ${link(o)}, ${dist(d)} away.`)}
+  if(x.l===0){const [o,d]=nearest(b,guard,1)[0];facts.push(`<b><a href="/beaches-with-lifeguards">Lifeguards</a>:</b> none on the City’s 2026/27 schedule. The nearest are at ${link(o,bare(o))}, ${dist(d)} away.`)}
   if(x.b)facts.push(`<b><a href="/blue-flag-beaches">Blue Flag</a>:</b> ${x.b===1?'yes, for the 2026/27 season.':'a pilot site for 2026/27, working towards full status.'}`);
   if(x.p)facts.push(`<b>Facilities:</b> ${list3([...x.p].map(c=>FAC[c]))}.`);
   if(x.d)facts.push(`<b><a href="/dog-friendly-beaches">Dogs</a>:</b> ${esc(x.d)}`);
   if(x.fee)facts.push(`<b>Entrance fee:</b> yes, it’s inside ${x.fee==='CapeNature'?'a CapeNature reserve':esc(x.fee)}.`);
   const src=x.s?`<p class="fine">Facilities, dog rules and lifeguard hours come from the City of Cape Town: ${ext(CITY+x.s+'/','its page on this '+kind)} and ${ext(GUARDS,'lifeguard schedule')}, checked in December 2026. Rules can change, so look at the signs when you get there.</p>`:'';
   const better=nearest(b,o=>o.f[0]<=Math.min(.45,f[0]-.1)&&(o.t||'')===(b.t||'')&&km(b,o)<=30,4);
-  const back=better.length?`<p>In a south-easter, try ${list3(better.map(([o,d])=>link(o)+' ('+dist(d)+')'))}.</p>`:f[0]<=.45?`<p>${esc(Run)} is as sheltered from the south-easter as anywhere nearby.</p>`:'<p>Nowhere nearby is much better sheltered from the south-easter, so go early or wait for a calmer day.</p>';
+  const back=better.length?`<p>In a south-easter, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[0]<=.45?`<p>${esc(Run)} is as sheltered from the south-easter as anywhere nearby.</p>`:'<p>Nowhere nearby is much better sheltered from the south-easter, so go early or wait for a calmer day.</p>';
   const view=`
 <div class="pre">
 ${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back" href="/">Map</a><h1>${esc(nm)} <small>wind today</small></h1><p>Loading the forecast…</p></div>`,' wait')}
@@ -143,7 +145,7 @@ ${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back
 <div class="post">
 <section class="card"><h2>If it’s windy at ${esc(short)}</h2>${live('instead',{id:b.id},back)}</section>
 <section class="card"><h2>About ${esc(nm)}</h2><p>${esc(x.i)}</p>${facts.length?`<ul class="plain">${facts.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${src}</section>
-<section class="card"><h2>Is ${esc(run)} sheltered from the wind?</h2><p>${yes}</p><ul class="plain">${['South-easter','South-westerly or sea breeze','North-wester'].map((w,i)=>`<li><b>${w}</b> ${pill(f[i])}${b.why[i]===level(f[i])[0]?'':'<br>'+esc(stop(b.why[i]))}</li>`).join('')}</ul><p class="fine">Know this ${kind==='beach'?'beach':'pool'} better than we do? <a href="mailto:hello@beachday.co.za?subject=${encodeURIComponent(plain)}">Tell us</a> and we’ll fix it.</p></section>
+<section class="card"><h2>Is ${esc(run)} sheltered from the wind?</h2><p>${yes}</p><ul class="plain">${['South-easter','South-westerly or sea breeze','North-wester'].map((w,i)=>`<li><b>${w}</b> ${pill(f[i])}${b.why[i]===level(f[i])[0]?'':'<br>'+esc(stop(b.why[i]))}</li>`).join('')}</ul><p class="fine">Know this ${kind==='beach'?'beach':'pool'} better than we do? <a href="/how-it-works" data-mail="${esc(plain)}">Tell us</a> and we’ll fix it.</p></section>
 <section class="card"><h2>When is ${esc(short)} calm?</h2><p>${when}</p><p>${sea}</p><div class="scroll">${byMonth(b)}</div><p class="fine">Estimates for December 2023 to November 2026, from modelled wind and sea data adjusted for the shelter at this ${kind}. <a href="/how-it-works">How we work it out</a>.</p></section>
 <section class="card"><h2>Near ${esc(short)}</h2><ul class="plain near">${nearest(b,()=>true,8).map(([o,d])=>`<li>${link(o)} <span>${dist(d)}</span></li>`).join('')}</ul><p class="fine">Distances are in a straight line, so the drive can be longer.</p><p><a href="/">All beaches</a> › <a href="/${hub}">${coast}</a></p></section>
 ${footer}

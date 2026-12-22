@@ -106,7 +106,9 @@ function page(path){
   const old=pages.get(path);if(old&&Date.now()-old.t<6e5)return old.p;
   const p=fetch(path).then(async r=>{
     if(!r.ok||!/html/.test(r.headers.get('content-type')))throw 0;
-    const d=new DOMParser().parseFromString(await r.text(),'text/html'),v=$('#view',d);if(!v)throw 0;
+    const d=new DOMParser().parseFromString(await r.text(),'text/html'),v=$('#view',d);
+    // Pages that show an email address load in full, because Cloudflare hides the address until its own code has run
+    if(!v||v.innerHTML.includes('/cdn-cgi/l/'))throw 0;
     return {html:v.innerHTML,title:d.title,cls:d.body.className,can:$('link[rel=canonical]',d)?.href};
   });
   pages.set(path,{t:Date.now(),p});p.catch(()=>pages.delete(path));return p;
@@ -137,6 +139,7 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-more]')){const n=$$('.list .row').length;S.more=true;paint();$$('.list .row')[n]?.focus({preventScroll:true});return}
   if((b=t.closest('[data-al]')))return openAlerts(b.dataset.al);
   if(t.closest('[data-share]'))return share();
+  if((b=t.closest('[data-mail]'))){e.preventDefault();location.href='mailto:hello@beachday.co.za?subject='+encodeURIComponent(b.dataset.mail);return}
   const a=t.closest('a[href]'),p=inner(a);if(!p)return;
   e.preventDefault();
   if(a.id==='home'){Object.assign(S,start(),{region:'All',more:false});touched=false;
