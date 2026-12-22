@@ -33,7 +33,7 @@ const best=b=>{const i=b.f.indexOf(Math.min(...b.f));return WINDS[i]};
 function about(b){
   const rows=LABELS.map((w,i)=>`<li><b>${w}</b> (${level(b.f[i])}): ${esc(sentence(b.why[i]))}</li>`).join('');
   const near=nearby(b).map(([o,d])=>`<li><a href="/${o.id}">${esc(o.name)}</a> <span>${d<1?'under 1':Math.round(d)} km</span></li>`).join('');
-  return `<section class="about" aria-labelledby="abT"><h2 id="abT">${esc(b.name)}: wind and shelter</h2>`+
+  return `<section class="about" aria-labelledby="abT"><h1 id="abT">${esc(b.name)}: wind and shelter today</h1>`+
     `<p>${esc(b.name)} is a ${kind(b)} on ${coast(b)} in Cape Town. ${Math.min(...b.f)>.65?`It has little shelter from the wind, and is least exposed in ${best(b)}.`:`It is most sheltered in ${best(b)}.`} beachday rates it hour by hour from the live wind forecast, so you can see when it will be calm, breezy or windy today and over the next few days, along with the water temperature, UV, waves, tides and sunset.</p>`+
     `<ul class="shelter">${rows}</ul><h3>Nearby</h3><ul class="near">${near}</ul><p><a href="/">See every Cape Town beach</a></p></section>`;
 }
@@ -63,6 +63,9 @@ for(const b of BEACHES){
   h=setMeta(h,/(<meta property="og:url" content=")[^"]*(">)/,url);
   h=setMeta(h,/(<link rel="canonical" href=")[^"]*(">)/,url);
   h=h.replace('</head>',`<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`);
+  // The beach is the page's main heading, so the site name in the header is plain text here
+  if(!h.includes('<h1>beachday</h1>'))throw new Error('index.html is missing the beachday heading');
+  h=h.replace('<h1>beachday</h1>','<span class="brand">beachday</span>');
   h=between(h,'about',about(b));
   fs.writeFileSync(path.join(root,b.id+'.html'),h);
 }
