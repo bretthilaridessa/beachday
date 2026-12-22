@@ -43,7 +43,7 @@ const soon=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;
 let map,marks=[],wanted=false;
 const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
 const beachId=()=>$('.live[data-k=beach]')?.dataset.id||'';
-const guideIds=()=>{const e=$('.live[data-ids]');return e?new Set(e.dataset.ids.split(' ')):null};
+const guideIds=()=>{const e=$('.live[data-ids]'),g=$('.live[data-region]')?.dataset.region;return e?new Set(e.dataset.ids.split(' ')):g?new Set(BEACHES.filter(b=>b.r===g).map(b=>b.id)):null};
 // The city itself: the far ends of the coast would make everything else tiny
 const city=b=>b.r!=='Overberg'&&b.r!=='West Coast'&&b.id!=='silwerstroomstrand';
 const homeBounds=()=>L.latLngBounds(BEACHES.filter(city).map(b=>[b.lat,b.lon]));
