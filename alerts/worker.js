@@ -88,7 +88,9 @@ function metrics(g){
     g.high!=null&&['High tide','about '+hour(g.high)]].filter(Boolean);
 }
 function headsUp(g){
-  return [g.uv>=8&&`${g.uv>=11?'Extreme':'Very high'} UV: cover up around ${hour(g.uvAt)}.`,
+  return [g.b.no&&`Don’t swim here: ${g.b.no}.`,
+    g.b.note&&sastDate(Date.now())<=g.b.note[0]&&g.b.note[1]+'.',
+    g.uv>=8&&`${g.uv>=11?'Extreme':'Very high'} UV: cover up around ${hour(g.uvAt)}.`,
     g.water!=null&&g.water<16&&'Cold water: keep swims short.',
     g.wave>=2&&(g.b.t==='pool'?'Big swell: waves may wash over the pool wall.':'Big waves: take care in the water.'),
     g.gust>=40&&`Strong gusts around ${hour(g.gustAt)}.`].filter(Boolean);

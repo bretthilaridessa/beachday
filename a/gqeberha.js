@@ -64,6 +64,8 @@ const HOURS=[8,9,10,11,12,13,14,15,16,17,18];
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const full=b=>b.full||b.name;
+// In a sentence, leave out the suburb after the comma, unless two places on this coast have the same name
+const brief=b=>{const [n,s]=b.name.split(', ');return s&&BEACHES.some(o=>o!==b&&o.name.split(', ')[0]===n)?n+' ('+s+')':n};
 const hourName=h=>h===12?'12pm':h>12?(h-12)+'pm':h+'am';
 const list3=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 // Reasons that start with the name of a place keep their capital letter
@@ -99,7 +101,7 @@ function wind(D,S){
   return '<div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+((dir+180)%360)+'deg)"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>'+(sp<10?'Light '+n.toLowerCase():n)+' '+sp+' km/h</b><small>Peaks around '+Math.round(peak)+' km/h at '+hourName(ph)+'</small></div>'+(t==null?'':'<div class="deg"><b>'+Math.round(t)+'°</b><small>air</small></div>');
 }
 const small=r=>r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.gusty?'Strong gusts, up to '+r.gu+' km/h':r.why;
-const row=(r,tag,plain,far)=>{const c=COL[r.k];return '<a class="row" href="/'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+tag+'</span><span><b>'+esc(r.b.name)+' · '+c[2]+(r.b.t==='pool'&&!plain&&!/pool/i.test(r.b.name)?' <span class="tp">Tidal pool</span>':'')+'</b><small>'+esc(small(r))+'</small></span><span class="kmh">'+(r.air==null?'':'<b>'+Math.round(r.air)+'°</b>')+(far?far+' · ':'')+Math.round(r.eff)+' km/h</span></a>'};
+const row=(r,tag,plain,far)=>{const c=COL[r.k];return '<a class="row" href="/'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+tag+'</span><span><b>'+esc(r.b.name)+' · '+c[2]+(r.b.t==='pool'&&!plain&&!/pool/i.test(r.b.name)?' <span class="tp">Tidal pool</span>':'')+'</b><small>'+(r.b.no?'Not for swimming · ':'')+esc(small(r))+'</small></span><span class="kmh">'+(r.air==null?'':'<b>'+Math.round(r.air)+'°</b>')+(far?far+' · ':'')+Math.round(r.eff)+' km/h</span></a>'};
 // All means the coast’s main beaches. The regions that are far away have their own buttons
 const inRegion=(b,g)=>!g||g==='All'?!FAR.has(b.r):g==='Tidal pools'?b.t==='pool':g==='Secret spots'?!!b.q:b.r===g;
 function ranked(D,S,keep){
@@ -112,9 +114,9 @@ function ranked(D,S,keep){
 // all: every main beach is in this list, so “no beach” is true. many: call them beaches, not “these”
 function answer(R,allWet,when,all,many){
   if(allWet)return '';
-  const nm=a=>list3(a.map(r=>esc(r.b.name.replace(/,.*/,'')))),calm=R.filter(r=>r.k==='g'),windy=R.filter(r=>r.k==='r');
+  const nm=a=>list3(a.map(r=>esc(brief(r.b)))),calm=R.filter(r=>r.k==='g'),windy=R.filter(r=>r.k==='r');
   const top=(calm.length?calm:R.filter(r=>r.k==='a')).slice(0,3);
-  if(!top.length)return '';
+  if(!top.length)return '<p class="ans">'+(all?'Every beach':'Every one of these')+' looks windy or wet '+when+'. Try another time or day.</p>';
   const first=calm.length?(calm.length>3?calm.length+(many?' beaches':' of these')+' look calm '+when+', including '+nm(top):calm.length===1?nm(top)+' looks calm '+when:nm(top)+' look calm '+when):(all?'No beach':'None of these')+' is fully calm '+when+'. The most sheltered '+(top.length>1?'are ':'is ')+nm(top);
   return '<p class="ans">'+first+'.'+(windy.length?' It’s windy at '+(windy.length>3?windy.length+' others.':nm(windy)+'.'):'')+'</p>';
 }
@@ -138,7 +140,7 @@ function beach(D,S,o){
   // Rough sea in the hours to come: still say the wind is calm, but don't say go
   const rough=x.marine&&rem.some(h=>x.marine.wave_height[idx(D,S.day,h.h)]>=(b.t==='pool'?1.5:2));
   let verdict;
-  if(all('g'))verdict=rough?'Calm wind, rough sea':'Go: calm '+span;
+  if(all('g'))verdict=b.no?'Calm wind, but don’t swim':rough?'Calm wind, rough sea':'Go: calm '+span;
   else if(all('r'))verdict='Windy '+span;
   else if(all('w'))verdict='Rain '+span;
   else if(r.k==='g'){const bad=hrs.find(h=>h.h>S.hour&&h.k!=='g');verdict=bad?(bad.k==='w'?'Calm and dry until ':'Calm until ')+hourName(bad.h):'Calm at '+hourName(S.hour)}
@@ -146,6 +148,8 @@ function beach(D,S,o){
   const mar=x.marine,sst=mar&&mar.sea_surface_temperature[i],wave=mar&&mar.wave_height[i];
   const warm=x.temperature_2m[i],uv=Math.round(x.uv_index[i]);
   const heads=[];
+  if(b.no)heads.push(['#FF8F82','<b>Don’t swim here</b> · '+esc(b.no)]);
+  if(b.note&&clock().date<=b.note[0])heads.push(['#FF8F82','<b>Check first</b> · '+esc(b.note[1].charAt(0).toLowerCase()+b.note[1].slice(1))]);
   if(sst!=null&&sst<16)heads.push(['#7EC3F0','<b>Cold water</b> · about '+Math.round(sst)+'°C'+(r.s===0&&AREA.cold&&b.r!=='False Bay'?', '+AREA.cold:'')]);
   const uvMax=Math.max(...rem.map(h=>x.uv_index[idx(D,S.day,h.h)]));
   if(uvMax>=8){let last=18;for(let h=18;h>=8;h--){if(x.uv_index[idx(D,S.day,h)]>=8){last=h+1;break}}heads.push(['#FF8F82','<b>'+(uvMax>=11?'Extreme':'Very high')+' UV</b> · stay in the shade until '+hourName(Math.min(last,18))])}

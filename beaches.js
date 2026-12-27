@@ -4,7 +4,8 @@
 // id: the beach's address. t:'pool' for tidal pools. r: coast. name: short name. full: name for headings and Google.
 // c: [forecast square, stretch of sea], numbers from air and sea below. f: how much of the wind gets through for each
 // of the three winds (0 none, 1 all of it), in the same order as why. still:1 for lagoons and closed bays: the sea
-// forecast is for open water, so only its tides are used there.
+// forecast is for open water, so only its tides are used there. q:1 for small, quiet or hidden beaches. no: why nobody
+// should swim there. note: [last day to show it, what to say], for a beach that is closed for a while.
 // The forecast is read once per square and once per stretch of sea, and shared by every beach in it. That keeps the
 // download small and the number of calls low. The sea is read a little way out, because close to the shore around
 // Fish Hoek and Simon’s Town the nearest reading is on the Atlantic side of the peninsula.
@@ -43,7 +44,7 @@ BDareas.cape={id:'cape',name:'Cape Town',home:'/',winds:'cape',ref:'camps-bay',r
  {id:'inner-kom',r:'Atlantic',name:'Inner Kom, Kommetjie',lat:-34.1418,lon:18.3225,c:[3,10],f:[.8,.8,.7],why:['Some shelter inside the Kom','Rocks break the swell, little wind shelter','Some shelter from the village']},
  {id:'misty-cliffs',r:'Atlantic',name:'Misty Cliffs',full:'Misty Cliffs Beach',lat:-34.1853,lon:18.3632,c:[4,5],f:[.9,1,.8],why:['Exposed, little shelter','Faces straight into it','Some shelter from the hills'],q:1},
  {id:'olifantsbos',r:'Atlantic',name:'Olifantsbos, Cape Point',full:'Olifantsbos Beach',lat:-34.2571,lon:18.3823,c:[8,11],f:[.8,1,.7],why:['Wild and open, little shelter','Faces straight into it','Some shelter from the hills'],q:1},
- {id:'diaz-beach',r:'Atlantic',name:'Diaz Beach, Cape Point',full:'Diaz Beach',lat:-34.3546,lon:18.482,c:[8,12],f:[.6,1,.8],why:['Cliffs give some shelter (steep stairway down)','Faces straight into it','Some shelter from the cliffs'],q:1},
+ {id:'diaz-beach',r:'Atlantic',name:'Diaz Beach, Cape Point',full:'Diaz Beach',lat:-34.3546,lon:18.482,c:[8,12],f:[.6,1,.8],why:['Cliffs give some shelter (steep stairway down)','Faces straight into it','Some shelter from the cliffs'],q:1,no:'the currents are dangerous'},
  {id:'melkbosstrand',r:'Table Bay',name:'Melkbosstrand',full:'Melkbosstrand Beach',lat:-33.7251,lon:18.4413,c:[9,0],f:[.9,.8,1],why:['Open beach, little shelter','Open beach','Faces straight into it']},
  {id:'mnandi',r:'False Bay',name:'Mnandi',full:'Mnandi Beach',lat:-34.0758,lon:18.6184,c:[10,13],f:[1,.7,.5],why:['Faces straight into the south-easter','Partly sheltered by the dunes','Blows offshore, so the beach is calmer']},
  {id:'strandfontein',r:'False Bay',name:'Strandfontein',full:'Strandfontein Beach',lat:-34.0868,lon:18.5580,c:[10,14],f:[1,.7,.5],why:['Faces straight into the south-easter','Partly sheltered by the dunes','Blows offshore, so the beach is calmer']},
@@ -82,7 +83,7 @@ BDareas.cape={id:'cape',name:'Cape Town',home:'/',winds:'cape',ref:'camps-bay',r
  {id:'gordons-bay-main',r:'False Bay',name:'Gordon\u2019s Bay Main Beach',full:'Gordon\u2019s Bay Beach',lat:-34.1578,lon:18.8655,c:[6,9],f:[.5,.7,.6],why:['The mountain gives some shelter, but gusts drop off it','Partly sheltered','Partly sheltered']},
  {id:'harmony-park-pool',t:'pool',r:'False Bay',name:'Harmony Park tidal pool',lat:-34.1396,lon:18.8458,c:[6,8],f:[.9,.8,.5],why:['The south-easter blows hard here','Only some shelter','Blows offshore, so the pool is calmer']},
  {id:'sparks-bay-pool',t:'pool',r:'False Bay',name:'Spark\u2019s Bay tidal pool',lat:-34.2478,lon:18.8542,c:[7,9],f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains']},
- {id:'dappat-se-gat',r:'False Bay',name:'Dappat se Gat',full:'Dappat se Gat Beach',lat:-34.2262,lon:18.8405,c:[7,9],f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains'],q:1},
+ {id:'dappat-se-gat',r:'False Bay',name:'Dappat se Gat',full:'Dappat se Gat Beach',lat:-34.2262,lon:18.8405,c:[7,9],f:[.6,.9,.7],why:['Mountains give some shelter','Open to the swell','Some shelter from the mountains'],q:1,no:'the rip currents are strong'},
  {id:'yzerfontein',r:'West Coast',name:'Yzerfontein',full:'Yzerfontein Main Beach',lat:-33.3411,lon:18.1606,c:[19,27],f:[.8,.75,1],why:['Blows across from the land, with little to slow it','The headland and harbour shelter the southern end','Faces straight into it']},
  {id:'pearl-bay',r:'West Coast',name:'Pearl Bay, Yzerfontein',full:'Pearl Bay Beach, Yzerfontein',lat:-33.3572,lon:18.1546,c:[19,27],f:[.8,1,.5],why:['Blows along the beach','Faces straight into it','The village and headland shelter it']},
  {id:'tsaarsbank',r:'West Coast',name:'Tsaarsbank (16 Mile Beach)',full:'Tsaarsbank Beach',lat:-33.1489,lon:18.0061,c:[20,28],f:[.95,1,.6],why:['Long open beach, no shelter','Faces straight into it','The hills behind give some shelter']},
