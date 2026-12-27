@@ -39,7 +39,8 @@ Pages about the whole country, such as `/south-africa-beaches`, belong to no coa
 | `tools/country.mjs` | The coast chooser, Blue Flag and tidal pool pages for the whole country |
 | `tools/build.mjs` | Puts the pages together |
 | `tools/climate.json` | Three years of hourly wind and sea temperature for the first 116 Cape beaches |
-| `tools/climate-coasts.json` | The same for the 223 beaches added in December 2026, already worked out per beach |
+| `tools/notes/` | The notes and scripts behind the beaches added in December 2026. The site doesn't use them |
+| `tools/climate-coasts.json` | The same for the beaches added in December 2026, already worked out per beach |
 | `functions/[[path]].js` | Runs on Cloudflare for each page: fills in the live forecast, answers `/conditions`, and sends www to beachday.co.za |
 | `alerts/` | The alerts service |
 
