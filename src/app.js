@@ -4,7 +4,8 @@
 (()=>{
 const {BEACHES,AREA,pack,unpack,fits,forecastUrls}=BD,{render,start,clock,rate,dayWord,hourName,COL,byId,inRegion,FAR}=BDUI;
 // Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
-const ALERTS_URL='https://alerts.beachday.co.za/signup';
+// The service only takes sign-ups from beachday.co.za, so they are hidden on test copies of the site too
+const ALERTS_URL=location.hostname.endsWith('.pages.dev')?'':'https://alerts.beachday.co.za/signup';
 const FORECAST_URL='/conditions?a='+AREA.id;
 const MAX_ALERTS=3;
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -174,7 +175,7 @@ async function share(){
   const t=($('.hd h1')?.firstChild.textContent||document.title).trim()+': '+($('.pill')?.textContent||'')+' · beachday',u=location.origin+location.pathname;
   if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank');
 }
-function ready(){$$('[data-al]').forEach(b=>b.hidden=!ALERTS_URL||AREA.alerts===false)}
+function ready(){$$('[data-al]').forEach(b=>b.hidden=!ALERTS_URL)}
 
 // ---- Alerts sign-up ----
 const picks=[];let box=null;

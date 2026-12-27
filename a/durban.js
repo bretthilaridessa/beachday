@@ -99,7 +99,7 @@ function wind(D,S){
   return '<div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+((dir+180)%360)+'deg)"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>'+(sp<10?'Light '+n.toLowerCase():n)+' '+sp+' km/h</b><small>Peaks around '+Math.round(peak)+' km/h at '+hourName(ph)+'</small></div>'+(t==null?'':'<div class="deg"><b>'+Math.round(t)+'°</b><small>air</small></div>');
 }
 const small=r=>r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.gusty?'Strong gusts, up to '+r.gu+' km/h':r.why;
-const row=(r,tag,plain,far)=>{const c=COL[r.k];return '<a class="row" href="/'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+tag+'</span><span><b>'+esc(r.b.name)+' · '+c[2]+(r.b.t==='pool'&&!plain&&!/pool/i.test(r.b.name)?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+esc(small(r))+'</small></span><span class="kmh">'+(r.air==null?'':'<b>'+Math.round(r.air)+'°</b>')+(far?far+' · ':'')+Math.round(r.eff)+' km/h</span></a>'};
+const row=(r,tag,plain,far)=>{const c=COL[r.k];return '<a class="row" href="/'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+tag+'</span><span><b>'+esc(r.b.name)+' · '+c[2]+(r.b.t==='pool'&&!plain&&!/pool/i.test(r.b.name)?' <span class="tp">Tidal pool</span>':'')+'</b><small>'+esc(small(r))+'</small></span><span class="kmh">'+(r.air==null?'':'<b>'+Math.round(r.air)+'°</b>')+(far?far+' · ':'')+Math.round(r.eff)+' km/h</span></a>'};
 // All means the coast’s main beaches. The regions that are far away have their own buttons
 const inRegion=(b,g)=>!g||g==='All'?!FAR.has(b.r):g==='Tidal pools'?b.t==='pool':g==='Secret spots'?!!b.q:b.r===g;
 function ranked(D,S,keep){
@@ -219,7 +219,8 @@ globalThis.BDUI=BDui(BD);
 (()=>{
 const {BEACHES,AREA,pack,unpack,fits,forecastUrls}=BD,{render,start,clock,rate,dayWord,hourName,COL,byId,inRegion,FAR}=BDUI;
 // Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
-const ALERTS_URL='https://alerts.beachday.co.za/signup';
+// The service only takes sign-ups from beachday.co.za, so they are hidden on test copies of the site too
+const ALERTS_URL=location.hostname.endsWith('.pages.dev')?'':'https://alerts.beachday.co.za/signup';
 const FORECAST_URL='/conditions?a='+AREA.id;
 const MAX_ALERTS=3;
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -389,7 +390,7 @@ async function share(){
   const t=($('.hd h1')?.firstChild.textContent||document.title).trim()+': '+($('.pill')?.textContent||'')+' · beachday',u=location.origin+location.pathname;
   if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank');
 }
-function ready(){$$('[data-al]').forEach(b=>b.hidden=!ALERTS_URL||AREA.alerts===false)}
+function ready(){$$('[data-al]').forEach(b=>b.hidden=!ALERTS_URL)}
 
 // ---- Alerts sign-up ----
 const picks=[];let box=null;

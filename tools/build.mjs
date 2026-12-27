@@ -256,6 +256,12 @@ function season(c,r,B){
   return [['When is the best time to go?',`<p>In the morning. In summer (December to February) the beaches ${esc(on)} were calm and dry ${often(av(B,SUMMER,[0]))} between 8am and 11am, and ${often(av(B,SUMMER,[2]))} between 2pm and 6pm. Over the year, ${months(by.slice(0,2))} are the calmest months, and ${months(by.slice(-2))} the windiest.</p>`],
    ['Which wind blows when?',`<p>${big} blows for about ${s[first]}% of summer daytime hours, and ${other} for about ${s[1-first]}%. They average ${sp[first]===sp[1-first]?`about ${sp[first]} km/h`:`about ${sp[first]} and ${sp[1-first]} km/h`} before any shelter, and on about ${strong}% of summer days the wind averaged 25 km/h or more.</p><div class="scroll"><table class="grid mo"><caption>% of daytime hours with each wind, the average wind speed, and % of hours with rain</caption><thead><tr><th scope="col">Month</th>${MON.map((m,i)=>`<th scope="col"><abbr title="${MONTH[i]}" style="text-decoration:none">${m[0]}</abbr></th>`).join('')}</tr></thead><tbody>${row(nm(W[0]),0,heat)}${row(nm(W[1]),1,heat)}${row(nm(W[2]),2,heat)}${row('km/h, 9am',3,warm)}${row('km/h, 3pm',4,warm)}${row('Rain',5,blue)}</tbody></table></div><p class="fine" style="margin-top:10px">Modelled wind and rain from Open-Meteo for December 2023 to November 2026, 8am to 6pm.</p>`]];
 }
+// The stretches of one coast next to each other, for people who haven't decided where to go
+function regions(c){
+  const W=c.wind,row=r=>{const B=c.BEACHES.filter(b=>b.r===r),open=B.filter(b=>!b.still&&b.t!=='pool'),am=av(B,SUMMER,[0]),pm=av(B,SUMMER,[2]),feb=Math.round(open.reduce((a,b)=>a+seaOf(b,1),0)/open.length),windy=Math.round(SUMMER.reduce((a,m)=>a+W[r].m[m][6],0)/3);
+    return `<tr><th scope="row"><a href="/${c.hubs[r][0]}">${esc(c.hubs[r][1])}</a></th><td ${shade(am)}>${cell(am)}</td><td ${shade(pm)}>${cell(pm)}</td><td style="background:rgba(255,138,120,${(.05+windy/30*.8).toFixed(2)})">${windy}</td><td style="background:#CBEFF2;color:#0f4f75">${feb}°</td></tr>`};
+  return [['Which part of the coast is calmest?',`<div class="scroll"><table class="grid cmp"><caption>December to February: % of mornings (8am to 11am) and afternoons (2pm to 6pm) that were calm and dry, % of days with strong wind, and the average sea temperature in February</caption><thead><tr><th scope="col">Area</th><th scope="col">Calm morn&shy;ings</th><th scope="col">Calm after&shy;noons</th><th scope="col">Windy days</th><th scope="col">Sea</th></tr></thead><tbody>${c.A.regions.map(row).join('')}</tbody></table></div><p class="fine" style="margin-top:10px">Averages over all the beaches in each area, from three years of modelled wind. A windy day is one that averaged 25 km/h or more between 10am and 6pm, before any shelter.</p>`]];
+}
 // Every beach on a stretch of coast: how much shelter it has from each of the two main winds, and how often it was calm
 const word=f=>f<=.45?'Good':f<=.7?'Some':f<=.85?'Little':'None';
 function compare(c,B){
@@ -278,7 +284,7 @@ for(const c of Object.values(C))if(c.id!=='cape'){
   const F=c.W.front,k=kit(c),r=F.region,B=r&&c.BEACHES.filter(b=>b.r===r).sort((a,b)=>c.rankOf(a)-c.rankOf(b));
   const [h,t]=F.find(k);
   page(c,c.home.slice(1),{title:F.title,desc:F.desc(k),cls:'is-home',
-    view:front(c,F.h1,[[h,t],[`More about ${c.id==='durban'?'the coast':'this coast'}`,teases(c)],...(F.more?F.more(k):[]),...(r?[...season(c,r,B),...compare(c,B),...seaCard(c,B)]:[])]),
+    view:front(c,F.h1,[[h,t],[`More about ${c.id==='durban'?'the coast':'this coast'}`,teases(c)],...regions(c),...(F.more?F.more(k):[]),...(r?[...season(c,r,B),...compare(c,B),...seaCard(c,B)]:[])]),
     ld:[trail([['Beaches in South Africa','/south-africa-beaches'],[c.crumb,c.home]]),{'@type':'ItemList',name:c.crumb,numberOfItems:c.BEACHES.length,itemListElement:c.BEACHES.map((b,i)=>({'@type':'ListItem',position:i+1,name:full(b),url:SITE+'/'+b.id}))}]});
 }
 

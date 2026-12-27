@@ -6,14 +6,15 @@ import '../beaches.js';
 import '../coasts.js';
 import '../src/core.js';
 import '../src/ui.js';
-const HOME='beachday.co.za',SERVICE='https://alerts.beachday.co.za/conditions',LIFE=300,FRESH=1800;
+const HOME='beachday.co.za',SERVICE='https://alerts.beachday.co.za/conditions',LIFE=300,FRESH=900;
 // Everything needed for one coast, made the first time someone asks for it
 const made={},has=id=>Object.prototype.hasOwnProperty.call(globalThis.BDareas,id);
 const coast=id=>made[id]||(made[id]=(BD=>({BD,UI:globalThis.BDui(BD)}))(globalThis.BDcore.make(globalThis.BDareas[id])));
 const inTime=ms=>({redirect:'manual',signal:AbortSignal.timeout(ms)});
 
-// The forecast for one coast, as text. Kept for half an hour and shared by all visitors. It comes from beachday's own
-// service when that knows the coast, and otherwise straight from Open-Meteo. If neither answers, an older one is sent
+// The forecast for one coast, as text. Kept here for a quarter of an hour. It comes from beachday's own service, which
+// asks Open-Meteo at most every 45 minutes, or straight from Open-Meteo if the service doesn't answer or doesn't know
+// the coast. If neither answers, an older forecast is sent
 const held={};
 async function forecast(id,env,waitUntil){
   const {BD}=coast(id),now=Date.now(),slot=Math.floor(now/(FRESH*1e3)),cache=globalThis.caches&&caches.default;
@@ -31,13 +32,13 @@ async function forecast(id,env,waitUntil){
     c=BD.pack(f,m);
   }catch(e){
     console.error(id+': '+e);
-    for(let n=1;n<=8;n++){const old=await saved(slot-n);if(old)return old}
+    for(let n=1;n<=16;n++){const old=await saved(slot-n);if(old)return old}
     if(held[id])return held[id].text;
     throw e;
   }
   const text=JSON.stringify(c);
   // Without the sea, keep it only here and try again for everyone else
-  if(cache&&c.m.length)waitUntil(cache.put(key(slot),new Response(text,{headers:{'content-type':'application/json','cache-control':'public, max-age='+FRESH*8}})).catch(()=>{}));
+  if(cache&&c.m.length)waitUntil(cache.put(key(slot),new Response(text,{headers:{'content-type':'application/json','cache-control':'public, max-age='+FRESH*16}})).catch(()=>{}));
   return keep(text);
 }
 

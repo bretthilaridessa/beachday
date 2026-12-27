@@ -23,13 +23,13 @@ ${k.footer}
 </div>`}},
 {slug:'blue-flag-beaches-south-africa',nav:'Blue Flag beaches in South Africa',cls:'is-text',
  title:'Blue Flag beaches in South Africa 2026/27: the full list',h1:'Blue Flag beaches in South Africa, 2026/27',
- desc:k=>'Every Blue Flag beach in South Africa for the 2026/27 season, province by province, with the pilot beaches and today’s wind, sea temperature and low tide at each one.',
+ desc:k=>'Every Blue Flag beach in South Africa for the 2026/27 season, coast by coast, with the pilot beaches and today’s wind, sea temperature and low tide at each one.',
  make(k){
   const F=k.FACTS,l=(id,t)=>k.link(k.any(id),t),full=groups(k,b=>F[b.id].b===1),pilot=groups(k,b=>F[b.id].b===2),extra={'Hermanus and the Overberg':['Castle Beach','Hawston'],'Ballito and the North Coast':['Club Med Tinley Manor']};
   const n=full.reduce((a,[,B])=>a+B.length,0)+3,lis=(g,more)=>g.map(([t,B])=>`<h3>${k.esc(t)}</h3><ul class="plain near">${B.map(b=>`<li>${k.link(b)}</li>`).join('')}${((more||{})[t]||[]).map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');
   return {lead:`${n} South African beaches fly the Blue Flag this summer. Tap one to see whether it’s calm today, how warm the sea is and when it’s low tide.`,
    body:[['The full list',lis(full,extra)+`<p class="fine" style="margin-top:12px">Durban’s beaches aren’t in the programme this season, and nor are Mossel Bay’s and Knysna’s. Source: ${k.ext('https://www.bizcommunity.com/article/8-cape-town-beaches-secure-blue-flag-status-for-202627-292607a','the awards announced in Hermanus on 8 October 2026')}.</p>`],
-    ['Pilot beaches',`<p>These are working towards full status:</p>${lis(pilot,{})}`],
+    ['Pilot beaches',`<p>These are working towards full status:</p>${lis(pilot,{'Ballito and the North Coast':['Tugela Mouth']})}<p style="margin-top:12px">So is McDougall’s Bay at Port Nolloth, in the Northern Cape.</p>`],
     ['What does Blue Flag mean?',`<p>Blue Flag is an international award for beaches that meet strict standards for water quality, safety, facilities and looking after the environment. In South Africa it’s run by WESSA, the Wildlife and Environment Society of South Africa. A beach has to earn it again every year. ${l('humewood-beach','Humewood')} in Gqeberha and ${l('marina-beach','Marina Beach')} on the South Coast are two of only three that have kept it for all 25 years.</p><p>It says nothing about the wind, so check that before you pack the car.</p>`],
     ['Which Blue Flag beaches are the most sheltered?',`<p>In Cape Town, ${k.links(['clifton-4th','llandudno','bikini-beach'].map(k.any))}. On the Garden Route, ${k.links(['victoria-bay','herolds-bay'].map(k.any))}, which sit between steep hills. In Gqeberha the city keeps the south-wester off ${k.links(['humewood-beach','hobie-beach'].map(k.any))}, and near Ballito the answer is ${l('thompsons-bay')}.</p>`]]}}},
 {slug:'tidal-pools-south-africa',nav:'Tidal pools in South Africa',cls:'is-text',
