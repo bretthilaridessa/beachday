@@ -42,10 +42,13 @@ async function forecast(id,env,waitUntil){
   return keep(text);
 }
 
+// Pages that have a new address
+const MOVED={'/zululand-beaches':'/elephant-coast-beaches'};
 export async function onRequest({request,env,waitUntil}){
   const url=new URL(request.url);
   // One address for each page: www and the Cloudflare address send people, and Google, to beachday.co.za
   if(url.hostname==='www.'+HOME||url.hostname==='beachday.pages.dev')return Response.redirect('https://'+HOME+url.pathname+url.search,301);
+  if(MOVED[url.pathname])return Response.redirect(url.origin+MOVED[url.pathname]+url.search,301);
   if(url.pathname==='/conditions'){
     const id=url.searchParams.get('a')||'cape',head={'content-type':'application/json','x-robots-tag':'noindex'};
     if(!has(id))return new Response('{"error":"unknown coast"}',{status:404,headers:head});

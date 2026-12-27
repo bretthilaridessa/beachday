@@ -16,7 +16,7 @@ assert n==47 and n2==len(SEA2)
 W={}
 for l in open('/home/claude/bd/coast/reg.txt'):
     g,m,r=l.strip().split('|'); W[int(g)]=dict(mean=list(map(int,m.split('/'))),m=[list(map(int,x.split(','))) for x in r.split(' ')])
-MAP={'Stilbaai':9,'Mossel Bay':12,'George':14,'Knysna':16,'Plett':17,'St Francis':22,'Jeffreys Bay':23,'Gqeberha':26,'Sunshine Coast':30,'East London':33,'Wild Coast':37,'Durban':47,'Umhlanga':48,'Ballito':49,'Amanzimtoti':46,'South Coast':41,'Zululand':99}
+MAP={'Stilbaai':9,'Mossel Bay':12,'George':14,'Knysna':16,'Plett':17,'St Francis':22,'Jeffreys Bay':23,'Gqeberha':26,'Sunshine Coast':30,'East London':33,'Wild Coast':37,'Durban':47,'Umhlanga':48,'Ballito':49,'Amanzimtoti':46,'South Coast':41,'Elephant Coast':99}
 o=dict(note='From Open-Meteo.com history (CC BY 4.0), 1 December 2023 to 30 November 2026, 8am to 6pm. calm: % of hours each beach was calm and dry, two digits for each month and part of the day (8am to 11am, 11am to 2pm, 2pm to 6pm), worked out with the shelter numbers of December 2026. sea: temperature x10 [mean, coldest tenth] by month, in the order of the sea list in coasts.js (cape: the ones added after the first 33). wind: by region and month [% of hours from each of the three winds, mean km/h at 9am, mean km/h at 3pm, % of hours with rain, % of days averaging 25 km/h or more], and the mean speed of each wind in summer.',calm=calm,sea=sea,wind={k:W[v] for k,v in MAP.items()})
 json.dump(o,open('/home/claude/bd/repo/tools/climate-coasts.json','w'),separators=(',',':'),ensure_ascii=False)
 if __name__=='__main__':
