@@ -1,24 +1,25 @@
 // What happens in the browser: loads the forecast, keeps the live parts of the page up to date, draws the map,
-// opens pages without a full reload, and runs the alerts sign-up
+// opens pages without a full reload, and runs the alerts sign-up. Each coast has its own copy with only its own beaches
+// (see tools/pages.mjs), so a link to another coast loads that page in full
 (()=>{
-const {BEACHES,pack,unpack,squares,forecastUrls}=BD,{render,start,clock,rate,dayWord,hourName,COL,byId}=BDUI;
+const {BEACHES,AREA,pack,unpack,fits,forecastUrls}=BD,{render,start,clock,rate,dayWord,hourName,COL,byId,inRegion,FAR}=BDUI;
 // Address of the alerts sign-up service. While this is empty, alerts are hidden on the site.
 const ALERTS_URL='https://alerts.beachday.co.za/signup';
-const FORECAST_URL='https://alerts.beachday.co.za/conditions';
+const FORECAST_URL='/conditions?a='+AREA.id;
 const MAX_ALERTS=3;
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const S={...start(),region:'All'};
 let D=null,loadedAt=0,touched=false;
 
 async function load(){
-  const key='bd-c2',today=clock().date;
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&c.d.d===today){loadedAt=c.t;return unpack(c.d,today)}}catch(e){}
+  const key='bd-c3-'+AREA.id,today=clock().date;
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60e3&&c.d.d===today&&fits(c.d)){loadedAt=c.t;return unpack(c.d,today)}}catch(e){}
   // The forecast comes from beachday's own service, shared by all visitors. If that fails, ask Open-Meteo directly
   let c;
-  try{const r=await fetch(FORECAST_URL);if(!r.ok)throw 0;c=await r.json();if(c.w.length!==squares(0).length)throw 0}
+  try{const r=await fetch(FORECAST_URL);if(!r.ok)throw 0;c=await r.json();if(!fits(c))throw 0}
   catch(e){const u=forecastUrls(),[f,m]=await Promise.all([fetch(u[0]).then(r=>r.json()),fetch(u[1]).then(r=>r.json()).catch(()=>null)]);c=pack(f,m)}
   loadedAt=Date.now();
-  try{localStorage.setItem(key,JSON.stringify({t:loadedAt,d:c}));localStorage.removeItem('bd-c1')}catch(e){}
+  try{localStorage.setItem(key,JSON.stringify({t:loadedAt,d:c}));localStorage.removeItem('bd-c2')}catch(e){}
   return unpack(c,today);
 }
 // Redraw everything that depends on the day, the hour or the forecast
@@ -44,9 +45,11 @@ let map,marks=[],wanted=false;
 const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
 const beachId=()=>$('.live[data-k=beach]')?.dataset.id||'';
 const guideIds=()=>{const e=$('.live[data-ids]'),g=$('.live[data-region]')?.dataset.region;return e?new Set(e.dataset.ids.split(' ')):g?new Set(BEACHES.filter(b=>b.r===g).map(b=>b.id)):null};
-// The city itself: the far ends of the coast would make everything else tiny
-const city=b=>b.r!=='Overberg'&&b.r!=='West Coast'&&b.id!=='silwerstroomstrand';
-const homeBounds=()=>L.latLngBounds(BEACHES.filter(city).map(b=>[b.lat,b.lon]));
+// The main beaches: the far ends of the coast would make everything else tiny
+const near=b=>!FAR.has(b.r)&&!(AREA.out||[]).includes(b.id);
+const homeBounds=()=>L.latLngBounds(BEACHES.filter(near).map(b=>[b.lat,b.lon]));
+// These buttons are about a kind of beach, not a place, so the map shows only those
+const KIND=['Tidal pools','Secret spots'];
 async function needMap(){
   if(wanted)return;wanted=true;
   try{await Promise.all([add('link',{rel:'stylesheet',href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'}),add('script',{src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'})])}catch(e){return}
@@ -75,7 +78,7 @@ async function baseMap(){
 }
 function pins(){
   if(!map||!D)return;
-  const ids=guideIds(),sel=beachId();
+  const sel=beachId(),ids=guideIds()||(!sel&&$('#chips')&&KIND.includes(S.region)?new Set(BEACHES.filter(b=>inRegion(b,S.region)).map(b=>b.id)):null);
   BEACHES.forEach((b,bi)=>{
     const r=rate(D,bi,S.day,S.hour),c=COL[r.k];let m=marks[bi];
     if(!m){
@@ -99,7 +102,7 @@ function focusMap(fly=true){
 }
 // Back on the map after looking at a beach on a phone: show the area around that beach
 function nearHere(){const b=BEACHES[byId.get(here)];if(b&&!beachId()&&!guideIds()&&shown())map.setView([b.lat,b.lon],Math.max(map.getZoom(),13),{animate:false})}
-const regionBounds=()=>{const f=BEACHES.filter(b=>S.region==='All'?city(b):S.region==='Tidal pools'?b.t==='pool':b.r===S.region);return L.latLngBounds(f.map(b=>[b.lat,b.lon]))};
+const regionBounds=()=>L.latLngBounds(BEACHES.filter(b=>S.region==='All'?near(b):inRegion(b,S.region)).map(b=>[b.lat,b.lon]));
 
 // ---- Moving between pages without a full reload, so the map stays where it is ----
 const pages=new Map();
@@ -108,9 +111,10 @@ function page(path){
   const p=fetch(path).then(async r=>{
     if(!r.ok||!/html/.test(r.headers.get('content-type')))throw 0;
     const d=new DOMParser().parseFromString(await r.text(),'text/html'),v=$('#view',d);
-    // Pages that show an email address load in full, because Cloudflare hides the address until its own code has run
-    if(!v||v.innerHTML.includes('/cdn-cgi/l/'))throw 0;
-    return {html:v.innerHTML,title:d.title,cls:d.body.className,can:$('link[rel=canonical]',d)?.href};
+    // Pages that show an email address load in full, because Cloudflare hides the address until its own code has run.
+    // So do pages of another coast. Pages about the whole country belong to no coast and work everywhere
+    if(!v||v.innerHTML.includes('/cdn-cgi/l/')||(d.body.dataset.area&&d.body.dataset.area!==AREA.id))throw 0;
+    return {html:v.innerHTML,title:d.title,cls:d.body.className,can:$('link[rel=canonical]',d)?.href,where:$('#where',d)?.textContent};
   });
   pages.set(path,{t:Date.now(),p});p.catch(()=>pages.delete(path));return p;
 }
@@ -121,6 +125,7 @@ async function go(path,{push=true,y=0,fly=true}={}){
   if(me!==turn)return;
   if(push){history.replaceState({...history.state,y:scrollY},'');history.pushState({from:location.pathname},'',path)}
   $('#view').innerHTML=p.html;document.title=p.title;document.body.className=p.cls;if(p.can)$('link[rel=canonical]').href=p.can;
+  if(p.where)place(p.where);
   paint();controls();ready();scrollTo(0,y);
   if(map){if(shown())map.invalidateSize();else map.stop()}
   if(fly){focusMap();if(!was)nearHere()}
@@ -129,7 +134,10 @@ history.scrollRestoration='manual';
 addEventListener('popstate',e=>{if(!oldLink())go(location.pathname,{push:false,y:e.state?.y||0})});
 // Older links like beachday.co.za/#/clifton-4th still work
 function oldLink(){const id=location.hash.startsWith('#/')?location.hash.slice(2):'';if(!byId.has(id))return false;history.replaceState(null,'','/'+id);go('/'+id,{push:false});return true}
-const inner=a=>a&&a.origin===location.origin&&!a.target&&!a.hash&&/^\/[a-z0-9-]*$/.test(a.pathname)&&a.pathname!=='/privacy'?a.pathname:null;
+// data-x: the coast a link leads to
+const inner=a=>a&&a.origin===location.origin&&!a.target&&!a.hash&&/^\/[a-z0-9-]*$/.test(a.pathname)&&a.pathname!=='/privacy'&&(!a.dataset.x||a.dataset.x===AREA.id)?a.pathname:null;
+// The name at the top right, which opens the list of coasts. On that list it goes back to where you were
+const place=t=>{const w=$('#where');$('span',w).textContent=t;w.setAttribute('aria-label',t+': choose another coast')};
 document.addEventListener('pointerdown',e=>{const p=inner(e.target.closest('a[href]'));if(p&&p!==location.pathname)page(p).catch(()=>{})},{passive:true});
 document.addEventListener('click',e=>{
   const t=e.target;let b;
@@ -143,6 +151,7 @@ document.addEventListener('click',e=>{
   if((b=t.closest('[data-mail]'))){e.preventDefault();location.href='mailto:hello@beachday.co.za?subject='+encodeURIComponent(b.dataset.mail);return}
   const a=t.closest('a[href]'),p=inner(a);if(!p)return;
   e.preventDefault();
+  if(a.id==='where'&&p===location.pathname){if(history.state?.from)return history.back();return go($('#home').pathname)}
   if(a.id==='home'){Object.assign(S,start(),{region:'All',more:false});touched=false;
     here='';const all=()=>{if(shown())map.flyToBounds(homeBounds(),{padding:[20,20],duration:.8})};
     if(p!==location.pathname)go(p,{fly:false}).then(all);else{paint();scrollTo({top:0,behavior:'smooth'});all()}
@@ -150,12 +159,22 @@ document.addEventListener('click',e=>{
   if(a.classList.contains('back')&&history.state?.from===p)return history.back();
   if(p!==location.pathname)go(p);
 });
-document.addEventListener('input',e=>{if(e.target.id==='hour'){S.hour=+e.target.value;touched=true;soon()}});
+document.addEventListener('input',e=>{if(e.target.id==='hour'){S.hour=+e.target.value;touched=true;soon()}if(e.target.id==='find')find(e.target.value)});
+// Searching the list of all beaches: hide the ones that don't match, whatever way the name is spelled
+const flat=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/ +/g,' ').trim();
+function find(q){
+  q=flat(q);document.body.classList.toggle('finding',!!q);let n=0;
+  for(const g of $$('#every div')){let any=false;const all=q&&flat($('h3',g).textContent).includes(q);
+    for(const li of $$('li',g)){const on=!q||all||flat(li.textContent).includes(q);li.hidden=!on;if(on){any=true;n++}}
+    g.hidden=!any}
+  $('#none').hidden=n>0;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='find'&&e.target.value.trim())$('#every li:not([hidden]) a')?.click()});
 async function share(){
   const t=($('.hd h1')?.firstChild.textContent||document.title).trim()+': '+($('.pill')?.textContent||'')+' · beachday',u=location.origin+location.pathname;
   if(navigator.share){try{await navigator.share({title:t,url:u})}catch(e){}}else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank');
 }
-function ready(){$$('[data-al]').forEach(b=>b.hidden=!ALERTS_URL)}
+function ready(){$$('[data-al]').forEach(b=>b.hidden=!ALERTS_URL||AREA.alerts===false)}
 
 // ---- Alerts sign-up ----
 const picks=[];let box=null;
@@ -189,7 +208,7 @@ function renderPicks(){
   $('#alN').textContent=picks.length+' of '+MAX_ALERTS;
   $('#alP').innerHTML=picks.map(id=>'<li>'+nameOf(id)+'<button type="button" data-x="'+id+'" aria-label="Remove '+nameOf(id)+'">×</button></li>').join('');
   $('#alS').disabled=full;
-  $('#alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+['Atlantic','False Bay','Table Bay','West Coast','Overberg'].map(r=>'<optgroup label="'+r+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
+  $('#alS').innerHTML='<option value="">'+(full?'Remove one to choose another':picks.length?'Add another beach':'Choose a beach')+'</option>'+AREA.regions.map(r=>'<optgroup label="'+((AREA.labels||{})[r]||r)+'">'+BEACHES.filter(b=>b.r===r&&!picks.includes(b.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'</optgroup>').join('');
 }
 function addPick(id){if(id&&!picks.includes(id)&&picks.length<MAX_ALERTS)picks.push(id);$('#alE1').textContent='';renderPicks()}
 function openAlerts(id){

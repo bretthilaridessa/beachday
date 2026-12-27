@@ -14,7 +14,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .col,#view{display:contents}
 header.top{order:0;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 10px;background:#fff}
 header.top a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-height:36px;font:700 22px var(--head)}
-header.top .tag{margin-left:auto;font:400 12px var(--body);color:var(--muted)}
+header.top #where{margin-left:auto;gap:6px;min-height:40px;padding:0 13px 0 15px;border:2px solid var(--teal);border-radius:20px;font:700 14px var(--body);color:var(--teal);white-space:nowrap}
+.is-where header.top #where{background:var(--teal);color:#fff}.is-where #where svg{transform:rotate(180deg)}
 .pre{order:1}#map{order:2}.post{order:3}
 /* home */
 .pick{background:#fff;padding:0 16px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
@@ -114,6 +115,16 @@ footer{padding:16px 18px 32px;font-size:12px;color:var(--muted);line-height:1.5}
 .guide h1{margin:0;padding:6px 20px 0;font:700 28px/1.15 var(--head)}.guide .lead{margin:0;padding:8px 20px 4px;font-size:16px;line-height:1.5}
 .guide .wind{margin:12px 0}.guide .dayrow{padding:4px 0 12px}
 @media (max-width:899px){.is-beach #map,.is-text #map{display:none}}
+/* shelter and calm hours, beach by beach */
+.grid.cmp{table-layout:fixed}.cmp th:first-child{width:36%}.cmp thead th{font-size:11px;padding:4px 1px;text-align:center;overflow-wrap:break-word;hyphens:manual}.cmp thead th:first-child{text-align:left}.cmp td{font-size:12px;padding:8px 1px}
+.spots li{margin:0 0 14px}
+/* choosing a coast */
+.is-where .guide h1{padding-bottom:4px}
+.find{padding:6px 20px 14px}.find label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.find input{width:100%;min-height:48px;border:2px solid #8797a3;border-radius:24px;background:#fff;color:var(--ink);font:16px var(--body);padding:0 18px}
+.sa{display:block;width:100%;background:#BFE3E8}.sa circle{fill:#fff;stroke:var(--teal);stroke-width:3}.sa .tap{fill:transparent;stroke:none}.sa text{font:600 13.500px var(--body);fill:var(--ink)}.sa a:hover circle:not(.tap),.sa a:focus-visible circle:not(.tap){fill:var(--teal)}
+.coasts{background:#fff}.coasts a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 20px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.coasts b{display:block;font-size:17px}.coasts small{font-size:14px;color:var(--muted)}.coasts svg{flex:none;color:#7b8a95}
+.finding .sa,.finding .coasts,.finding #every~.card{display:none}
 /* alerts */
 dialog.al{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:22px 20px 20px;background:#fff;color:var(--ink);overflow:auto}
 dialog.al::backdrop{background:rgba(15,28,38,.55)}
@@ -134,7 +145,7 @@ dialog.al .fine{font-size:12px}
 .app{max-width:none;display:grid;grid-template-columns:460px minmax(0,1fr);align-items:start}
 .col,#view{display:block}.col{grid-column:1;min-width:0}
 #map{grid-column:2;grid-row:1;height:100vh;position:sticky;top:0;margin:0}
-header.top{padding:18px 24px 10px}header.top a{font-size:28px}
+header.top{padding:18px 24px 10px}header.top #home{font-size:28px}
 .pick,.list,.chips{padding-left:24px;padding-right:24px}.pick h1{font-size:21px}
 .wind,.abar,.card,.dir{margin-left:24px;margin-right:24px}.abar{width:calc(100% - 48px)}.legend{margin-top:12px}
 .guide .wind{margin-left:0;margin-right:0}

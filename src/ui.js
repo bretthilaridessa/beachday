@@ -1,7 +1,8 @@
 // Everything on the site that depends on the forecast, as HTML. It runs in the browser (src/app.js) and on
 // Cloudflare (functions/[[path]].js), so visitors, Google and other search engines all get the same live page.
-globalThis.BDUI=(()=>{
-const {BEACHES,rateHour,windName,DAY_HOURS:HN,FIRST_HOUR:H0}=BD,LAST=BD.DAYS-1;
+// BDui(BD) makes it for one coast: BD is what BDcore.make returns for that coast (src/core.js).
+globalThis.BDui=BD=>{
+const {BEACHES,AREA,rateHour,windName,DAY_HOURS:HN,FIRST_HOUR:H0}=BD,LAST=BD.DAYS-1,FAR=new Set(AREA.far);
 const byId=new Map(BEACHES.map((b,i)=>[b.id,i]));
 const COL={g:['var(--g)','var(--gi)','Calm','\u2713'],a:['var(--a)','var(--ai)','Breezy','~'],r:['var(--r)','var(--ri)','Windy','!'],w:['var(--w)','var(--wi)','Rain','<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8 8 5 11.500 5 15.500a7 7 0 0 0 14 0C19 11.500 16 8 12 2z" fill="currentColor"/></svg>']};
 const RANK={g:0,a:1,r:2,w:3};
@@ -11,9 +12,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const full=b=>b.full||b.name;
 const hourName=h=>h===12?'12pm':h>12?(h-12)+'pm':h+'am';
 const list3=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const low=s=>/^(Lion|Signal|Hangklip|Table|The Sentinel|The Twelve)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
+// Reasons that start with the name of a place keep their capital letter
+const low=s=>/^(Lion|Signal|Hangklip|Table|The Sentinel|The Twelve|Baboon|Ballito|Cape |Lookout|Nahoon|Scott)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
 
-// The time in Cape Town (UTC+2 all year), wherever the visitor or the server is
+// The time in South Africa (UTC+2 all year), wherever the visitor or the server is
 const clock=(ms=Date.now())=>{const t=new Date(ms+72e5);return {date:t.toISOString().slice(0,10),h:t.getUTCHours(),m:t.getUTCMinutes()}};
 // What to show first: the current hour, or tomorrow at 10am once the beach day is over
 const start=(ms)=>{const c=clock(ms),h=c.h+(c.m>30?1:0);return h>18?{day:1,hour:10,now:c.h}:{day:0,hour:Math.max(8,h),now:c.h}};
@@ -23,7 +25,7 @@ const dayWord=(D,day)=>day===0?'today':day===1?'tomorrow':'on '+DAYS[dateOf(D,da
 const last=(D,day)=>Math.min(day+D.off,LAST),idx=(D,day,h)=>last(D,day)*HN+h-H0;
 const rate=(D,bi,day,h)=>rateHour(BEACHES[bi],D.b[bi],idx(D,day,h));
 
-// Air temperature at one beach, or the average over the Cape Town beaches. high: the warmest hour between 8am and 6pm
+// Air temperature at one beach, or the average over the coast’s main beaches. high: the warmest hour between 8am and 6pm
 const air=(D,day,h,bi)=>{const i=idx(D,day,h),v=(bi==null?CITY:[bi]).map(k=>D.b[k].temperature_2m[i]).filter(x=>x!=null);return v.length?v.reduce((a,x)=>a+x,0)/v.length:null};
 const high=(D,day,bi)=>{const v=HOURS.map(h=>air(D,day,h,bi)).filter(x=>x!=null);return v.length?Math.round(Math.max(...v)):null};
 
@@ -33,18 +35,19 @@ function days(D,S,bi){
     const bar=bi==null?'':'<i class="bar" aria-hidden="true">'+HOURS.map(h=>'<u style="background:'+COL[rate(D,bi,d,h).k][0]+'"></u>').join('')+'</i>';
     return '<button type="button" aria-pressed="'+(d===S.day)+'" data-d="'+d+'"><b>'+nm+'</b><span>'+t.getUTCDate()+' '+MONTHS[t.getUTCMonth()]+'</span>'+(hi==null?'':'<span class="hi">max '+hi+'°</span>')+bar+'</button>'}).join('')+'</div>';
 }
-// The average over the Cape Town beaches
-const CITY=BEACHES.map((b,i)=>b.r==='Overberg'||b.r==='West Coast'?-1:i).filter(i=>i>=0);
+// The average over the coast’s main beaches, without the regions that are far away
+const CITY=BEACHES.map((b,i)=>FAR.has(b.r)?-1:i).filter(i=>i>=0);
 const mean=(D,day,h)=>{const i=idx(D,day,h);return CITY.reduce((a,bi)=>a+D.b[bi].wind_speed_10m[i],0)/CITY.length};
 function wind(D,S){
-  const i=idx(D,S.day,S.hour),sp=Math.round(mean(D,S.day,S.hour)),dir=D.b[byId.get('camps-bay')].wind_direction_10m[i];
+  const i=idx(D,S.day,S.hour),sp=Math.round(mean(D,S.day,S.hour)),dir=D.b[byId.get(AREA.ref)].wind_direction_10m[i];
   let peak=0,ph=8;for(const h of HOURS){const v=mean(D,S.day,h);if(v>peak){peak=v;ph=h}}
   const n=windName(dir),t=air(D,S.day,S.hour);
   return '<div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('+((dir+180)%360)+'deg)"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="#0E6E78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>'+(sp<10?'Light '+n.toLowerCase():n)+' '+sp+' km/h</b><small>Peaks around '+Math.round(peak)+' km/h at '+hourName(ph)+'</small></div>'+(t==null?'':'<div class="deg"><b>'+Math.round(t)+'°</b><small>air</small></div>');
 }
 const small=r=>r.k==='w'?'Rain likely'+(r.pp?' ('+Math.round(r.pp)+'% chance)':''):r.gusty?'Strong gusts, up to '+r.gu+' km/h':r.why;
-const row=(r,tag,plain,far)=>{const c=COL[r.k];return '<a class="row" href="/'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+tag+'</span><span><b>'+esc(r.b.name)+' · '+c[2]+(r.b.t==='pool'&&!plain?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+esc(small(r))+'</small></span><span class="kmh">'+(r.air==null?'':'<b>'+Math.round(r.air)+'°</b>')+(far?far+' · ':'')+Math.round(r.eff)+' km/h</span></a>'};
-const inRegion=(b,g)=>!g||g==='All'||(g==='Tidal pools'?b.t==='pool':b.r===g);
+const row=(r,tag,plain,far)=>{const c=COL[r.k];return '<a class="row" href="/'+r.b.id+'"><span class="dot" style="background:'+c[0]+';color:'+c[1]+'">'+tag+'</span><span><b>'+esc(r.b.name)+' · '+c[2]+(r.b.t==='pool'&&!plain&&!/pool/i.test(r.b.name)?'<span class="tp">Tidal pool</span>':'')+'</b><small>'+esc(small(r))+'</small></span><span class="kmh">'+(r.air==null?'':'<b>'+Math.round(r.air)+'°</b>')+(far?far+' · ':'')+Math.round(r.eff)+' km/h</span></a>'};
+// All means the coast’s main beaches. The regions that are far away have their own buttons
+const inRegion=(b,g)=>!g||g==='All'?!FAR.has(b.r):g==='Tidal pools'?b.t==='pool':g==='Secret spots'?!!b.q:b.r===g;
 function ranked(D,S,keep){
   const R=BEACHES.map((b,bi)=>({b,bi})).filter(o=>keep(o.b)).map(o=>({...o,...rate(D,o.bi,S.day,S.hour),air:air(D,S.day,S.hour,o.bi)}));
   const allWet=R.length>0&&R.every(r=>r.k==='w');
@@ -52,20 +55,21 @@ function ranked(D,S,keep){
   return {R,allWet};
 }
 // The same answer in a sentence, for people who want it quickly
-function answer(R,allWet,when,all){
+// all: every main beach is in this list, so “no beach” is true. many: call them beaches, not “these”
+function answer(R,allWet,when,all,many){
   if(allWet)return '';
   const nm=a=>list3(a.map(r=>esc(r.b.name.replace(/,.*/,'')))),calm=R.filter(r=>r.k==='g'),windy=R.filter(r=>r.k==='r');
   const top=(calm.length?calm:R.filter(r=>r.k==='a')).slice(0,3);
   if(!top.length)return '';
-  const first=calm.length?(calm.length>3?calm.length+(all?' beaches':' of these')+' look calm '+when+', including '+nm(top):calm.length===1?nm(top)+' looks calm '+when:nm(top)+' look calm '+when):(all?'No beach':'None of these')+' is fully calm '+when+'. The most sheltered '+(top.length>1?'are ':'is ')+nm(top);
+  const first=calm.length?(calm.length>3?calm.length+(many?' beaches':' of these')+' look calm '+when+', including '+nm(top):calm.length===1?nm(top)+' looks calm '+when:nm(top)+' look calm '+when):(all?'No beach':'None of these')+' is fully calm '+when+'. The most sheltered '+(top.length>1?'are ':'is ')+nm(top);
   return '<p class="ans">'+first+'.'+(windy.length?' It’s windy at '+(windy.length>3?windy.length+' others.':nm(windy)+'.'):'')+'</p>';
 }
 // o: ids to include, region, how many to show, a heading
 function list(D,S,o={}){
   const ids=o.ids&&new Set(o.ids),{R,allWet}=ranked(D,S,b=>ids?ids.has(b.id):inRegion(b,o.region));
-  const when=dayWord(D,S.day)+' at '+hourName(S.hour),what=o.what||(o.region==='Tidal pools'?'tidal pools':'beaches');
+  const when=dayWord(D,S.day)+' at '+hourName(S.hour),what=o.what||(o.region==='Tidal pools'?'tidal pools':o.region==='Secret spots'?'secret spots':'beaches');
   // When every beach is wet, say so instead of calling them the best, and list the least rainy first
-  return (allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="ans">Least rainy first. Try another time or day.</p>':'<h2>Best '+what+' '+when+'</h2>'+answer(R,allWet,when,what==='beaches'))+R.slice(0,o.n||(S.more||R.length<26?R.length:20)).map((r,n)=>row(r,n+1,o.region==='Tidal pools'||what==='tidal pools')).join('')+
+  return (allWet?'<h2>Rain likely at every beach '+when+'</h2><p class="ans">Least rainy first. Try another time or day.</p>':'<h2>Best '+what+' '+when+'</h2>'+answer(R,allWet,when,what==='beaches'&&(!o.region||o.region==='All'),what==='beaches'))+R.slice(0,o.n||(S.more||R.length<26?R.length:20)).map((r,n)=>row(r,n+1,o.region==='Tidal pools'||what==='tidal pools')).join('')+
     (!o.n&&!S.more&&R.length>25?'<button type="button" class="all" data-more>Show all '+R.length+'</button>':'');
 }
 
@@ -88,7 +92,7 @@ function beach(D,S,o){
   const mar=x.marine,sst=mar&&mar.sea_surface_temperature[i],wave=mar&&mar.wave_height[i];
   const warm=x.temperature_2m[i],uv=Math.round(x.uv_index[i]);
   const heads=[];
-  if(sst!=null&&sst<16)heads.push(['#7EC3F0','<b>Cold water</b> · about '+Math.round(sst)+'°C'+(r.s===0&&b.r!=='False Bay'?', the south-easter brings icy upwelling':'')]);
+  if(sst!=null&&sst<16)heads.push(['#7EC3F0','<b>Cold water</b> · about '+Math.round(sst)+'°C'+(r.s===0&&AREA.cold&&b.r!=='False Bay'?', '+AREA.cold:'')]);
   const uvMax=Math.max(...rem.map(h=>x.uv_index[idx(D,S.day,h.h)]));
   if(uvMax>=8){let last=18;for(let h=18;h>=8;h--){if(x.uv_index[idx(D,S.day,h)]>=8){last=h+1;break}}heads.push(['#FF8F82','<b>'+(uvMax>=11?'Extreme':'Very high')+' UV</b> · stay in the shade until '+hourName(Math.min(last,18))])}
   if(r.gu>=40)heads.push(['#FFC85C','<b>Strong gusts</b> · up to '+r.gu+' km/h']);
@@ -100,7 +104,7 @@ function beach(D,S,o){
   let tide='';
   if(mar){let lo=1e9,lh=null;for(let h=H0;h<=20;h++){const v=mar.sea_level_height_msl[idx(D,S.day,h)];if(v!=null&&v<lo){lo=v;lh=h}}if(lh!=null)tide='<span>Low tide <b>~'+String(lh).padStart(2,'0')+':00</b></span>'}
   const ss=D.sunset[last(D,S.day)]||'';
-  return '<div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><a class="back" href="/"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</a>'+
+  return '<div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><a class="back" href="'+AREA.home+'"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</a>'+
    '<h1>'+esc(full(b))+' <small>weather '+dayWord(D,S.day)+'</small></h1>'+(b.t==='pool'&&!/pool/i.test(full(b))?'<span class="tp">Tidal pool</span>':'')+'<div class="pills"><span class="pill" style="color:'+c[1]+'">'+verdict+'</span>'+(warm==null?'':'<span class="pill" style="color:'+c[1]+'">'+Math.round(warm)+'°C at '+hourName(S.hour)+'</span>')+'</div><p>'+windName(r.dir)+' '+r.sp+' km/h at '+hourName(S.hour)+': '+(r.gusty?'strong gusts, up to '+r.gu+' km/h':esc(low(r.why)))+'</p></div>'+
    '<div class="dayrow">'+days(D,S,bi)+'</div>'+
    '<div class="strip"><span class="lbl">Wind (km/h) and temperature '+dayWord(D,S.day)+'</span><div class="hours">'+hrs.map(h=>{const cc=COL[h.k];return '<button type="button" data-h="'+h.h+'" aria-pressed="'+(h.h===S.hour)+'" aria-label="'+hourName(h.h)+': '+cc[2]+', '+Math.round(h.eff)+' km/h'+(h.air==null?'':', '+Math.round(h.air)+' degrees')+'"><em style="background:'+cc[0]+';color:'+cc[1]+'">'+Math.round(h.eff)+'</em>'+(h.air==null?'':'<b>'+Math.round(h.air)+'°</b>')+'<span>'+(h.h>12?h.h-12:h.h)+'</span></button>'}).join('')+'</div></div>'+
@@ -125,24 +129,22 @@ function instead(D,S,o){
   return '<p>These have less wind on the beach '+when+':</p>'+pick.map(q=>row(q,COL[q.k][3],false,dist(q.d))).join('');
 }
 
-// Wind by area, before any shelter: for the wind page
-const AREAS=[['Sea Point to Llandudno','camps-bay'],['Hout Bay to Kommetjie','hout-bay'],['Milnerton','milnerton'],['Blouberg','bloubergstrand'],['Muizenberg to Kalk Bay','muizenberg'],['Fish Hoek to Simon’s Town','fish-hoek'],['Strandfontein to Monwabisi','strandfontein'],['Strand to Gordon’s Bay','strand'],['Cape Point','buffels-bay'],['Langebaan','langebaan'],['Hermanus','grotto']];
+// Wind by town, before any shelter: for the wind page
 const tone=v=>v<15?'g':v<30?'a':'r';
 function windy(D,S){
-  const rows=AREAS.map(([n,id])=>{const x=D.b[byId.get(id)];return '<tr><th scope="row"><a href="/'+id+'">'+n+'</a></th>'+HOURS.filter(h=>h%2===0).map(h=>{const v=Math.round(x.wind_speed_10m[idx(D,S.day,h)]),c=COL[tone(v)];return '<td style="background:'+c[0]+';color:'+c[1]+'">'+v+'</td>'}).join('')+'</tr>'}).join('');
+  const rows=(AREA.towns||[]).map(([n,id])=>{const x=D.b[byId.get(id)];return '<tr><th scope="row"><a href="/'+id+'">'+n+'</a></th>'+HOURS.filter(h=>h%2===0).map(h=>{const v=Math.round(x.wind_speed_10m[idx(D,S.day,h)]),c=COL[tone(v)];return '<td style="background:'+c[0]+';color:'+c[1]+'">'+v+'</td>'}).join('')+'</tr>'}).join('');
   const m=[0,1,2,3].flatMap(d=>HOURS.map(h=>({d,h,v:mean(D,d,h)}))).filter(o=>o.d>S.day||(o.d===S.day&&o.h>=(S.day===0?S.now:S.hour)));
   const at=o=>hourName(o.h)+' '+dayWord(D,o.d),top=m.reduce((a,o)=>o.v>a.v?o:a),now=mean(D,S.day,S.hour),ease=m.find(o=>o.v<15&&(o.d>S.day||o.h>S.hour));
-  const name=windName(D.b[byId.get('camps-bay')].wind_direction_10m[idx(D,S.day,S.hour)]).toLowerCase(),the=/ly$/.test(name)?'The '+name+' wind':'The '+name;
+  const name=windName(D.b[byId.get(AREA.ref)].wind_direction_10m[idx(D,S.day,S.hour)]).toLowerCase(),the=/ly$/.test(name)?'The '+name+' wind':'The '+name;
   const say=(now<15?'The wind is light '+dayWord(D,S.day)+' at '+hourName(S.hour)+'. ':ease?the+' should ease below 15 km/h by '+at(ease)+'. ':the+' isn’t forecast to ease below 15 km/h in the daytime before '+at(m[m.length-1])+'. ')+
-    (top.v>=20?'The strongest wind in the next few days is forecast for '+at(top)+', averaging about '+Math.round(top.v)+' km/h across Cape Town’s beaches.':'No strong wind is forecast over the next few days.');
+    (top.v>=20?'The strongest wind in the next few days is forecast for '+at(top)+', averaging about '+Math.round(top.v)+' km/h across '+(AREA.of||AREA.name+'’s')+' beaches.':'No strong wind is forecast over the next few days.');
   return '<div class="wind">'+wind(D,S)+'</div><p class="ans">'+say+'</p><div class="dayrow">'+days(D,S)+'</div>'+
     '<div class="scroll"><table class="grid"><caption>Forecast wind '+dayWord(D,S.day)+' in km/h, before any shelter</caption><thead><tr><th scope="col">Area</th>'+HOURS.filter(h=>h%2===0).map(h=>'<th scope="col">'+hourName(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 // Sea temperature by stretch of coast: for the water temperature page
-const SEAS=[['Paternoster','paternoster'],['Yzerfontein','yzerfontein'],['Blouberg and Melkbosstrand','bloubergstrand'],['Milnerton to Sea Point','rocklands'],['Clifton and Camps Bay','clifton-4th'],['Llandudno and Hout Bay','llandudno'],['Noordhoek and Kommetjie','noordhoek'],['Scarborough','scarborough'],['Cape Point, False Bay side','buffels-bay'],['Simon’s Town and Boulders','boulders'],['Muizenberg to Fish Hoek','muizenberg'],['Strandfontein','strandfontein'],['Strand','strand'],['Gordon’s Bay','bikini-beach'],['Hermanus','grotto'],['Gansbaai','gansbaai-pool']];
 function sea(D,S){
   const val=(id,d)=>{const m=D.b[byId.get(id)].marine;return m?m.sea_surface_temperature[idx(D,d,12)]:null};
-  const now=SEAS.map(([n,id])=>({n,id,v:[0,1,2,3].map(d=>val(id,d))})).filter(o=>o.v[0]!=null);
+  const now=(AREA.seas||[]).map(([n,id])=>({n,id,v:[0,1,2,3].map(d=>val(id,d))})).filter(o=>o.v[0]!=null);
   if(!now.length)return '<p class="ans">Today’s sea temperatures aren’t available right now. Try again in a few minutes.</p>';
   const s=[...now].sort((a,b)=>b.v[0]-a.v[0]),hot=s[0],cold=s[s.length-1],c=v=>v==null?'–':v.toFixed(0)+'°';
   const tint=v=>v==null?'':v<13?'background:#B7CDE6;color:#17365c':v<16?'background:#CBEFF2;color:#0f4f75':v<18?'background:#DDF3EC;color:#0b4a3d':'background:#FDE3B8;color:#7a3a0c';
@@ -153,5 +155,5 @@ function sea(D,S){
 // Fills <div class="live" data-k="list" ...>. The attributes say which piece and which beaches
 const PARTS={days:(D,S)=>days(D,S),wind,list:(D,S,o)=>list(D,S,{region:o.region||S.region,ids:o.ids?o.ids.split(' '):null,n:+o.n||0,what:o.what}),beach,instead,windy,sea};
 const render=(k,D,S,o)=>PARTS[k]?PARTS[k](D,S,o||{}):'';
-return {render,start,clock,idx,rate,dayWord,hourName,km,COL,RANK,HOURS,byId,full,esc,list3,verdictTitle:b=>full(b)};
-})();
+return {render,start,clock,idx,rate,dayWord,hourName,km,COL,RANK,HOURS,byId,full,esc,list3,inRegion,FAR};
+};
