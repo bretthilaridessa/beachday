@@ -188,8 +188,8 @@ for(const c of Object.values(C))for(const b of c.BEACHES){
   const src=x.s?`<p class="fine">Facilities, dog rules and lifeguard hours come from the City of Cape Town: ${ext(CITY+x.s+'/','its page on this '+kind)} and ${ext(GUARDS,'lifeguard schedule')}, checked in December 2026. Rules can change, so look at the signs when you get there.</p>`:gate?`<p class="fine">These are ${ext(sp+'rates-entry-fees','SANParks’ fees')} until 31 October 2027 and its ${ext(sp+'travel/entrance-gates','gate times')}, checked in December 2026. They can change, so check before you leave.</p>`:!cape&&b.r==='Mossel Bay'&&x.lg?`<p class="fine">Lifeguard dates are from ${ext('https://visitmosselbay.co.za/beaches/','Visit Mossel Bay')}, checked in December 2026.</p>`:'';
   // Shown until the forecast loads: where to go in the wind that hits this beach hardest
   const w=cape?(northwest(b)?1:0):f[0]>=f[1]?0:1,name=cape?(w?'a south-wester':'a south-easter'):c.W.winds[w].a,its=name.replace(/^an? /,'the ');
-  const better=nearest(b,o=>o.area===b.area&&o.f[w]<=Math.min(cape?.45:.65,f[w]-.1)&&(o.t||'')===(b.t||'')&&km(b,o)<=30,4);
-  const back=better.length?`<p>In ${name}, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[w]<=.45?`<p>${esc(Run)} is as sheltered from ${its} as anywhere nearby.</p>`:`<p>Nowhere nearby is much better sheltered from ${its}, so go early or wait for a calmer day.</p>`;
+  const better=nearest(b,o=>o.area===b.area&&!o.no&&o.f[w]<=Math.min(cape?.45:.65,f[w]-.1)&&(o.t||'')===(b.t||'')&&km(b,o)<=30,4);
+  const back=b.no?`<p>Nobody should swim here: ${esc(b.no)}. Better places for a swim are ${list3(b.go.map(any).map(o=>link(o,bare(o))+' ('+dist(km(b,o))+')'))}.</p>`:better.length?`<p>In ${name}, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[w]<=.45?`<p>${esc(Run)} is as sheltered from ${its} as anywhere nearby.</p>`:`<p>Nowhere nearby is much better sheltered from ${its}, so go early or wait for a calmer day.</p>`;
   const winds=cape?['South-easter','South-westerly or sea breeze','North-wester']:c.W.winds.map(o=>cap(o.n));
   const near=nearest(b,()=>true,8).filter(([,d],i)=>i<4||d<=60);
   const view=`
@@ -198,7 +198,7 @@ ${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back
 <div class="btns"><a class="p" href="https://www.google.com/maps/dir/?api=1&amp;destination=${b.lat},${b.lon}" target="_blank" rel="noopener">Directions</a><button type="button" class="s" data-share>Share</button><button type="button" class="al" data-al="${b.id}">Alert me about this ${kind==='beach'?'beach':'pool'}</button></div>
 </div>
 <div class="post">
-<section class="card"><h2>If it’s windy at ${esc(short)}</h2>${live('instead',{id:b.id},back)}</section>
+<section class="card"><h2>${b.no?'Where to swim instead':`If it’s windy at ${esc(short)}`}</h2>${live('instead',{id:b.id},back)}</section>
 <section class="card"><h2>About ${esc(nm)}</h2><p>${esc(x.i)}</p>${facts.length?`<ul class="plain">${facts.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${src}</section>
 <section class="card"><h2>Is ${esc(run)} sheltered from the wind?</h2><p>${shelterWords(c,b,run,Run)}</p><ul class="plain">${winds.map((w,i)=>`<li><b>${w}</b> ${pill(f[i])}${b.why[i]===level(f[i])[0]?'':'<br>'+esc(stop(b.why[i]))}</li>`).join('')}</ul><p class="fine">Know this ${kind==='beach'?'beach':'pool'} better than we do? <a href="/how-it-works" data-mail="${esc(plain)}">Tell us</a> and we’ll fix it.</p></section>
 <section class="card"><h2>When is ${esc(short)} calm?</h2><p>${when}</p><p>${sea}</p><div class="scroll">${byMonth(b)}</div><p class="fine">Estimates for December 2023 to November 2026, from modelled wind and sea data adjusted for the shelter at this ${kind}. <a href="/how-it-works">How we work it out</a>.</p></section>

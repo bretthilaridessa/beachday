@@ -21,6 +21,8 @@ const low=s=>/^(Lion|Signal|Hangklip|Table|The Sentinel|The Twelve|Baboon|Ballit
 const clock=(ms=Date.now())=>{const t=new Date(ms+72e5);return {date:t.toISOString().slice(0,10),h:t.getUTCHours(),m:t.getUTCMinutes()}};
 // What to show first: the current hour, or tomorrow at 10am once the beach day is over
 const start=(ms)=>{const c=clock(ms),h=c.h+(c.m>30?1:0);return h>18?{day:1,hour:10,now:c.h}:{day:0,hour:Math.max(8,h),now:c.h}};
+// Beaches we don't send anyone to: not safe to swim, or closed for a while
+const closed=b=>!!b.note&&clock().date<=b.note[0],usable=b=>!b.no&&!closed(b);
 const dateOf=(D,day)=>new Date(Date.parse(D.date+'T00:00Z')+(day+D.off)*864e5);
 const dayWord=(D,day)=>day===0?'today':day===1?'tomorrow':'on '+DAYS[dateOf(D,day).getUTCDay()];
 // Just after midnight the forecast can be a few minutes behind, so never look past its last day
@@ -61,7 +63,7 @@ function ranked(D,S,keep){
 function answer(R,allWet,when,all,many){
   if(allWet)return '';
   const nm=a=>list3(a.map(r=>esc(brief(r.b)))),calm=R.filter(r=>r.k==='g'),windy=R.filter(r=>r.k==='r');
-  const top=(calm.length?calm:R.filter(r=>r.k==='a')).slice(0,3);
+  const best=calm.length?calm:R.filter(r=>r.k==='a'),fine=best.filter(r=>usable(r.b)),top=(fine.length?fine:best).slice(0,3);
   if(!top.length)return '<p class="ans">'+(all?'Every beach':'Every one of these')+' looks windy or wet '+when+'. Try another time or day.</p>';
   const first=calm.length?(calm.length>3?calm.length+(many?' beaches':' of these')+' look calm '+when+', including '+nm(top):calm.length===1?nm(top)+' looks calm '+when:nm(top)+' look calm '+when):(all?'No beach':'None of these')+' is fully calm '+when+'. The most sheltered '+(top.length>1?'are ':'is ')+nm(top);
   return '<p class="ans">'+first+'.'+(windy.length?' It’s windy at '+(windy.length>3?windy.length+' others.':nm(windy)+'.'):'')+'</p>';
@@ -86,16 +88,17 @@ function beach(D,S,o){
   // Rough sea in the hours to come: still say the wind is calm, but don't say go
   const rough=x.marine&&rem.some(h=>x.marine.wave_height[idx(D,S.day,h.h)]>=(b.t==='pool'?1.5:2));
   let verdict;
-  if(all('g'))verdict=b.no?'Calm wind, but don’t swim':rough?'Calm wind, rough sea':'Go: calm '+span;
+  if(all('g'))verdict=rough?'Calm wind, rough sea':'Go: calm '+span;
   else if(all('r'))verdict='Windy '+span;
   else if(all('w'))verdict='Rain '+span;
   else if(r.k==='g'){const bad=hrs.find(h=>h.h>S.hour&&h.k!=='g');verdict=bad?(bad.k==='w'?'Calm and dry until ':'Calm until ')+hourName(bad.h):'Calm at '+hourName(S.hour)}
   else{const good=rem.find(h=>h.h>S.hour&&h.k==='g')||rem.find(h=>h.k==='g');verdict=good?(r.k==='w'?'Dry and calm at ':'Calmer at ')+hourName(good.h):c[2]+' at '+hourName(S.hour)}
+  if(b.no&&r.k==='g')verdict='Calm wind, but don’t swim';
   const mar=x.marine,sst=mar&&mar.sea_surface_temperature[i],wave=mar&&mar.wave_height[i];
   const warm=x.temperature_2m[i],uv=Math.round(x.uv_index[i]);
   const heads=[];
   if(b.no)heads.push(['#FF8F82','<b>Don’t swim here</b> · '+esc(b.no)]);
-  if(b.note&&clock().date<=b.note[0])heads.push(['#FF8F82','<b>Check first</b> · '+esc(b.note[1].charAt(0).toLowerCase()+b.note[1].slice(1))]);
+  if(closed(b))heads.push(['#FF8F82','<b>Check first</b> · '+esc(b.note[1].charAt(0).toLowerCase()+b.note[1].slice(1))]);
   if(sst!=null&&sst<16)heads.push(['#7EC3F0','<b>Cold water</b> · about '+Math.round(sst)+'°C'+(r.s===0&&AREA.cold&&b.r!=='False Bay'?', '+AREA.cold:'')]);
   const uvMax=Math.max(...rem.map(h=>x.uv_index[idx(D,S.day,h.h)]));
   if(uvMax>=8){let last=18;for(let h=18;h>=8;h--){if(x.uv_index[idx(D,S.day,h)]>=8){last=h+1;break}}heads.push(['#FF8F82','<b>'+(uvMax>=11?'Extreme':'Very high')+' UV</b> · stay in the shade until '+hourName(Math.min(last,18))])}
@@ -122,7 +125,10 @@ const dist=d=>d<1?'under 1 km':Math.round(d)+' km';
 function instead(D,S,o){
   const bi=byId.get(o.id);if(bi==null)return '';
   const b=BEACHES[bi],me=rate(D,bi,S.day,S.hour),when=dayWord(D,S.day)+' at '+hourName(S.hour);
-  const near=BEACHES.map((q,i)=>({b:q,bi:i,d:km(b,q)})).filter(q=>q.bi!==bi&&(q.d<=30)).map(q=>({...q,...rate(D,q.bi,S.day,S.hour),air:air(D,S.day,S.hour,q.bi)}));
+  const all=BEACHES.map((q,i)=>({b:q,bi:i,d:km(b,q)})).filter(q=>q.bi!==bi&&usable(q.b));
+  // Not safe to swim here: better places for it
+  if(b.no)return '<p>Nobody should swim here: '+esc(b.no)+'. These are better places for it, '+when+':</p>'+(b.go||[]).map(id=>all.find(q=>q.b.id===id)).filter(Boolean).map(q=>({...q,...rate(D,q.bi,S.day,S.hour),air:air(D,S.day,S.hour,q.bi)})).map(q=>row(q,COL[q.k][3],false,dist(q.d))).join('');
+  const near=all.filter(q=>q.d<=30).map(q=>({...q,...rate(D,q.bi,S.day,S.hour),air:air(D,S.day,S.hour,q.bi)}));
   const better=near.filter(q=>RANK[q.k]<RANK[me.k]||(q.k===me.k&&q.eff<me.eff-4)).sort((a,z)=>RANK[a.k]-RANK[z.k]||a.d-z.d);
   // Don't fill the list with one cluster, like all four Clifton beaches
   const pick=[];for(const q of better){if(pick.length<4&&!pick.some(p=>km(p.b,q.b)<.6))pick.push(q)}
