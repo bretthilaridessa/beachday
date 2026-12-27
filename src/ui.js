@@ -127,7 +127,7 @@ function instead(D,S,o){
   const b=BEACHES[bi],me=rate(D,bi,S.day,S.hour),when=dayWord(D,S.day)+' at '+hourName(S.hour);
   const all=BEACHES.map((q,i)=>({b:q,bi:i,d:km(b,q)})).filter(q=>q.bi!==bi&&usable(q.b));
   // Not safe to swim here: better places for it
-  if(b.no)return '<p>Nobody should swim here: '+esc(b.no)+'. These are better places for it, '+when+':</p>'+(b.go||[]).map(id=>all.find(q=>q.b.id===id)).filter(Boolean).map(q=>({...q,...rate(D,q.bi,S.day,S.hour),air:air(D,S.day,S.hour,q.bi)})).map(q=>row(q,COL[q.k][3],false,dist(q.d))).join('');
+  if(b.no)return '<p>This isn’t a place to swim: '+esc(b.no)+'. These are better, '+when+':</p>'+(b.go||[]).map(id=>all.find(q=>q.b.id===id)).filter(Boolean).map(q=>({...q,...rate(D,q.bi,S.day,S.hour),air:air(D,S.day,S.hour,q.bi)})).map(q=>row(q,COL[q.k][3],false,dist(q.d))).join('');
   const near=all.filter(q=>q.d<=30).map(q=>({...q,...rate(D,q.bi,S.day,S.hour),air:air(D,S.day,S.hour,q.bi)}));
   const better=near.filter(q=>RANK[q.k]<RANK[me.k]||(q.k===me.k&&q.eff<me.eff-4)).sort((a,z)=>RANK[a.k]-RANK[z.k]||a.d-z.d);
   // Don't fill the list with one cluster, like all four Clifton beaches

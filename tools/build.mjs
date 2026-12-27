@@ -162,7 +162,7 @@ function shelterWords(c,b,run,Run){
 }
 for(const c of Object.values(C))for(const b of c.BEACHES){
   const cape=c.id==='cape',{link,bare,rankOf,BEACHES}=c;
-  const x=FACTS[b.id],nm=full(b),plain=nm.replace(/,.*/,''),the=/tidal pools?$|tide pool$|River mouth$|lagoon$/i,run=(the.test(plain)?'the ':'')+plain,Run=cap(run),short=(the.test(b.name.replace(/,.*/,''))?'the ':'')+b.name.replace(/,.*/,''),kind=b.t==='pool'?'tidal pool':'beach',[hub,coastName]=c.hubs[b.r],f=b.f;
+  const x=FACTS[b.id],nm=full(b),plain=nm.replace(/,.*/,''),the=/tidal pools?$|tide pool$|River mouth$|lagoon$/,withThe=t=>the.test(t)?'the '+t.replace(/^The /,''):t,run=withThe(plain),Run=cap(run),short=withThe(b.name.replace(/,.*/,'')),kind=b.t==='pool'?'tidal pool':'beach',[hub,coastName]=c.hubs[b.r],f=b.f;
   const am=calm(b,SUMMER,[0]),pm=calm(b,SUMMER,[2]),order=[...ALL].sort((p,q)=>calm(b,[q])-calm(b,[p])),rank=rankOf(b);
   const warm=[...ALL].sort((p,q)=>seaOf(b,q)-seaOf(b,p));
   const ranked=cape?(rank<=10?` It’s one of the ten <a href="/calmest-beaches">calmest beaches and pools</a> we cover in summer.`:rank<=25?` It’s in the top 25 of our <a href="/calmest-beaches">calmest beaches and pools</a> in summer.`:rank>BEACHES.length-25?` In summer it’s among the windier places on our <a href="/calmest-beaches">list of ${BEACHES.length}</a>.`:'')
@@ -189,7 +189,7 @@ for(const c of Object.values(C))for(const b of c.BEACHES){
   // Shown until the forecast loads: where to go in the wind that hits this beach hardest
   const w=cape?(northwest(b)?1:0):f[0]>=f[1]?0:1,name=cape?(w?'a south-wester':'a south-easter'):c.W.winds[w].a,its=name.replace(/^an? /,'the ');
   const better=nearest(b,o=>o.area===b.area&&!o.no&&o.f[w]<=Math.min(cape?.45:.65,f[w]-.1)&&(o.t||'')===(b.t||'')&&km(b,o)<=30,4);
-  const back=b.no?`<p>Nobody should swim here: ${esc(b.no)}. Better places for a swim are ${list3(b.go.map(any).map(o=>link(o,bare(o))+' ('+dist(km(b,o))+')'))}.</p>`:better.length?`<p>In ${name}, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[w]<=.45?`<p>${esc(Run)} is as sheltered from ${its} as anywhere nearby.</p>`:`<p>Nowhere nearby is much better sheltered from ${its}, so go early or wait for a calmer day.</p>`;
+  const back=b.no?`<p>This isn’t a place to swim: ${esc(b.no)}. Better places are ${list3(b.go.map(any).map(o=>link(o,bare(o))+' ('+dist(km(b,o))+')'))}.</p>`:better.length?`<p>In ${name}, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[w]<=.45?`<p>${esc(Run)} is as sheltered from ${its} as anywhere nearby.</p>`:`<p>Nowhere nearby is much better sheltered from ${its}, so go early or wait for a calmer day.</p>`;
   const winds=cape?['South-easter','South-westerly or sea breeze','North-wester']:c.W.winds.map(o=>cap(o.n));
   const near=nearest(b,()=>true,8).filter(([,d],i)=>i<4||d<=60);
   const view=`
