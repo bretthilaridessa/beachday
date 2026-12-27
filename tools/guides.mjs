@@ -77,12 +77,12 @@ export const GUIDES=[
  title:'Secret beaches in Cape Town: quiet coves & today’s wind',h1:'Secret beaches in Cape Town',
  desc:'Quiet and hidden beaches in Cape Town, on the West Coast and in the Overberg: what each one is like, how to get there, and which are out of the wind today.',
  make(k){
-  const B=k.BEACHES.filter(b=>b.q),near=B.filter(b=>b.r!=='West Coast'&&b.r!=='Overberg'),g=k.get,sec=(n,f)=>[n,`<ul class="plain spots">${B.filter(f).map(b=>`<li><b>${k.link(b)}</b><br>${k.esc(k.FACTS[b.id].i)}</li>`).join('')}</ul>`],cp=b=>k.FACTS[b.id].a==='Cape Point';
+  const B=k.BEACHES.filter(b=>b.q),near=B.filter(b=>b.r!=='West Coast'&&b.r!=='Overberg'),g=k.get,sec=(n,f,o)=>[n,`<ul class="plain spots">${(o?B.filter(f).sort((a,b)=>a.lon-b.lon):B.filter(f)).map(b=>`<li><b>${k.link(b)}</b><br>${k.esc(k.FACTS[b.id].i)}</li>`).join('')}</ul>`],cp=b=>k.FACTS[b.id].a==='Cape Point';
   return {ids:B.map(b=>b.id),lead:`Everyone goes to Camps Bay and Clifton 4th. These ${near.length} beaches around the city are smaller, quieter or harder to find, and a few of them are better out of the wind too. Further down the page are ${B.length-near.length} more for a weekend away.`,
    live:liveList(k,{ids:near.map(b=>b.id).join(' '),what:'secret spots',n:'8'}),
    body:[sec('Between Sea Point and Camps Bay',b=>b.r==='Atlantic'&&!cp(b)&&k.FACTS[b.id].a!=='Misty Cliffs'),sec('Around Simon’s Town',b=>b.r==='False Bay'&&k.FACTS[b.id].a==='Simon’s Town'),
     sec('Near Cape Point',b=>cp(b)||k.FACTS[b.id].a==='Misty Cliffs'),sec('North and east of the city',b=>b.r==='Table Bay'||k.FACTS[b.id].a==='Gordon’s Bay'),
-    sec('For a weekend away: the Overberg',b=>b.r==='Overberg'),sec('For a weekend away: the West Coast',b=>b.r==='West Coast'),
+    sec('For a weekend away: the Overberg',b=>b.r==='Overberg',true),sec('For a weekend away: the West Coast',b=>b.r==='West Coast'),
     ['Before you go',`<ul><li>Hardly any of these have lifeguards. ${k.links(['diaz-beach','dappat-se-gat'].map(g))} have dangerous currents, so don’t swim there at all.</li><li>Parking is tight at the small ones. Go early, and don’t block anyone’s gate.</li><li>Don’t walk remote paths alone, and leave valuables at home.</li><li>Take everything home again, so the next person also gets to find a quiet beach.</li></ul><p>There are more <a href="/south-africa-beaches">along the rest of the coast</a>, from the Garden Route to KwaZulu-Natal.</p>`]
    ]};
  }},

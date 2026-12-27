@@ -3,7 +3,7 @@ const BY=[['cape','Atlantic','Cape Town'],['cape','False Bay','Cape Town'],['cap
 // Beaches with a tidal pool beside them that doesn’t have a page of its own
 const BESIDE=['saunders-rocks','danger-beach','shelly-beach','victoria-bay','schoenmakerskop','kidds-beach','haga-haga','umtentweni','southport','umzumbe','pennington','preston-beach','scottburgh','shakas-rock','tinley-manor'];
 // Beaches grouped by place, in the order you’d drive past them
-const groups=(k,keep)=>{const out=[];for(const [a,r,n] of BY){const B=k.EVERY.filter(b=>b.area===a&&b.r===r&&keep(b));if(!B.length)continue;const g=out.find(x=>x[0]===n);if(g)g[1].push(...B);else out.push([n,B])}return out};
+const groups=(k,keep)=>{const out=[];for(const [a,r,n] of BY){const B=k.EVERY.filter(b=>b.area===a&&b.r===r&&keep(b));if(!B.length)continue;if(a!=='cape'||r==='Overberg')B.sort((x,y)=>x.lon-y.lon);const g=out.find(x=>x[0]===n);if(g)g[1].push(...B);else out.push([n,B])}return out};
 export const COUNTRY=[
 {slug:'south-africa-beaches',nav:'Beaches in South Africa',where:'Choose a coast',cls:'is-text is-where',
  title:'South Africa beach weather: wind, waves & tides by beach',h1:'Where’s your beach?',
@@ -42,6 +42,6 @@ ${k.footer}
   return {lead:`A tidal pool gives you the sea without the waves. Here are ${n+BESIDE.length} places to find one, from the West Coast to Salt Rock. Each has its own page with today’s wind and low tide.`,
    body:[['The pools, coast by coast',P.map(([t,B])=>`<h3>${k.esc(t)}</h3><ul class="plain near">${B.map(b=>`<li>${k.link(b,b.name.replace(/ tidal pools?/,'').replace(/ tide pool/,''))}</li>`).join('')}</ul>`).join('')],
     ['Beaches with a tidal pool beside them',`<p>These pools share a page with their beach:</p><ul class="plain near">${BESIDE.map(id=>`<li>${l(id)}</li>`).join('')}</ul>`],
-    ['Where are the most tidal pools?',`<p>In two places. <a href="/tidal-pools" data-x="cape">Cape Town</a> has ${k.EVERY.filter(b=>b.t==='pool'&&(b.r==='Atlantic'||b.r==='False Bay')).length} on this list, from Sea Point round to Gordon’s Bay. <a href="/kzn-tidal-pools" data-x="durban">KwaZulu-Natal</a> has a string of them along the South Coast and around Ballito, where the sea is about ${Math.round(k.anySea('north-beach',1)-k.anySea('clifton-4th',1))} degrees warmer in summer than at Sea Point.</p><p>On the coast in between they’re rare, so it’s worth knowing the ones at ${l('die-poort','Mossel Bay')}, ${l('herolds-bay-pool','Herold’s Bay')}, ${l('the-willows','The Willows in Gqeberha')} and ${l('gonubie-pool','Gonubie')}.</p>`],
+    ['Where are the most tidal pools?',`<p>In two places. <a href="/tidal-pools" data-x="cape">Cape Town</a> has ${k.EVERY.filter(b=>b.t==='pool'&&['Atlantic','False Bay','Table Bay'].includes(b.r)).length} on this list, from Silwerstroomstrand and Sea Point round to Gordon’s Bay. <a href="/kzn-tidal-pools" data-x="durban">KwaZulu-Natal</a> has a string of them along the South Coast and around Ballito, where the sea is about ${Math.round(k.anySea('north-beach',1)-k.anySea('clifton-4th',1))} degrees warmer in summer than at Sea Point.</p><p>On the coast in between they’re rare, so it’s worth knowing the ones at ${l('die-poort','Mossel Bay')}, ${l('herolds-bay-pool','Herold’s Bay')}, ${l('the-willows','The Willows in Gqeberha')} and ${l('gonubie-pool','Gonubie')}.</p>`],
     k.poolTips()]}}}
 ];

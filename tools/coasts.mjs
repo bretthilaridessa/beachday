@@ -16,7 +16,7 @@ const region=(slug,r,nav,o)=>({slug,nav,region:r,...o,make(k){
 }});
 // ---- The quiet ones on one coast ----
 const secret=(slug,nav,o)=>({slug,nav,...o,make(k){
-  const B=k.BEACHES.filter(b=>b.q),by=k.A.regions.map(r=>[r,B.filter(b=>b.r===r)]).filter(x=>x[1].length);
+  const B=k.BEACHES.filter(b=>b.q).sort((a,b)=>a.lon-b.lon),by=k.A.regions.map(r=>[r,B.filter(b=>b.r===r)]).filter(x=>x[1].length);
   return {ids:B.map(b=>b.id),lead:o.lead(B.length),desc:o.desc,live:liveList(k,{ids:B.map(b=>b.id).join(' '),what:'secret spots',n:'8'}),
    body:[...by.map(([r,a])=>[(k.hubs[r]||[])[1]||r,`<ul class="plain spots">${a.map(b=>`<li><b>${k.link(b)}</b><br>${k.esc(k.FACTS[b.id].i)}</li>`).join('')}</ul>`]),
     ...(o.more?o.more(k):[]),
@@ -89,7 +89,7 @@ garden:{
   {slug:'garden-route-tidal-pools',nav:'Tidal pools on the Garden Route',tease:'Swim without waves, from Jongensfontein to Herold’s Bay.',
    title:'Garden Route tidal pools: wind, waves & low tide today',h1:'Tidal pools on the Garden Route',
    desc:'Tidal pools on the Garden Route, from Jongensfontein to Herold’s Bay: which are calm right now, when low tide is, and which suit small children.',
-   make(k){const P=k.BEACHES.filter(b=>b.t==='pool'),l=L(k);return {ids:P.map(b=>b.id),lead:'The sea on this coast is often rough and the currents are strong. In a tidal pool you get the salt water without either.',
+   make(k){const P=k.BEACHES.filter(b=>b.t==='pool').sort((a,b)=>a.lon-b.lon),l=L(k);return {ids:P.map(b=>b.id),lead:'The sea on this coast is often rough and the currents are strong. In a tidal pool you get the salt water without either.',
     live:liveList(k,{ids:P.map(b=>b.id).join(' '),what:'tidal pools'}),
     body:[['The pools, from west to east',`<ul class="plain spots">${P.map(b=>`<li><b>${k.link(b)}</b><br>${k.esc(k.FACTS[b.id].i)}</li>`).join('')}</ul>`],
      ['Beaches with a pool next to them',`<p>${l('victoria-bay')} has a small tidal pool for children. The lagoons at ${l('touw-river-mouth','Wilderness')}, ${l('bollard-bay','Leisure Isle in Knysna')} and ${l('poortjies','Poortjies in Plett')} are just as flat, and warmer.</p>`],
@@ -234,7 +234,7 @@ durban:{
   {slug:'kzn-tidal-pools',nav:'KZN tidal pools',tease:'Every pool from Trafalgar to Salt Rock, with today’s low tide.',
    title:'KZN tidal pools: Ballito to Margate, with today’s low tide',h1:'KwaZulu-Natal tidal pools today',
    desc:'Tidal pools in KwaZulu-Natal, from Salt Rock and Ballito to Uvongo, Margate and Southbroom: which are calm right now, and when low tide is.',
-   make(k){const P=k.BEACHES.filter(b=>b.t==='pool'),l=L(k),ls=LS(k),by=[['Ballito and Salt Rock','Ballito'],['Umhlanga and uMdloti','Umhlanga'],['Amanzimtoti and the Bluff','Amanzimtoti'],['South Coast','South Coast']];
+   make(k){const P=k.BEACHES.filter(b=>b.t==='pool').sort((a,b)=>a.lon-b.lon),l=L(k),ls=LS(k),by=[['Ballito and Salt Rock','Ballito'],['Umhlanga and uMdloti','Umhlanga'],['Amanzimtoti and the Bluff','Amanzimtoti'],['South Coast','South Coast']];
     return {ids:P.map(b=>b.id),lead:'When the surf is big or the flags are down, a tidal pool is the easiest place to swim on this coast. These are the calmest ones right now.',
      live:liveList(k,{ids:P.map(b=>b.id).join(' '),what:'tidal pools',n:'10'}),
      body:[...by.map(([n,r])=>[n,`<ul class="plain spots">${P.filter(b=>b.r===r).map(b=>`<li><b>${k.link(b)}</b><br>${k.esc(k.FACTS[b.id].i)}</li>`).join('')}</ul>`]),
