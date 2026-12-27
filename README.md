@@ -1,6 +1,6 @@
 # beachday
 
-beachday.co.za shows which South African beaches are out of the wind. It covers 339 beaches and tidal pools from Strandfontein on the West Coast to Dokodweni in KwaZulu-Natal. Cloudflare Pages publishes the `main` branch by itself a minute or so after each commit. There is no build step on Cloudflare: the finished pages are in this repository.
+beachday.co.za shows which South African beaches are out of the wind. It covers 391 beaches and tidal pools from Strandfontein on the West Coast to Kosi Bay in KwaZulu-Natal. Cloudflare Pages publishes the `main` branch by itself a minute or so after each commit. There is no build step on Cloudflare: the finished pages are in this repository.
 
 To try something first, commit it to another branch. Cloudflare puts every branch on its own test address, such as `coasts.beachday.pages.dev` for a branch called `coasts`. Search engines don't list test addresses, and alert sign-ups are hidden there.
 
@@ -13,8 +13,8 @@ The site is divided into five coasts. Each has its own front page, map, forecast
 | `cape` (Cape Town, West Coast, Overberg) | `/` | `a/site.js` |
 | `garden` (Witsand to Storms River) | `/garden-route-beaches` | `a/garden.js` |
 | `gqeberha` (St Francis, Jeffreys Bay, Gqeberha) | `/gqeberha-beaches` | `a/gqeberha.js` |
-| `eastlondon` (Kenton to Port St Johns) | `/east-london-beaches` | `a/eastlondon.js` |
-| `durban` (Port Edward to Dokodweni) | `/durban-beaches` | `a/durban.js` |
+| `eastlondon` (Kenton to Mkambati) | `/east-london-beaches` | `a/eastlondon.js` |
+| `durban` (Port Edward to Kosi Bay) | `/durban-beaches` | `a/durban.js` |
 
 Pages about the whole country, such as `/south-africa-beaches`, belong to no coast. Moving between pages of one coast doesn't reload the page. A link to another coast has `data-x` and loads in full.
 
@@ -53,7 +53,7 @@ The `f` numbers say how much of each wind gets through. For the beaches in `tool
 
 The service behind alerts.beachday.co.za is published from the `alerts` branch. **That branch must have the same files as `main`**, or the website and the emails will disagree. After changing the beaches or the service, put `main` on the `alerts` branch.
 
-The website gets its forecast from `/conditions?a=<coast>` on its own address. That asks the alerts service, which fetches from Open-Meteo at most once every 45 minutes per coast and keeps the result in its database. All coasts together need 158 squares, so the most it can use is about 5 000 calls a day. Open-Meteo's free plan allows 10 000 a day and is for non-commercial use: get a paid key (the `OM_KEY` secret) before the site earns money. If the service doesn't answer, the website and then the browser ask Open-Meteo directly.
+The website gets its forecast from `/conditions?a=<coast>` on its own address. That asks the alerts service, which fetches from Open-Meteo at most once every 45 minutes per coast and keeps the result in its database. All coasts together need 189 squares, so the most it can use is about 6 000 calls a day. Open-Meteo's free plan allows 10 000 a day and is for non-commercial use: get a paid key (the `OM_KEY` secret) before the site earns money. If the service doesn't answer, the website and then the browser ask Open-Meteo directly.
 
 ## Pages and search engines
 
