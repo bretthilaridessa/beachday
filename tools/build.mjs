@@ -1,7 +1,7 @@
 // Builds every page of beachday.co.za. No files are read or written here: tools/pages.mjs does that.
 // It gets the beaches (BD), the live parts (BDUI), what we know about each beach (FACTS) and three years of wind (climate),
 // and returns {file name: contents}.
-export function build({BD,BDUI,FACTS,GUIDES,climate,css,js,seen={},today}){
+export function build({BD,BDUI,FACTS,GATES,GUIDES,climate,css,js,seen={},today}){
 const SITE='https://beachday.co.za',{BEACHES}=BD,{esc,full,km,list3,byId}=BDUI,out={},made=[];
 const beachCount=BEACHES.filter(b=>b.t!=='pool').length,poolCount=BEACHES.length-beachCount;
 const get=id=>BEACHES[byId.get(id)];
@@ -135,8 +135,10 @@ for(const b of BEACHES){
   if(x.b)facts.push(`<b><a href="/blue-flag-beaches">Blue Flag</a>:</b> ${x.b===1?'yes, for the 2026/27 season.':'a pilot site for 2026/27, working towards full status.'}`);
   if(x.p)facts.push(`<b>Facilities:</b> ${list3([...x.p].map(c=>FAC[c]))}.`);
   if(x.d)facts.push(`<b><a href="/dog-friendly-beaches">Dogs</a>:</b> ${esc(x.d)}`);
-  if(x.fee)facts.push(`<b>Entrance fee:</b> yes, it’s inside ${x.fee==='CapeNature'?'a CapeNature reserve':esc(x.fee)}.`);
-  const src=x.s?`<p class="fine">Facilities, dog rules and lifeguard hours come from the City of Cape Town: ${ext(CITY+x.s+'/','its page on this '+kind)} and ${ext(GUARDS,'lifeguard schedule')}, checked in December 2026. Rules can change, so look at the signs when you get there.</p>`:'';
+  const gate=GATES[x.g],sp=gate&&'https://www.sanparks.org/parks/'+gate.at+'/';
+  if(gate)facts.push(`<b>Entrance fee:</b> it’s inside ${esc(x.fee)}, which charges ${gate.pay}. Visitors from abroad pay more.`,`<b>Gates:</b> open ${gate.open}`);
+  else if(x.fee)facts.push(`<b>Entrance fee:</b> yes, it’s inside ${x.fee==='CapeNature'?'a CapeNature reserve':esc(x.fee)}.`);
+  const src=x.s?`<p class="fine">Facilities, dog rules and lifeguard hours come from the City of Cape Town: ${ext(CITY+x.s+'/','its page on this '+kind)} and ${ext(GUARDS,'lifeguard schedule')}, checked in December 2026. Rules can change, so look at the signs when you get there.</p>`:gate?`<p class="fine">These are ${ext(sp+'rates-entry-fees','SANParks’ fees')} until 31 October 2027 and its ${ext(sp+'travel/entrance-gates','gate times')}, checked in December 2026. They can change, so check before you leave.</p>`:'';
   const better=nearest(b,o=>o.f[0]<=Math.min(.45,f[0]-.1)&&(o.t||'')===(b.t||'')&&km(b,o)<=30,4);
   const back=better.length?`<p>In a south-easter, try ${list3(better.map(([o,d])=>link(o,bare(o))+' ('+dist(d)+')'))}.</p>`:f[0]<=.45?`<p>${esc(Run)} is as sheltered from the south-easter as anywhere nearby.</p>`:'<p>Nowhere nearby is much better sheltered from the south-easter, so go early or wait for a calmer day.</p>';
   const view=`
@@ -152,9 +154,9 @@ ${live('beach',{id:b.id},`<div class="hd" style="background:#fff"><a class="back
 <section class="card"><h2>Near ${esc(short)}</h2><ul class="plain near">${nearest(b,()=>true,8).map(([o,d])=>`<li>${link(o)} <span>${dist(d)}</span></li>`).join('')}</ul><p class="fine">Distances are in a straight line, so the drive can be longer.</p><p><a href="/">All beaches</a> › <a href="/${hub}">${coast}</a></p></section>
 ${footer}
 </div>`;
-  const lv=level(f[0])[0].toLowerCase(),title=b.t==='pool'?`${nm} today: wind, waves & low tide`:`${nm} weather today: wind & ${b.still?'low tide':'sea temperature'}`;
+  const lv=level(f[0])[0].toLowerCase(),title=(b.t==='pool'?['wind, waves & low tide','wind & low tide']:b.still?['wind & low tide','wind']:['wind & sea temperature','wind & low tide']).map(t=>`${nm} weather today: ${t}`).filter((t,i,a)=>t.length<=62||i===a.length-1)[0];
   page(b.id,{title:title.length>50?title:title+' | beachday',cls:'is-beach',view,
-    desc:`Is ${nm} windy today? Weather hour by hour: wind, rain${b.still?'':', sea temperature, waves'} and low tide. ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} a south-easter and calmest in ${months(order.slice(0,2))}.`,
+    desc:`Is ${nm} windy today? ${gate?`Weather hour by hour, with ${b.still?'low tide':'waves, low tide'}, gate times and entrance fees.`:`Weather hour by hour: wind, rain${b.still?'':', sea temperature, waves'} and low tide.`} ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} a south-easter and calmest in ${months(order.slice(0,2))}.`,
     ld:[trail([['Cape Town beaches','/'],[coast,'/'+hub],[nm,'/'+b.id]]),
       {'@type':b.t==='pool'?['PublicSwimmingPool','TouristAttraction']:['Beach','TouristAttraction'],'@id':SITE+'/'+b.id+'#place',name:nm,...(b.name!==nm&&{alternateName:b.name}),url:SITE+'/'+b.id,description:x.i,geo:{'@type':'GeoCoordinates',latitude:b.lat,longitude:b.lon},address:{'@type':'PostalAddress',addressLocality:x.a,addressRegion:'Western Cape',addressCountry:'ZA'},
         ...(x.fee?{isAccessibleForFree:false}:x.l!=null&&b.id!=='millers-point-pool'&&{isAccessibleForFree:true}),
@@ -185,7 +187,7 @@ ${footer}
     {'@type':'Organization','@id':SITE+'/#org',name:'beachday',url:SITE+'/',logo:SITE+'/icon-512.png',email:'hello@beachday.co.za',areaServed:'Cape Town'}]});
 
 // ---- Guides ----
-const kit={BD,BEACHES,FACTS,climate,calm,SUMMER,ALL,DAY,pc,often,cell,ranking,rankOf,seaOf,dip,level,pill,link,links,list3,esc,full,get,table,live,wait,shade,MON,MONTH,months,ext,CITY,GUARDS,DOGS,COAST,nearest,dist,beachCount,poolCount,stop};
+const kit={BD,BEACHES,FACTS,GATES,climate,calm,SUMMER,ALL,DAY,pc,often,cell,ranking,rankOf,seaOf,dip,level,pill,link,links,list3,esc,full,get,table,live,wait,shade,MON,MONTH,months,ext,CITY,GUARDS,DOGS,COAST,nearest,dist,beachCount,poolCount,stop};
 for(const g of GUIDES){
   const p=g.make(kit),ids=p.ids||null;
   page(g.slug,{title:g.title,desc:p.desc||g.desc,cls:p.map===false?'is-text':'is-guide',view:`
