@@ -55,13 +55,15 @@ const inRegion=(b,g)=>!g||g==='All'?!FAR.has(b.r):g==='Tidal pools'?b.t==='pool'
 function ranked(D,S,keep){
   const R=BEACHES.map((b,bi)=>({b,bi})).filter(o=>keep(o.b)).map(o=>({...o,...rate(D,o.bi,S.day,S.hour),air:air(D,S.day,S.hour,o.bi)}));
   const allWet=R.length>0&&R.every(r=>r.k==='w');
-  R.sort(allWet?(a,b)=>(a.pp||0)-(b.pp||0)||a.eff-b.eff:(a,b)=>RANK[a.k]-RANK[b.k]||a.eff-b.eff);
+  // Beaches where nobody should swim come last, however calm they are
+  R.sort((a,b)=>!!a.b.no-!!b.b.no||(allWet?(a.pp||0)-(b.pp||0):RANK[a.k]-RANK[b.k])||a.eff-b.eff);
   return {R,allWet};
 }
 // The same answer in a sentence, for people who want it quickly
 // all: every main beach is in this list, so “no beach” is true. many: call them beaches, not “these”
 function answer(R,allWet,when,all,many){
   if(allWet)return '';
+  if(R.some(r=>!r.b.no))R=R.filter(r=>!r.b.no);
   const nm=a=>list3(a.map(r=>esc(brief(r.b)))),calm=R.filter(r=>r.k==='g'),windy=R.filter(r=>r.k==='r');
   const best=calm.length?calm:R.filter(r=>r.k==='a'),fine=best.filter(r=>usable(r.b)),top=(fine.length?fine:best).slice(0,3);
   if(!top.length)return '<p class="ans">'+(all?'Every beach':'Every one of these')+' looks windy or wet '+when+'. Try another time or day.</p>';

@@ -177,7 +177,7 @@ coast('hermanus-beaches','Overberg','Hermanus and Overberg','Hermanus beach weat
    ]};
  }}
 ];
-function coast(slug,r,nav,title,h1,lead,more){return {slug,nav,title,h1,desc:'',make(k){
+function coast(slug,r,nav,title,h1,lead,more){return {slug,nav,region:r,title,h1,desc:'',make(k){
   const B=k.BEACHES.filter(b=>b.r===r).sort((a,b)=>k.rankOf(a)-k.rankOf(b)),F=k.FACTS,ids=B.map(b=>b.id),sand=B.filter(b=>b.t!=='pool'&&!b.still&&!(r==='Atlantic'&&F[b.id].a==='Cape Point')),pools=B.length-B.filter(b=>b.t!=='pool').length;
   const seen=[],top=B.filter(b=>{const a=F[b.id].a;if(seen.includes(a))return false;seen.push(a);return true}).slice(0,3),sea=m=>{const v=sand.map(b=>k.seaOf(b,m));return [Math.round(Math.min(...v)),Math.round(Math.max(...v))]},rng=([a,z])=>a===z?`about ${a}°C`:`${a} to ${z}°C`;
   return {ids,lead,desc:`Wind, waves and sea temperature today at ${B.length} beaches${pools?' and tidal pools':''} ${k.COAST[r][2]}, and which ones are sheltered from the south-easter.`,

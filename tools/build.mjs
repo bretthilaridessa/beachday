@@ -208,7 +208,7 @@ ${c.footer}
   const lv=level(f[w])[0].toLowerCase(),ends=b.t==='pool'?['wind, waves & low tide','wind & low tide']:b.still?['wind & low tide','wind']:['wind & sea temperature','wind & low tide'];
   const title=(cape?[nm]:[nm,b.name,b.name.replace(/,.*/,'')]).flatMap(n=>ends.map(t=>`${n} weather today: ${t}`)).filter((t,i,a)=>t.length<=62||i===a.length-1)[0];
   const top=cape?'Cape Town beaches':c.crumb,region=cape?'Western Cape':c.W.province(b);
-  page(c,b.id,{title:title.length>50?title:title+' | beachday',cls:'is-beach',view,where:b.r==='West Coast'||b.r==='Overberg'?b.r:null,
+  page(c,b.id,{title:title.length>50?title:title+' | beachday',cls:'is-beach',view,where:c.A.far.includes(b.r)?b.r:null,
     desc:`Is ${nm} windy today? ${gate?`Weather hour by hour, with ${b.still?'low tide':'waves, low tide'}, gate times and entrance fees.`:`Weather hour by hour: wind, rain${b.still?'':', sea temperature, waves'} and low tide.`} ${lv==='exposed'||lv==='quite exposed'?'It’s '+lv+' in':'It’s '+lv+' from'} ${name} and calmest in ${months(order.slice(0,2))}.`,
     ld:[trail([[top,c.home],...('/'+hub===c.home?[]:[[coastName,'/'+hub]]),[nm,'/'+b.id]]),
       {'@type':b.t==='pool'?['PublicSwimmingPool','TouristAttraction']:['Beach','TouristAttraction'],'@id':SITE+'/'+b.id+'#place',name:nm,...(b.name!==nm&&{alternateName:b.name}),url:SITE+'/'+b.id,description:x.i,geo:{'@type':'GeoCoordinates',latitude:b.lat,longitude:b.lon},address:{'@type':'PostalAddress',addressLocality:x.a,addressRegion:region,addressCountry:'ZA'},
@@ -291,7 +291,7 @@ for(const c of Object.values(C))if(c.id!=='cape'){
 // ---- Guides ----
 for(const c of Object.values(C)){const k=kit(c);for(const g of c.guides){
   const p=g.make(k),ids=p.ids||null;
-  page(c,g.slug,{title:g.title,desc:p.desc||g.desc,cls:p.map===false?'is-text':'is-guide',where:g.where||null,view:`
+  page(c,g.slug,{title:g.title,desc:p.desc||g.desc,cls:p.map===false?'is-text':'is-guide',where:g.where||(c.A.far.includes(g.region)?g.region:null),view:`
 <div class="pre guide">
 ${crumbs([[c.crumb,c.home],[g.nav]])}
 <h1>${esc(g.h1)}</h1><p class="lead">${p.lead}</p>
