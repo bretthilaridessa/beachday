@@ -305,7 +305,7 @@ async function unsubscribe(req,env,url){
 
 // The website's forecast for one coast, in a small format: one reading for each forecast square and stretch of sea (see
 // pack and unpack in src/core.js). It is fetched from Open-Meteo at most once every 45 minutes, kept in the database and
-// shared by all visitors everywhere, so the number of calls stays under the free limit of 10 000 a day: 189 squares for
+// shared by all visitors everywhere, so the number of calls stays under the free limit of 10 000 a day: 190 squares for
 // the whole country, up to 32 times a day. If Open-Meteo doesn't answer, the last good forecast is sent instead
 const FRESH=45*60e3,OLD=12*36e5;
 async function latest(env,id,ctx){
