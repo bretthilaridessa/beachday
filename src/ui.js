@@ -164,8 +164,35 @@ function sea(D,S){
     '<div class="scroll"><table class="grid"><caption>Sea temperature at midday, in °C</caption><thead><tr><th scope="col">Stretch of coast</th>'+[0,1,2,3].map(d=>'<th scope="col">'+(d===0?'Today':d===1?'Tomorrow':DAYS[dateOf(D,d).getUTCDay()].slice(0,3))+'</th>').join('')+'</tr></thead><tbody>'+
     now.map(o=>'<tr><th scope="row"><a href="/'+o.id+'">'+o.n+'</a></th>'+o.v.map(v=>'<td style="'+tint(v)+'">'+c(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
+// "Is today a good beach day?" answered for the rest of the day, over the coast’s main beaches where people can swim
+function good(D,S){
+  const d=S.day,from=d===0?Math.min(S.now,18):8,hrs=HOURS.filter(h=>h>=from),B=CITY.filter(bi=>usable(BEACHES[bi])),n=B.length;
+  const is=d<2?dayWord(D,d):DAYS[dateOf(D,d).getUTCDay()],at=hrs.map(h=>{const R=B.map(bi=>rate(D,bi,d,h)),of=k=>R.filter(r=>r.k===k).length;return {h,R,g:of('g'),w:of('w')}});
+  // A good hour: at least a third of the beaches are calm and dry. The best stretch is the longest run of good hours
+  const ok=o=>o.g>=n/3,some=o=>o.g>=5,run=f=>{let best=[],now=[];for(const o of at){now=f(o)?[...now,o]:[];if(now.length>best.length)best=now}return best};
+  const wet=at.filter(o=>o.w>n/2).length,most=run(ok),few=run(some),span=most.length?most:few,hi=high(D,d),cool=hi!=null&&hi<20;
+  const whole=span.length===at.length,a=span[0],z=span[span.length-1],left=d===0&&from>8?'for the rest of the day':'all day';
+  const time=!a?'':whole?left:a===z?'around '+hourName(a.h):z.h===18?'from about '+hourName(a.h):a===at[0]?'until about '+hourName(z.h+1):'from about '+hourName(a.h)+' to '+hourName(z.h+1);
+  let say;
+  if(wet>at.length/2)say='<b>Not really.</b> Rain is likely at most beaches '+(span.length?'for much of the day, but some look calm and dry '+time:left)+'.';
+  else if(!span.length)say='<b>Not really.</b> It looks too windy for a relaxed beach day almost everywhere '+(d===0&&from>8?left:is)+'.';
+  else if(span.length<2&&at.length>2)say='<b>Not really.</b> It only looks calm for a short time, '+time+'.';
+  else if(!most.length)say='<b>Only at the sheltered beaches.</b> Most are windy or breezy, but a few look calm '+time+'.';
+  else if(cool)say='<b>It’s calm, but cool.</b> Many beaches are out of the wind '+time+', but it only gets to '+hi+'°C.';
+  else say='<b>Yes, '+(whole?'it’s a good day to go to the beach.</b> Many beaches look calm '+time:'if you pick your time.</b> It’s best '+time+', when many beaches are calm')+'.';
+  // Name three that stay calm for most of that time, not all from the same corner
+  let top=[];
+  if(span.length){
+    const score=B.map((bi,k)=>({b:BEACHES[bi],g:span.filter(o=>o.R[k].k==='g').length,e:span.reduce((t,o)=>t+o.R[k].eff,0)})).filter(o=>o.g).sort((x,y)=>y.g-x.g||x.e-y.e);
+    for(const o of score)if(top.length<3&&!top.some(q=>km(q.b,o.b)<3))top.push(o);
+  }
+  const sea=B.map(bi=>D.b[bi].marine).filter(Boolean),mid=idx(D,d,Math.max(from,12)),vals=v=>sea.map(m=>m[v][mid]).filter(x=>x!=null);
+  const t=vals('sea_surface_temperature').map(Math.round),wv=vals('wave_height'),swell=wv.length?wv.reduce((p,x)=>p+x,0)/wv.length:0,lo=Math.min(...t),up=Math.max(...t);
+  return '<h2>Is '+is+' a good beach day in '+esc(AREA.name)+'?</h2><p>'+say+(top.length?' Try '+list3(top.map(o=>'<a href="/'+o.b.id+'">'+esc(brief(o.b))+'</a>'))+'.':'')+'</p>'+
+    '<p class="fine">'+(hi==null?'':'Warmest: '+hi+'°C. ')+(t.length?'Sea: '+(lo===up?'about '+lo:lo+' to '+up)+'°C. ':'')+(swell>=2.5?'Big waves, around '+swell.toFixed(1)+' m, so take care in the water. ':'')+'Always check the flags before you swim.</p>';
+}
 // Fills <div class="live" data-k="list" ...>. The attributes say which piece and which beaches
-const PARTS={days:(D,S)=>days(D,S),wind,list:(D,S,o)=>list(D,S,{region:o.region||S.region,ids:o.ids?o.ids.split(' '):null,n:+o.n||0,what:o.what}),beach,instead,windy,sea};
+const PARTS={days:(D,S)=>days(D,S),wind,list:(D,S,o)=>list(D,S,{region:o.region||S.region,ids:o.ids?o.ids.split(' '):null,n:+o.n||0,what:o.what}),beach,instead,windy,sea,good};
 const render=(k,D,S,o)=>PARTS[k]?PARTS[k](D,S,o||{}):'';
 return {render,start,clock,idx,rate,dayWord,hourName,km,COL,RANK,HOURS,byId,full,esc,list3,inRegion,FAR};
 };

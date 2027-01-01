@@ -232,7 +232,7 @@ ${live('days',{},'<div class="days"></div>')}
 ${live('wind',{},'<div><b>Loading the forecast…</b><small>&nbsp;</small></div>',' wind')}
 </div>
 <div class="post">
-<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:var(--w)"></i>Rain</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>
+<div class="legend"><span><i style="background:var(--g)"></i>Calm</span><span><i style="background:var(--a)"></i>Breezy</span><span><i style="background:var(--r)"></i>Windy</span><span><i style="background:var(--w)"></i>Rain</span><span><i style="background:#fff;border:2px solid #1f6fa8;border-radius:3px"></i>Tidal pool</span></div>${c.id==='cape'?'\n'+live('good',{},'<h2>Is today a good beach day in Cape Town?</h2><p>Loading the forecast…</p>',' card'):''}
 <button type="button" class="abar" data-al=""><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Get beach alerts</b><small>An email the evening before your beach looks calm and dry</small></span></button>
 ${chips(c)}
 ${live('list',{},wait,' list')}
